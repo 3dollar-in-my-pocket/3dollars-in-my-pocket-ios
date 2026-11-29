@@ -15,7 +15,10 @@ final class MockScreenRepository: ScreenRepository {
     private(set) var fetchHomeCurationCarouselCardsCalls: [CarouselCardsCall] = []
     var fetchHomeNewsSectionResult: Result<HomeNewsSectionResponse, Error> = .failure(MockError.notStubbed())
     var fetchHomeNewsSectionHandler: ((Int) async -> Result<HomeNewsSectionResponse, Error>)?
-    private(set) var fetchHomeNewsSectionTabIds: [String] = []
+    private(set) var fetchHomeNewsSectionCalls: [(newsTabId: String, input: FetchHomeNewsSectionInput)] = []
+    var getBottomNavigationResult: Result<BottomNavigationResponse, Error> = .failure(MockError.notStubbed())
+    var getBottomNavigationHandler: (() async -> Result<BottomNavigationResponse, Error>)?
+    private(set) var getBottomNavigationCallCount = 0
 
     struct CarouselCardsCall {
         let curationTabId: String
@@ -64,11 +67,22 @@ final class MockScreenRepository: ScreenRepository {
         return fetchHomeCurationCarouselCardsResult
     }
 
-    func fetchHomeNewsSection(newsTabId: String) async -> Result<HomeNewsSectionResponse, Error> {
-        fetchHomeNewsSectionTabIds.append(newsTabId)
+    func fetchHomeNewsSection(
+        newsTabId: String,
+        input: FetchHomeNewsSectionInput
+    ) async -> Result<HomeNewsSectionResponse, Error> {
+        fetchHomeNewsSectionCalls.append((newsTabId: newsTabId, input: input))
         if let fetchHomeNewsSectionHandler {
-            return await fetchHomeNewsSectionHandler(fetchHomeNewsSectionTabIds.count)
+            return await fetchHomeNewsSectionHandler(fetchHomeNewsSectionCalls.count)
         }
         return fetchHomeNewsSectionResult
+    }
+
+    func getBottomNavigation() async -> Result<BottomNavigationResponse, Error> {
+        getBottomNavigationCallCount += 1
+        if let getBottomNavigationHandler {
+            return await getBottomNavigationHandler()
+        }
+        return getBottomNavigationResult
     }
 }
