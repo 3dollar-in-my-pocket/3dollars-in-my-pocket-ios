@@ -212,7 +212,7 @@ final class HomeViewModelTests: XCTestCase {
         let firstPage = expectation(description: "firstPage")
         viewModel.output.bottomSheetCardsReplaced
             .first()
-            .sink { firstPage.fulfill() }
+            .sink { _ in firstPage.fulfill() }
             .store(in: &cancellables)
 
         // When

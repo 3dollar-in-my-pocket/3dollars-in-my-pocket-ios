@@ -48,6 +48,7 @@ final class HomeNewsDataSource: UICollectionViewDiffableDataSource<HomeNewsSecti
         let renderer = HomeSectionCellRenderer(
             collectionView: collectionView,
             adType: .localNewsFeed,
+            admobStyle: .card,
             rootViewController: rootViewController
         )
         self.renderer = renderer

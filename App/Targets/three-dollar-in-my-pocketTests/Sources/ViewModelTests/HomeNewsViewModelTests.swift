@@ -320,8 +320,9 @@ final class HomeNewsViewModelTests: XCTestCase {
         }
         let latest = try makeResponse()
         let screenRepository = MockScreenRepository()
-        screenRepository.fetchHomeNewsSectionHandler = { callCount in
-            if callCount == 1 {
+        let firstLatitude = request.latitude
+        screenRepository.fetchHomeNewsSectionInputHandler = { input in
+            if input.mapLatitude == firstLatitude {
                 try? await Task.sleep(nanoseconds: 300_000_000)
                 return .success(stale)
             }

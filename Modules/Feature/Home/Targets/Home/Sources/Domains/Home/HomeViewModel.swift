@@ -63,7 +63,7 @@ extension HomeViewModel {
         let advertisementMarker = PassthroughSubject<AdvertisementResponse, Never>()
         /// 바텀시트로 전달할 카드 목록.
         let bottomSheetCards = CurrentValueSubject<[HomeSectionItem], Never>([])
-        let bottomSheetCardsReplaced = PassthroughSubject<Void, Never>()
+        let bottomSheetCardsReplaced = PassthroughSubject<HomeSearchArea?, Never>()
         let listSectionImpressionLog = PassthroughSubject<SDImpressionLog, Never>()
         let bottomSheetTabSection = CurrentValueSubject<HomeBottomSheetTabSection?, Never>(nil)
         let resetBottomSheetTabSelection = PassthroughSubject<Void, Never>()
@@ -527,6 +527,9 @@ final class HomeViewModel: BaseViewModel {
             state.hasMore = false
 
             let request = createFetchInput(cursor: nil)
+            let searchArea = state.resultCameraPosition.map {
+                HomeSearchArea(location: $0, maxDistance: state.mapMaxDistance)
+            }
             let result = await dependency.screenRepository.fetchHomeSectionList(input: request)
 
             guard !Task.isCancelled else { return }
@@ -541,7 +544,7 @@ final class HomeViewModel: BaseViewModel {
                 state.hasMore = response.cursor?.hasMore ?? false
                 prefetchCardImages(response.cards)
                 emitCards()
-                output.bottomSheetCardsReplaced.send(())
+                output.bottomSheetCardsReplaced.send(searchArea)
                 sendListSectionImpressionLog(response.impressionLog)
 
                 if let focusBounds = response.focusBounds {

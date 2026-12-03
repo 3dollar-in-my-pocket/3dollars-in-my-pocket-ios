@@ -9,11 +9,18 @@ final class HomeSectionCellRenderer {
     let action = PassthroughSubject<HomeSectionAction, Never>()
 
     private let adType: AdType
+    private let admobStyle: HomeListAdmobCell.Style
     private weak var rootViewController: UIViewController?
     private var contentCardHeights: [ContentCardHeightKey: CGFloat] = [:]
 
-    init(collectionView: UICollectionView, adType: AdType, rootViewController: UIViewController) {
+    init(
+        collectionView: UICollectionView,
+        adType: AdType,
+        admobStyle: HomeListAdmobCell.Style = .fullWidth,
+        rootViewController: UIViewController
+    ) {
         self.adType = adType
+        self.admobStyle = admobStyle
         self.rootViewController = rootViewController
 
         collectionView.register([
@@ -72,7 +79,13 @@ final class HomeSectionCellRenderer {
         case .admobCard(let card):
             let cell: HomeListAdmobCell = collectionView.dequeueReusableCell(indexPath: indexPath)
             if let rootViewController {
-                cell.bind(card, adType: adType, width: collectionView.bounds.width, rootViewController: rootViewController)
+                cell.bind(
+                    card,
+                    adType: adType,
+                    style: admobStyle,
+                    width: collectionView.bounds.width,
+                    rootViewController: rootViewController
+                )
             }
             cell.onClickAd = {
                 action.send(.didTapItem(id: card.cardId))
@@ -98,7 +111,7 @@ final class HomeSectionCellRenderer {
         case .contentCard(let card):
             height = contentCardHeight(card, width: width)
         case .admobCard(let card):
-            height = HomeListAdmobCell.Layout.height(card)
+            height = HomeListAdmobCell.Layout.height(card, style: admobStyle)
         case .adCard(let card):
             height = HomeListAdCell.Layout.height(card)
         case .emptyCard:

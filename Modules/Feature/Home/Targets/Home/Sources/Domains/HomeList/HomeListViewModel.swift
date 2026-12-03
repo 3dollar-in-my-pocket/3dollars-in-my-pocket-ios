@@ -9,7 +9,7 @@ import Log
 extension HomeListViewModel {
     struct Input {
         let updateCards = PassthroughSubject<[HomeSectionItem], Never>()
-        let didReplaceCards = PassthroughSubject<Void, Never>()
+        let didReplaceCards = PassthroughSubject<HomeSearchArea?, Never>()
         let willDisplay = PassthroughSubject<Int, Never>()
         let updateFavorite = PassthroughSubject<(storeId: String, isFavorited: Bool), Never>()
         let didTapMapView = PassthroughSubject<Void, Never>()
@@ -46,6 +46,7 @@ extension HomeListViewModel {
         var selectedTabId: String?
         var pendingSectionImpressionLog: SDImpressionLog?
         var searchArea: HomeSearchArea?
+        var listSearchArea: HomeSearchArea?
         var newsLoadedRequest: NewsSectionRequest?
         var pendingNewsImpressionLog: SDImpressionLog?
         var latestNewsFeedId: String?
@@ -130,7 +131,9 @@ final class HomeListViewModel: BaseViewModel {
 
         input.didReplaceCards
             .withUnretained(self)
-            .sink { (owner: HomeListViewModel, _) in
+            .sink { (owner: HomeListViewModel, searchArea: HomeSearchArea?) in
+                owner.state.listSearchArea = searchArea ?? owner.state.searchArea
+                owner.updateStoreListContext()
                 owner.sectionViewModel.input.replaceItems.send(owner.state.cards)
                 owner.output.resetList.send(())
             }
@@ -246,7 +249,6 @@ final class HomeListViewModel: BaseViewModel {
             .sink { (owner: HomeListViewModel, searchArea: HomeSearchArea) in
                 owner.curationViewModel.input.setSearchArea.send(searchArea)
                 owner.state.searchArea = searchArea
-                owner.updateStoreListContext()
                 owner.state.latestNewsFeedId = nil
                 owner.loadNewsIfVisible()
                 owner.fetchLatestNewsFeedIdIfNeeded()
@@ -365,7 +367,7 @@ final class HomeListViewModel: BaseViewModel {
 
     private func updateStoreListContext() {
         let storeListTabId = state.tabs.first { $0.viewType == .storeList }?.tabId
-        sectionViewModel.input.setContext.send(.init(tabId: storeListTabId, searchArea: state.searchArea))
+        sectionViewModel.input.setContext.send(.init(tabId: storeListTabId, searchArea: state.listSearchArea))
     }
 }
 

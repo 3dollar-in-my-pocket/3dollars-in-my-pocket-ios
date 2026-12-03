@@ -173,7 +173,6 @@ final class HomeNewsViewModel: BaseViewModel {
         }
     }
 
-    @MainActor
     private func fetchSection(request: LoadRequest, cursor: String?) async -> Result<HomeNewsSectionResponse, Error> {
         let input = FetchHomeNewsSectionInput(
             mapLatitude: request.latitude,

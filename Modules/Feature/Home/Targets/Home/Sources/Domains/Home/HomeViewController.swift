@@ -227,8 +227,8 @@ public final class HomeViewController: BaseViewController {
         viewModel.output.bottomSheetCardsReplaced
             .main
             .withUnretained(self)
-            .sink { (owner: HomeViewController, _) in
-                owner.bottomSheetViewController?.didReplaceCards()
+            .sink { (owner: HomeViewController, searchArea: HomeSearchArea?) in
+                owner.bottomSheetViewController?.didReplaceCards(searchArea: searchArea)
             }
             .store(in: &cancellables)
 

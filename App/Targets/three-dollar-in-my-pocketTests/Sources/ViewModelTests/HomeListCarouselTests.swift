@@ -2,6 +2,7 @@ import Combine
 import CoreLocation
 import XCTest
 
+import Common
 import Log
 import Model
 @testable import Home
@@ -48,8 +49,8 @@ final class HomeListCarouselTests: XCTestCase {
         )
         let viewModel = makeViewModel(screenRepository: screenRepository)
         viewModel.input.setTabSection.send(try makeTabSection())
-        viewModel.input.setSearchArea.send(searchArea)
         viewModel.input.updateCards.send(try makeListResponse(withCategoryFilters: true).cards)
+        viewModel.input.didReplaceCards.send(searchArea)
         let replaced = expectation(description: "replaced")
         replaced.assertForOverFulfill = false
         viewModel.sectionViewModel.output.items
@@ -80,12 +81,34 @@ final class HomeListCarouselTests: XCTestCase {
         XCTAssertEqual(basicCardIds, ["S:12806244", "S:12804906", "S:12804902", "S:12804901"])
     }
 
+    func test_TH1642_TC4_재검색응답이오기전에칩을누르면_지금보이는목록을불러온위치로재조회한다() async throws {
+        // Given
+        let screenRepository = MockScreenRepository()
+        screenRepository.fetchHomeCurationCarouselCardsResult = .success(
+            try FixtureLoader.decode(HomeCurationCarouselCardsResponse.self, from: "HomeCurationCarouselCards")
+        )
+        let viewModel = makeViewModel(screenRepository: screenRepository)
+        viewModel.input.setTabSection.send(try makeTabSection())
+        viewModel.input.updateCards.send(try makeListResponse(withCategoryFilters: true).cards)
+        viewModel.input.didReplaceCards.send(searchArea)
+        viewModel.input.setSearchArea.send(HomeSearchArea(location: CLLocation(latitude: 37.5665, longitude: 126.9780), maxDistance: 1000))
+
+        // When
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: carouselId, categoryId: "FRUIT_SANDO"))
+        await waitUntil { screenRepository.fetchHomeCurationCarouselCardsCalls.isNotEmpty }
+
+        // Then
+        let call = try XCTUnwrap(screenRepository.fetchHomeCurationCarouselCardsCalls.first)
+        XCTAssertEqual(call.input.mapLatitude, 37.4979)
+        XCTAssertEqual(call.input.maxDistanceM, 3000)
+    }
+
     func test_TH1642_TC4_서버가주변가게탭을주지않으면_탭id를지어내지않고_칩재조회를하지않는다() async throws {
         // Given
         let screenRepository = MockScreenRepository()
         let viewModel = makeViewModel(screenRepository: screenRepository)
-        viewModel.input.setSearchArea.send(searchArea)
         viewModel.input.updateCards.send(try makeListResponse(withCategoryFilters: true).cards)
+        viewModel.input.didReplaceCards.send(searchArea)
 
         // When
         viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: carouselId, categoryId: "FRUIT_SANDO"))
@@ -145,6 +168,14 @@ final class HomeListCarouselTests: XCTestCase {
             storeRepository: storeRepository,
             logManager: logManager
         ))
+    }
+
+    private func waitUntil(_ condition: () -> Bool) async {
+        var attempts = 0
+        while condition() == false, attempts < 100 {
+            attempts += 1
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
     }
 
     private func makeTabSection() throws -> HomeBottomSheetTabSection {

@@ -240,8 +240,8 @@ final class HomeListViewController: BaseViewController {
         viewModel.input.receiveSectionImpressionLog.send(impressionLog)
     }
 
-    func didReplaceCards() {
-        viewModel.input.didReplaceCards.send(())
+    func didReplaceCards(searchArea: HomeSearchArea?) {
+        viewModel.input.didReplaceCards.send(searchArea)
     }
 
     func syncFavorite(storeId: String, with isFavorited: some Publisher<Bool, Never>) {

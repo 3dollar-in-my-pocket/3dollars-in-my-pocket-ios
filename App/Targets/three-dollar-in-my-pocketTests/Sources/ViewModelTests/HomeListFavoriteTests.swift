@@ -292,7 +292,7 @@ final class HomeListFavoriteTests: XCTestCase {
         XCTAssertTrue(viewModel.sectionViewModel.isFavorited(cards[1]))
 
         // When
-        viewModel.input.didReplaceCards.send(())
+        viewModel.input.didReplaceCards.send(nil)
 
         // Then
         XCTAssertFalse(viewModel.sectionViewModel.isFavorited(cards[0]))
