@@ -211,7 +211,7 @@ public final class HomeViewController: BaseViewController {
         viewModel.output.bottomSheetCards
             .main
             .withUnretained(self)
-            .sink { (owner: HomeViewController, cards: [any HomeListCardComponent]) in
+            .sink { (owner: HomeViewController, cards: [HomeSectionItem]) in
                 owner.bottomSheetViewController?.updateCards(cards)
             }
             .store(in: &cancellables)
@@ -352,16 +352,13 @@ public final class HomeViewController: BaseViewController {
         let viewController = HomeListViewController(viewModel: bottomSheetVM)
 
         // 바텀시트 → 홈 ViewModel 단방향 릴레이.
-        bottomSheetVM.output.didTapCardAt
-            .subscribe(viewModel.input.bottomSheetDidTapCard)
-            .store(in: &cancellables)
-        bottomSheetVM.output.didTapImageAt
+        bottomSheetVM.output.presentPhotoViewer
             .subscribe(viewModel.input.bottomSheetDidTapImage)
             .store(in: &cancellables)
         bottomSheetVM.output.willLoadMore
             .subscribe(viewModel.input.bottomSheetWillLoadMore)
             .store(in: &cancellables)
-        bottomSheetVM.output.didSelectCurationStore
+        bottomSheetVM.output.didSelectStore
             .subscribe(viewModel.input.bottomSheetDidSelectCurationStore)
             .store(in: &cancellables)
         bottomSheetVM.output.didTapMapView

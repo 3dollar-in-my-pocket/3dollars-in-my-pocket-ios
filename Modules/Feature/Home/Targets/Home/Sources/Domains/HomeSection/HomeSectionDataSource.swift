@@ -1,123 +1,92 @@
 import UIKit
+import Combine
 
 import Common
 import Model
 
-typealias HomeListSnapshot = NSDiffableDataSourceSnapshot<HomeListSection, HomeListSectionItem>
+final class HomeSectionDataSource: UICollectionViewDiffableDataSource<Int, String> {
+    typealias Snapshot = NSDiffableDataSourceSnapshot<Int, String>
 
-final class HomeListDataSource: UICollectionViewDiffableDataSource<HomeListSection, HomeListSectionItem> {
-    private let viewModel: HomeListViewModel
+    let renderer: HomeSectionCellRenderer
+    let willDisplayIndex = PassthroughSubject<Int, Never>()
+    private var items: [String: HomeSectionItemViewData] = [:]
 
-    init(
-        collectionView: UICollectionView,
-        viewModel: HomeListViewModel,
-        rootViewController: UIViewController
-    ) {
-        self.viewModel = viewModel
+    init(collectionView: UICollectionView, adType: AdType, rootViewController: UIViewController) {
+        let renderer = HomeSectionCellRenderer(
+            collectionView: collectionView,
+            adType: adType,
+            rootViewController: rootViewController
+        )
+        self.renderer = renderer
 
-        collectionView.register([
-            HomeListStoreCell.self,
-            HomeListAdmobCell.self,
-            HomeListEmptyCell.self,
-            HomeListAdCell.self
-        ])
-
-        super.init(collectionView: collectionView) { collectionView, indexPath, item in
-            switch item {
-            case .basicCard(let card):
-                let cell: HomeListStoreCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                cell.bind(card, isFavorited: viewModel.isFavorited(card))
-                cell.onTapFavorite = { [weak viewModel] in
-                    viewModel?.input.didTapFavorite.send(card.cardId)
-                }
-                cell.onTapImage = { [weak viewModel] images, index in
-                    viewModel?.input.didTapImage.send((images: images, index: index))
-                }
-                cell.onTapBody = { [weak viewModel, weak collectionView, weak cell] in
-                    guard let cell, let indexPath = collectionView?.indexPath(for: cell) else { return }
-                    viewModel?.input.didTapCard.send(indexPath.item)
-                }
-                return cell
-            case .admobCard(let card):
-                let cell: HomeListAdmobCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                cell.bind(card, width: collectionView.bounds.width, rootViewController: rootViewController)
-                cell.onClickAd = { [weak viewModel, weak collectionView, weak cell] in
-                    guard let cell, let indexPath = collectionView?.indexPath(for: cell) else { return }
-                    viewModel?.input.didTapCard.send(indexPath.item)
-                }
-                return cell
-            case .emptyCard:
-                let cell: HomeListEmptyCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                return cell
-            case .adCard(let card):
-                let cell: HomeListAdCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                cell.bind(card)
-                return cell
-            }
+        var itemProvider: ((String) -> HomeSectionItemViewData?)?
+        super.init(collectionView: collectionView) { collectionView, indexPath, identifier in
+            guard let item = itemProvider?(identifier) else { return UICollectionViewCell() }
+            return renderer.cell(collectionView: collectionView, indexPath: indexPath, item: item)
+        }
+        itemProvider = { [weak self] identifier in
+            self?.items[identifier]
         }
 
         collectionView.delegate = self
     }
 
-    func reload(_ sections: [HomeListSection]) {
-        var snapshot = HomeListSnapshot()
-        for section in sections {
-            snapshot.appendSections([section])
-            snapshot.appendItems(section.items, toSection: section)
-        }
-        apply(snapshot, animatingDifferences: false)
-    }
+    func reload(_ newItems: [HomeSectionItemViewData]) {
+        let previousItems = items
+        items = Dictionary(newItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
-    func reconfigureCards(storeId: String) {
-        var snapshot = snapshot()
-        let items = snapshot.itemIdentifiers.filter {
-            if case .basicCard(let card) = $0 { return card.additionalInfos?.storeId == storeId }
-            return false
+        let identifiers = newItems.map(\.id)
+        var snapshot = Snapshot()
+        snapshot.appendSections([0])
+        snapshot.appendItems(identifiers, toSection: 0)
+
+        let changedIdentifiers = identifiers.filter { identifier in
+            guard let previous = previousItems[identifier] else { return false }
+            return previous != items[identifier]
         }
-        guard items.isNotEmpty else { return }
-        snapshot.reconfigureItems(items)
+        snapshot.reconfigureItems(changedIdentifiers)
         apply(snapshot, animatingDifferences: false)
     }
 
     func reloadAdmobCards() {
         var snapshot = snapshot()
-        let admobItems = snapshot.itemIdentifiers.filter {
-            if case .admobCard = $0 { return true }
+        let admobIdentifiers = snapshot.itemIdentifiers.filter {
+            if case .admobCard = items[$0] { return true }
             return false
         }
-        guard admobItems.isNotEmpty else { return }
-        snapshot.reconfigureItems(admobItems)
+        guard admobIdentifiers.isNotEmpty else { return }
+        snapshot.reconfigureItems(admobIdentifiers)
         apply(snapshot, animatingDifferences: false)
+    }
+
+    private func item(at indexPath: IndexPath) -> HomeSectionItemViewData? {
+        itemIdentifier(for: indexPath).flatMap { items[$0] }
     }
 }
 
-extension HomeListDataSource: UICollectionViewDelegateFlowLayout {
+extension HomeSectionDataSource: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        if case .admobCard = itemIdentifier(for: indexPath) { return }
-        viewModel.input.didTapCard.send(indexPath.item)
+        guard let item = item(at: indexPath) else { return }
+        renderer.didSelect(item)
     }
 
-    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
-        viewModel.input.willDisplay.send(indexPath.item)
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let width = collectionView.bounds.width
-        
-        switch itemIdentifier(for: indexPath) {
-        case .basicCard(let response):
-            let height = HomeListStoreCell.Layout.height(response: response, cellWidth: width)
-            return CGSize(width: width, height: height)
-        case .admobCard(let card):
-            let height = HomeListAdmobCell.Layout.height(card)
-            return CGSize(width: width, height: height)
-        case .emptyCard:
-            let height = HomeListEmptyCell.Layout.height
-            return CGSize(width: width, height: height)
-        case .adCard(let card):
-            return CGSize(width: width, height: HomeListAdCell.Layout.height(card))
-        case .none:
-            return .zero
+    func collectionView(
+        _ collectionView: UICollectionView,
+        willDisplay cell: UICollectionViewCell,
+        forItemAt indexPath: IndexPath
+    ) {
+        if let item = item(at: indexPath) {
+            renderer.willDisplay(item)
         }
+        willDisplayIndex.send(indexPath.item)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        guard let item = item(at: indexPath) else { return .zero }
+        return renderer.size(for: item, width: collectionView.bounds.width)
     }
 }

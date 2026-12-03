@@ -1,5 +1,6 @@
 import UIKit
 
+import AppInterface
 import Common
 import Model
 
@@ -16,25 +17,37 @@ final class HomeListAdmobCell: BaseCollectionViewCell {
 
     var onClickAd: (() -> Void)?
 
-    private let adBannerView = Environment.appModuleInterface.createAdBannerView(adType: .homeCard)
+    private var adBannerView: AdBannerViewProtocol?
+    private var adType: AdType?
 
-    override func setup() {
-        contentView.addSubview(adBannerView)
-        adBannerView.onClick = { [weak self] in
-            self?.onClickAd?()
-        }
-    }
-
-    override func bindConstraints() {
-        adBannerView.snp.makeConstraints {
-            $0.edges.equalToSuperview()
-        }
-    }
-
-    func bind(_ card: HomeListAdmobCardResponse, width: CGFloat, rootViewController: UIViewController) {
+    func bind(
+        _ card: HomeListAdmobCardResponse,
+        adType: AdType,
+        width: CGFloat,
+        rootViewController: UIViewController
+    ) {
+        let adBannerView = bannerView(adType: adType)
         adBannerView.isLoaded = false
         adBannerView.setServerAdUnitId(card.adUnitId)
         let size = CGSize(width: width, height: Layout.height(card))
         adBannerView.load(in: rootViewController, size: size)
+    }
+
+    private func bannerView(adType: AdType) -> AdBannerViewProtocol {
+        if let adBannerView, self.adType == adType {
+            return adBannerView
+        }
+        adBannerView?.removeFromSuperview()
+        let adBannerView = Environment.appModuleInterface.createAdBannerView(adType: adType)
+        adBannerView.onClick = { [weak self] in
+            self?.onClickAd?()
+        }
+        contentView.addSubview(adBannerView)
+        adBannerView.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+        }
+        self.adBannerView = adBannerView
+        self.adType = adType
+        return adBannerView
     }
 }

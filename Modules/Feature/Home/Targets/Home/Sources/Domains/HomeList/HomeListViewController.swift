@@ -5,7 +5,6 @@ import Common
 import DesignSystem
 import Model
 import Log
-import FeedInterface
 
 import SnapKit
 
@@ -18,18 +17,17 @@ final class HomeListViewController: BaseViewController {
 
     let homeListView = HomeListView()
     private let viewModel: HomeListViewModel
-    private lazy var dataSource = HomeListDataSource(
+    private lazy var dataSource = HomeSectionDataSource(
         collectionView: homeListView.collectionView,
-        viewModel: viewModel,
+        adType: .homeCard,
         rootViewController: self
     )
-    private lazy var curationDataSource = HomeCurationDataSource(
+    private lazy var curationDataSource = HomeSectionDataSource(
         collectionView: homeListView.curationView.collectionView,
-        viewModel: viewModel.curationViewModel,
+        adType: .homeCard,
         rootViewController: self
     )
-
-    private let newsViewController = Environment.feedInterface.createLocalNewsViewController()
+    private lazy var newsViewController = HomeNewsViewController(viewModel: viewModel.newsViewModel)
     private var favoriteSyncCancellable: AnyCancellable?
 
     var onChangeTrackingScrollView: ((UIScrollView) -> Void)?
@@ -86,18 +84,25 @@ final class HomeListViewController: BaseViewController {
             .subscribe(viewModel.input.didTapTab)
             .store(in: &cancellables)
 
-        newsViewController.sectionImpressionLog
-            .main
-            .subscribe(viewModel.input.receiveNewsImpressionLog)
+        dataSource.renderer.action
+            .subscribe(viewModel.sectionViewModel.input.action)
+            .store(in: &cancellables)
+
+        dataSource.willDisplayIndex
+            .subscribe(viewModel.input.willDisplay)
+            .store(in: &cancellables)
+
+        curationDataSource.renderer.action
+            .subscribe(viewModel.curationViewModel.sectionViewModel.input.action)
             .store(in: &cancellables)
     }
 
     override func bindViewModelOutput() {
-        viewModel.output.dataSource
+        viewModel.sectionViewModel.output.items
             .main
             .withUnretained(self)
-            .sink { (owner: HomeListViewController, sections: [HomeListSection]) in
-                owner.dataSource.reload(sections)
+            .sink { (owner: HomeListViewController, items: [HomeSectionItemViewData]) in
+                owner.dataSource.reload(items)
             }
             .store(in: &cancellables)
 
@@ -110,11 +115,11 @@ final class HomeListViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
-        viewModel.output.favoriteUpdated
+        viewModel.output.route
             .main
             .withUnretained(self)
-            .sink { (owner: HomeListViewController, storeId: String) in
-                owner.dataSource.reconfigureCards(storeId: storeId)
+            .sink { (owner: HomeListViewController, route: HomeListViewModel.Route) in
+                owner.handleRoute(route)
             }
             .store(in: &cancellables)
 
@@ -166,10 +171,10 @@ final class HomeListViewController: BaseViewController {
     }
 
     private func bindCurationOutput() {
-        viewModel.curationViewModel.output.items
+        viewModel.curationViewModel.sectionViewModel.output.items
             .main
             .withUnretained(self)
-            .sink { (owner: HomeListViewController, items: [HomeCurationSectionItem]) in
+            .sink { (owner: HomeListViewController, items: [HomeSectionItemViewData]) in
                 owner.curationDataSource.reload(items)
             }
             .store(in: &cancellables)
@@ -227,7 +232,7 @@ final class HomeListViewController: BaseViewController {
         viewModel.input.setSearchArea.send(searchArea)
     }
 
-    func updateCards(_ cards: [any HomeListCardComponent]) {
+    func updateCards(_ cards: [HomeSectionItem]) {
         viewModel.input.updateCards.send(cards)
     }
 
@@ -266,10 +271,15 @@ final class HomeListViewController: BaseViewController {
 
 // MARK: Route
 extension HomeListViewController {
-    private func handleCurationRoute(_ route: HomeCurationViewModel.Route) {
+    private func handleRoute(_ route: HomeListViewModel.Route) {
         switch route {
         case .deepLink(let link):
             Environment.appModuleInterface.deepLinkHandler.handleLinkResponse(link)
+        }
+    }
+
+    private func handleCurationRoute(_ route: HomeCurationViewModel.Route) {
+        switch route {
         case .showErrorAlert(let error):
             showErrorAlert(error: error)
         }

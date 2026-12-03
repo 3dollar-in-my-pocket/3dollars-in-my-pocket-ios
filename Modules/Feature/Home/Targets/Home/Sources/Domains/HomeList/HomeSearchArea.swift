@@ -11,3 +11,11 @@ struct HomeSearchArea: Equatable {
         self.maxDistance = maxDistance?.rounded()
     }
 }
+
+extension HomeSearchArea {
+    init(latitude: Double, longitude: Double, maxDistance: Double?) {
+        self.latitude = latitude
+        self.longitude = longitude
+        self.maxDistance = maxDistance
+    }
+}

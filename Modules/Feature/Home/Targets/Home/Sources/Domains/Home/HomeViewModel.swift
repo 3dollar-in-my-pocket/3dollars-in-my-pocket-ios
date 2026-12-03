@@ -46,8 +46,7 @@ extension HomeViewModel {
 
         // From bottom sheet
         let bottomSheetWillLoadMore = PassthroughSubject<Void, Never>()
-        let bottomSheetDidTapCard = PassthroughSubject<Int, Never>()
-        let bottomSheetDidTapImage = PassthroughSubject<(images: [SDImage], index: Int), Never>()
+        let bottomSheetDidTapImage = PassthroughSubject<(imageUrls: [String], index: Int), Never>()
         let bottomSheetDidSelectCurationStore = PassthroughSubject<HomeCurationSelectedStore, Never>()
     }
 
@@ -63,7 +62,7 @@ extension HomeViewModel {
         let focusBounds = PassthroughSubject<LocationBoundsResponse, Never>()
         let advertisementMarker = PassthroughSubject<AdvertisementResponse, Never>()
         /// 바텀시트로 전달할 카드 목록.
-        let bottomSheetCards = CurrentValueSubject<[any HomeListCardComponent], Never>([])
+        let bottomSheetCards = CurrentValueSubject<[HomeSectionItem], Never>([])
         let bottomSheetCardsReplaced = PassthroughSubject<Void, Never>()
         let listSectionImpressionLog = PassthroughSubject<SDImpressionLog, Never>()
         let bottomSheetTabSection = CurrentValueSubject<HomeBottomSheetTabSection?, Never>(nil)
@@ -83,7 +82,7 @@ extension HomeViewModel {
     struct State {
         var address = ""
         var categoryFilter: StoreFoodCategoryResponse?
-        var cards: [any HomeListCardComponent] = []
+        var cards: [HomeSectionItem] = []
         var sortType: StoreSortType = .distanceAsc
         var isOnlyBossStore = false
         var isOnlyRecentActivity = true
@@ -498,13 +497,6 @@ final class HomeViewModel: BaseViewModel {
             }
             .store(in: &cancellables)
 
-        input.bottomSheetDidTapCard
-            .withUnretained(self)
-            .sink { (owner: HomeViewModel, index: Int) in
-                owner.handleBottomSheetCardTap(at: index)
-            }
-            .store(in: &cancellables)
-
         input.bottomSheetDidSelectCurationStore
             .withUnretained(self)
             .sink { (owner: HomeViewModel, store: HomeCurationSelectedStore) in
@@ -515,14 +507,13 @@ final class HomeViewModel: BaseViewModel {
         input.bottomSheetDidTapImage
             .withUnretained(self)
             .sink { (owner: HomeViewModel, payload) in
-                let imageUrls = payload.images.map(\.url)
-                owner.output.route.send(.presentPhotoViewer(imageUrls: imageUrls, selectedIndex: payload.index))
+                owner.output.route.send(.presentPhotoViewer(imageUrls: payload.imageUrls, selectedIndex: payload.index))
             }
             .store(in: &cancellables)
     }
 
     private var state_markerCards: [HomeListBasicCardResponse] {
-        return state.cards.compactMap { $0 as? HomeListBasicCardResponse }.filter { $0.marker != nil }
+        return state.cards.compactMap(\.basicCard).filter { $0.marker != nil }
     }
 
     private func fetchInitialCards() {
@@ -592,9 +583,9 @@ final class HomeViewModel: BaseViewModel {
 
     /// 이미 들어있는 cardId 는 제외하고 append 한다. 서버가 페이지 경계에서 카드를
     /// 중복 반환하거나 경합으로 같은 페이지가 다시 들어오더라도 스냅샷 중복을 막는 안전망.
-    private func appendUniqueCards(_ cards: [any HomeListCardComponent]) {
-        var existingIds = Set(state.cards.map { $0.cardId })
-        for card in cards where existingIds.insert(card.cardId).inserted {
+    private func appendUniqueCards(_ cards: [HomeSectionItem]) {
+        var existingIds = Set(state.cards.map(\.id))
+        for card in cards where existingIds.insert(card.id).inserted {
             state.cards.append(card)
         }
     }
@@ -609,9 +600,9 @@ final class HomeViewModel: BaseViewModel {
         output.markerCards.send(state_markerCards)
     }
 
-    private func prefetchCardImages(_ cards: [any HomeListCardComponent]) {
+    private func prefetchCardImages(_ cards: [HomeSectionItem]) {
         let urls = cards
-            .compactMap { $0 as? HomeListBasicCardResponse }
+            .compactMap(\.basicCard)
             .flatMap { card in
                 card.images.map { $0.url } + [card.header.badge?.url].compactMap { $0 }
             }
@@ -624,7 +615,7 @@ final class HomeViewModel: BaseViewModel {
     private func handleMarkerTap(at index: Int) {
         let cards = state_markerCards
         guard let card = cards[safe: index], let marker = card.marker else { return }
-        guard let storeId = extractStoreId(from: card) else { return }
+        guard let storeId = card.storeId else { return }
 
         dependency.logManager.sendEvent(event: ClickEvent(clickLog: marker.clickLog))
 
@@ -635,61 +626,9 @@ final class HomeViewModel: BaseViewModel {
         ))
     }
 
-    private func extractStoreId(from card: HomeListBasicCardResponse) -> Int? {
-        if let value = (card.clickLog.extraParameters["store_id"] ?? card.clickLog.extraParameters["storeId"])?.anyValue {
-            if let int = value as? Int { return int }
-            if let str = value as? String, let parsed = Int(str) { return parsed }
-        }
-        if let link = card.link?.link ?? card.marker?.link?.link {
-            if let queryItems = URLComponents(string: "x://x/\(link)")?.queryItems,
-               let storeIdString = queryItems.first(where: { $0.name == "storeId" })?.value,
-               let storeId = Int(storeIdString) {
-                return storeId
-            }
-        }
-        return nil
-    }
-
-    private func handleBottomSheetCardTap(at index: Int) {
-        guard let card = state.cards[safe: index] else { return }
-
-        if let basic = card as? HomeListBasicCardResponse {
-            dependency.logManager.sendEvent(event: ClickEvent(clickLog: basic.clickLog))
-            if let marker = basic.marker {
-                let cameraPosition = CLLocation(
-                    latitude: marker.location.latitude,
-                    longitude: marker.location.longitude
-                )
-                output.cameraPosition.send((cameraPosition, nil))
-            }
-
-            if let marker = basic.marker, let storeId = extractStoreId(from: basic) {
-                if let markerIndex = state_markerCards.firstIndex(where: { $0.cardId == basic.cardId }) {
-                    output.focusMarkerAt.send(markerIndex)
-                }
-                output.route.send(.presentStorePreview(
-                    storeId: storeId,
-                    latitude: marker.location.latitude,
-                    longitude: marker.location.longitude
-                ))
-            } else if let link = basic.link {
-                output.route.send(.deepLink(link))
-            }
-        } else if let admob = card as? HomeListAdmobCardResponse {
-            dependency.logManager.sendEvent(event: ClickEvent(clickLog: admob.clickLog))
-        } else if let empty = card as? HomeListEmptyCardResponse, let log = empty.clickLog {
-            dependency.logManager.sendEvent(event: ClickEvent(clickLog: log))
-        } else if let adCard = card as? SDAdCard {
-            dependency.logManager.sendEvent(event: ClickEvent(clickLog: adCard.clickLog))
-            if let link = adCard.link {
-                output.route.send(.deepLink(link))
-            }
-        }
-    }
-
     private func handleCurationStoreSelection(_ store: HomeCurationSelectedStore) {
         output.cameraPosition.send((CLLocation(latitude: store.latitude, longitude: store.longitude), nil))
-        if let markerIndex = state_markerCards.firstIndex(where: { extractStoreId(from: $0) == store.storeId }) {
+        if let markerIndex = state_markerCards.firstIndex(where: { $0.storeId == store.storeId }) {
             output.focusMarkerAt.send(markerIndex)
         }
         output.route.send(.presentStorePreview(
