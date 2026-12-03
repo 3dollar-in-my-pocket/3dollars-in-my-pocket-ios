@@ -1,20 +1,13 @@
 import UIKit
 
 import Common
-import Feed
-import FeedInterface
 
 import SnapKit
 
 final class FeedDemoViewController: UIViewController {
     enum ViewType: CaseIterable {
-        case feedList
-        
         var title: String {
-            switch self {
-            case .feedList:
-                return "피드 리스트"
-            }
+            switch self { }
         }
     }
     
@@ -79,11 +72,6 @@ extension FeedDemoViewController: UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let viewType = dataSource[safe: indexPath.item] else { return }
         
-        switch viewType {
-        case .feedList:
-            let viewController = FeedListViewController(viewModel: FeedListViewModel())
-            present(viewController, animated: true)
-            viewController.load(newsTabId: "NEWS", mapLatitude: 37.287934, mapLongitude: 127.056573, maxDistanceM: nil)
-        }
+        switch viewType { }
     }
 }

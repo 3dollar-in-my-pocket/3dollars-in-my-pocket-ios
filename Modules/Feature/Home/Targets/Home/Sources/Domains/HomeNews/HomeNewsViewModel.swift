@@ -1,21 +1,16 @@
 import Foundation
 import Combine
 
-import FeedInterface
 import Common
 import Model
 import Networking
 import Log
 
-extension FeedListViewModel {
+extension HomeNewsViewModel {
     struct Input {
         let load = PassthroughSubject<LoadRequest, Never>()
         let retry = PassthroughSubject<Void, Never>()
         let willDisplayCell = PassthroughSubject<Int, Never>()
-        let willDisplayCard = PassthroughSubject<String, Never>()
-        let didTapCard = PassthroughSubject<String, Never>()
-        let didTapImage = PassthroughSubject<ImageTap, Never>()
-        let didTapAdmob = PassthroughSubject<String, Never>()
     }
 
     struct LoadRequest: Equatable {
@@ -25,18 +20,11 @@ extension FeedListViewModel {
         let maxDistanceM: Double?
     }
 
-    struct ImageTap {
-        let cardId: String
-        let blockIndex: Int
-        let imageIndex: Int
-    }
-
     struct Output {
         let screenName: ScreenName = .feedList
-        let datasource = CurrentValueSubject<[FeedListSection], Never>([])
+        let datasource = CurrentValueSubject<[HomeNewsSection], Never>([])
         let scrollToTop = PassthroughSubject<Void, Never>()
         let sectionImpressionLog = PassthroughSubject<SDImpressionLog, Never>()
-        let route = PassthroughSubject<Route, Never>()
     }
 
     enum ContentState: Equatable {
@@ -48,38 +36,57 @@ extension FeedListViewModel {
     struct State {
         var request: LoadRequest?
         var header: SDHeader?
-        var items: [HomeNewsItem] = []
+        var items: [HomeSectionItem] = []
+        var itemViewData: [HomeSectionItemViewData] = []
         var cursor = HomeNewsCursor()
         var contentState: ContentState = .loading
         var isLoadingMore = false
-        var impressedCardIds: Set<String> = []
     }
 
-    enum Route {
-        case deepLink(SDLink)
-        case presentPhotoViewer(imageUrls: [String], selectedIndex: Int)
+    struct Dependency {
+        let screenRepository: ScreenRepository
+        let storeRepository: StoreRepository
+        let logManager: LogManagerProtocol
+
+        init(
+            screenRepository: ScreenRepository = ScreenRepositoryImpl(),
+            storeRepository: StoreRepository = StoreRepositoryImpl(),
+            logManager: LogManagerProtocol = LogManager.shared
+        ) {
+            self.screenRepository = screenRepository
+            self.storeRepository = storeRepository
+            self.logManager = logManager
+        }
     }
 }
 
-public final class FeedListViewModel: BaseViewModel {
+final class HomeNewsViewModel: BaseViewModel {
     static let skeletonCount = 3
 
     let input = Input()
     let output = Output()
+    let sectionViewModel: HomeSectionViewModel
     private var state = State()
-    private let dependency: FeedListViewModelDependency
+    private let dependency: Dependency
     private var loadTask: Task<Void, Never>?
 
-    public init(dependency: FeedListViewModelDependency = FeedListViewModelDependency()) {
+    init(dependency: Dependency = Dependency()) {
         self.dependency = dependency
-
+        self.sectionViewModel = HomeSectionViewModel(
+            config: .init(impressionPolicy: .once),
+            dependency: .init(
+                screenRepository: dependency.screenRepository,
+                storeRepository: dependency.storeRepository,
+                logManager: dependency.logManager
+            )
+        )
         super.init()
     }
 
-    public override func bind() {
+    override func bind() {
         input.load
             .withUnretained(self)
-            .sink { (owner: FeedListViewModel, request: LoadRequest) in
+            .sink { (owner: HomeNewsViewModel, request: LoadRequest) in
                 owner.state.request = request
                 owner.loadFirstPage()
                 owner.output.scrollToTop.send(())
@@ -88,45 +95,24 @@ public final class FeedListViewModel: BaseViewModel {
 
         input.retry
             .withUnretained(self)
-            .sink { (owner: FeedListViewModel, _) in
+            .sink { (owner: HomeNewsViewModel, _) in
                 owner.loadFirstPage()
             }
             .store(in: &cancellables)
 
         input.willDisplayCell
             .withUnretained(self)
-            .sink { (owner: FeedListViewModel, index: Int) in
+            .sink { (owner: HomeNewsViewModel, index: Int) in
                 guard owner.canLoadMore(index: index) else { return }
                 owner.loadNextPage()
             }
             .store(in: &cancellables)
 
-        input.willDisplayCard
+        sectionViewModel.output.items
             .withUnretained(self)
-            .sink { (owner: FeedListViewModel, cardId: String) in
-                owner.sendImpressionLogIfNeeded(cardId: cardId)
-            }
-            .store(in: &cancellables)
-
-        input.didTapCard
-            .withUnretained(self)
-            .sink { (owner: FeedListViewModel, cardId: String) in
-                owner.handleCardTap(cardId: cardId)
-            }
-            .store(in: &cancellables)
-
-        input.didTapImage
-            .withUnretained(self)
-            .sink { (owner: FeedListViewModel, tap: ImageTap) in
-                owner.handleImageTap(tap)
-            }
-            .store(in: &cancellables)
-
-        input.didTapAdmob
-            .withUnretained(self)
-            .sink { (owner: FeedListViewModel, cardId: String) in
-                guard case .admobCard(let admob) = owner.item(cardId: cardId) else { return }
-                owner.dependency.logManager.sendEvent(event: ClickEvent(clickLog: admob.clickLog))
+            .sink { (owner: HomeNewsViewModel, items: [HomeSectionItemViewData]) in
+                owner.state.itemViewData = items
+                owner.refreshDatasource()
             }
             .store(in: &cancellables)
     }
@@ -135,10 +121,17 @@ public final class FeedListViewModel: BaseViewModel {
         guard let request = state.request else { return }
         state.items = []
         state.cursor = HomeNewsCursor()
-        state.impressedCardIds = []
         state.isLoadingMore = false
         state.contentState = .loading
-        refreshDatasource()
+        sectionViewModel.input.setContext.send(.init(
+            tabId: request.newsTabId,
+            searchArea: HomeSearchArea(
+                latitude: request.latitude,
+                longitude: request.longitude,
+                maxDistance: request.maxDistanceM
+            )
+        ))
+        sectionViewModel.input.replaceItems.send([])
 
         loadTask?.cancel()
         loadTask = Task { @MainActor [weak self] in
@@ -149,7 +142,7 @@ public final class FeedListViewModel: BaseViewModel {
             switch result {
             case .success(let response):
                 state.header = response.header ?? state.header
-                state.items = uniqueItems(response.items)
+                state.items = response.items
                 state.cursor = response.cursor
                 state.contentState = .loaded
                 if let impressionLog = response.impressionLog {
@@ -158,7 +151,7 @@ public final class FeedListViewModel: BaseViewModel {
             case .failure:
                 state.contentState = .failed
             }
-            refreshDatasource()
+            sectionViewModel.input.replaceItems.send(state.items)
         }
     }
 
@@ -175,11 +168,12 @@ public final class FeedListViewModel: BaseViewModel {
 
             guard case .success(let response) = result else { return }
             state.cursor = response.cursor
-            state.items = uniqueItems(state.items + response.items)
-            refreshDatasource()
+            state.items += response.items
+            sectionViewModel.input.setItems.send(state.items)
         }
     }
 
+    @MainActor
     private func fetchSection(request: LoadRequest, cursor: String?) async -> Result<HomeNewsSectionResponse, Error> {
         let input = FetchHomeNewsSectionInput(
             mapLatitude: request.latitude,
@@ -190,68 +184,36 @@ public final class FeedListViewModel: BaseViewModel {
         return await dependency.screenRepository.fetchHomeNewsSection(newsTabId: request.newsTabId, input: input)
     }
 
-    private func uniqueItems(_ items: [HomeNewsItem]) -> [HomeNewsItem] {
-        var seenIds = Set<String>()
-        return items.filter { seenIds.insert($0.cardId).inserted }
-    }
-
     private func refreshDatasource() {
-        var items: [FeedListSectionItem] = state.header.map { [.header($0)] } ?? []
+        var sections: [HomeNewsSection] = []
+        var statusItems: [HomeNewsSectionItem] = state.header.map { [.header($0)] } ?? []
 
         switch state.contentState {
         case .loading:
-            items += (0..<Self.skeletonCount).map { FeedListSectionItem.skeleton($0) }
+            statusItems += (0..<Self.skeletonCount).map { HomeNewsSectionItem.skeleton($0) }
         case .failed:
-            items.append(.error)
-        case .loaded where state.items.isEmpty:
-            items.append(.empty)
+            statusItems.append(.error)
+        case .loaded where state.itemViewData.isEmpty:
+            statusItems.append(.empty)
         case .loaded:
-            items += state.items.map { item in
-                switch item {
-                case .contentCard(let card):
-                    return .contentCard(card)
-                case .admobCard(let admob):
-                    return .admobCard(admob)
-                }
-            }
+            break
         }
 
-        output.datasource.send([.init(items: items)])
+        if statusItems.isNotEmpty {
+            sections.append(.init(kind: .status, items: statusItems))
+        }
+        if state.contentState == .loaded, state.itemViewData.isNotEmpty {
+            sections.append(.init(kind: .items, items: state.itemViewData.map { .item($0) }))
+        }
+        output.datasource.send(sections)
     }
 
     private func canLoadMore(index: Int) -> Bool {
-        let itemCount = output.datasource.value.first?.items.count ?? 0
+        let itemCount = state.itemViewData.count
         return index >= itemCount - 1
         && state.contentState == .loaded
         && state.isLoadingMore.isNot
         && state.cursor.hasMore
         && state.cursor.nextCursor != nil
-    }
-
-    private func item(cardId: String) -> HomeNewsItem? {
-        state.items.first { $0.cardId == cardId }
-    }
-
-    private func handleCardTap(cardId: String) {
-        guard case .contentCard(let card) = item(cardId: cardId) else { return }
-        if let clickLog = card.clickLog {
-            dependency.logManager.sendEvent(event: ClickEvent(clickLog: clickLog))
-        }
-        if let link = card.link {
-            output.route.send(.deepLink(link))
-        }
-    }
-
-    private func handleImageTap(_ tap: ImageTap) {
-        guard case .contentCard(let card) = item(cardId: tap.cardId),
-              let block = card.bodyBlocks[safe: tap.blockIndex],
-              block.images.indices.contains(tap.imageIndex) else { return }
-        output.route.send(.presentPhotoViewer(imageUrls: block.images.map(\.url), selectedIndex: tap.imageIndex))
-    }
-
-    private func sendImpressionLogIfNeeded(cardId: String) {
-        guard let impressionLog = item(cardId: cardId)?.impressionLog,
-              state.impressedCardIds.insert(cardId).inserted else { return }
-        dependency.logManager.sendEvent(event: ImpressionEvent(impressionLog: impressionLog))
     }
 }

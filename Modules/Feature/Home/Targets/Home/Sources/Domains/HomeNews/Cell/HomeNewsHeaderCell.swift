@@ -3,7 +3,7 @@ import UIKit
 import Common
 import Model
 
-final class FeedListHeaderCell: BaseCollectionViewCell {
+final class HomeNewsHeaderCell: BaseCollectionViewCell {
     enum Layout {
         static let titleHeight: CGFloat = 28
         static let spacing: CGFloat = 4

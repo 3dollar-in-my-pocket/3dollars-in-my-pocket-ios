@@ -36,6 +36,7 @@ public enum HomeAsset: Sendable {
   public static let iconNewBadgeShort = HomeImages(name: "icon_new_badge_short")
   public static let imageEmptyCategory = HomeImages(name: "image_empty_category")
   public static let imageEmptyList = HomeImages(name: "image_empty_list")
+  public static let imageEmptyNews = HomeImages(name: "image_empty_news")
   public static let imageNewBadge = HomeImages(name: "image_new_badge")
 }
 

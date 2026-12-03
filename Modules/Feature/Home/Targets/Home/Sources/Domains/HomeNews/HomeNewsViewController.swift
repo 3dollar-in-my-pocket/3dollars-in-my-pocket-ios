@@ -3,30 +3,22 @@ import Combine
 
 import Common
 import DesignSystem
-import FeedInterface
 import Model
 import Log
 
-public final class FeedListViewController: BaseViewController, LocalNewsViewControllerType {
+final class HomeNewsViewController: BaseViewController {
     enum Layout {
-        static let sectionInset = UIEdgeInsets(top: 16, left: 20, bottom: 24, right: 20)
-        static let itemSpacing: CGFloat = 16
-
-        static func cellWidth(in collectionView: UICollectionView) -> CGFloat {
-            collectionView.bounds.width - sectionInset.left - sectionInset.right
-        }
+        static let statusSectionInset = UIEdgeInsets(top: 16, left: 20, bottom: 16, right: 20)
+        static let itemSectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 8, right: 0)
+        static let statusItemSpacing: CGFloat = 16
     }
 
-    public override var screenName: ScreenName {
+    override var screenName: ScreenName {
         viewModel.output.screenName
     }
 
-    public var scrollView: UIScrollView {
+    var scrollView: UIScrollView {
         collectionView
-    }
-
-    public var sectionImpressionLog: AnyPublisher<SDImpressionLog, Never> {
-        viewModel.output.sectionImpressionLog.eraseToAnyPublisher()
     }
 
     private lazy var collectionView: UICollectionView = {
@@ -37,12 +29,10 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
         return collectionView
     }()
 
-    private let viewModel: FeedListViewModel
-    private lazy var datasource = FeedListDatasource(collectionView: collectionView, rootViewController: self)
-    private var lastLayoutWidth: CGFloat = 0
-    private var cardHeightCache: [HomeNewsContentCard: CGFloat] = [:]
+    private let viewModel: HomeNewsViewModel
+    private lazy var datasource = HomeNewsDataSource(collectionView: collectionView, rootViewController: self)
 
-    public init(viewModel: FeedListViewModel) {
+    init(viewModel: HomeNewsViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
     }
@@ -51,7 +41,7 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
         fatalError("init(coder:) has not been implemented")
     }
 
-    public override func viewDidLoad() {
+    override func viewDidLoad() {
         super.viewDidLoad()
 
         setup()
@@ -59,21 +49,9 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
         bind()
     }
 
-    public override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
+    override func sendPageView() { }
 
-        let width = collectionView.bounds.width
-        guard width != lastLayoutWidth else { return }
-        let isFirstLayout = lastLayoutWidth == 0
-        lastLayoutWidth = width
-        cardHeightCache.removeAll()
-        guard isFirstLayout.isNot else { return }
-        collectionView.reloadData()
-    }
-
-    public override func sendPageView() { }
-
-    public func load(newsTabId: String, mapLatitude: Double, mapLongitude: Double, maxDistanceM: Double?) {
+    func load(newsTabId: String, mapLatitude: Double, mapLongitude: Double, maxDistanceM: Double?) {
         viewModel.input.load.send(.init(
             newsTabId: newsTabId,
             latitude: mapLatitude,
@@ -82,7 +60,7 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
         ))
     }
 
-    public func scrollToTop() {
+    func scrollToTop() {
         collectionView.setContentOffset(
             CGPoint(x: collectionView.contentOffset.x, y: -collectionView.adjustedContentInset.top),
             animated: false
@@ -108,18 +86,14 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
             .subscribe(viewModel.input.retry)
             .store(in: &cancellables)
 
-        datasource.didTapImage
-            .subscribe(viewModel.input.didTapImage)
-            .store(in: &cancellables)
-
-        datasource.didTapAdmob
-            .subscribe(viewModel.input.didTapAdmob)
+        datasource.renderer.action
+            .subscribe(viewModel.sectionViewModel.input.action)
             .store(in: &cancellables)
 
         viewModel.output.datasource
             .main
             .withUnretained(self)
-            .sink { (owner: FeedListViewController, sections: [FeedListSection]) in
+            .sink { (owner: HomeNewsViewController, sections: [HomeNewsSection]) in
                 owner.datasource.reload(sections)
             }
             .store(in: &cancellables)
@@ -127,16 +101,8 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
         viewModel.output.scrollToTop
             .main
             .withUnretained(self)
-            .sink { (owner: FeedListViewController, _) in
+            .sink { (owner: HomeNewsViewController, _) in
                 owner.scrollToTop()
-            }
-            .store(in: &cancellables)
-
-        viewModel.output.route
-            .main
-            .withUnretained(self)
-            .sink { (owner: FeedListViewController, route: FeedListViewModel.Route) in
-                owner.handleRoute(route)
             }
             .store(in: &cancellables)
     }
@@ -144,72 +110,74 @@ public final class FeedListViewController: BaseViewController, LocalNewsViewCont
     private func createLayout() -> UICollectionViewLayout {
         let layout = WidthAdaptiveFlowLayout()
         layout.scrollDirection = .vertical
-        layout.minimumLineSpacing = Layout.itemSpacing
-        layout.sectionInset = Layout.sectionInset
+        layout.minimumLineSpacing = 0
         return layout
     }
-}
 
-// MARK: Route
-extension FeedListViewController {
-    private func handleRoute(_ route: FeedListViewModel.Route) {
-        switch route {
-        case .deepLink(let deepLink):
-            Environment.appModuleInterface.deepLinkHandler.handleLinkResponse(deepLink)
-        case .presentPhotoViewer(let imageUrls, let selectedIndex):
-            presentPhotoViewer(imageUrls: imageUrls, selectedIndex: selectedIndex)
-        }
-    }
-
-    private func presentPhotoViewer(imageUrls: [String], selectedIndex: Int) {
-        let viewController = Environment.storeInterface.getPhotoViewerViewController(
-            imageUrls: imageUrls,
-            selectedIndex: selectedIndex
-        )
-        present(viewController, animated: true)
+    private func sectionKind(_ section: Int) -> HomeNewsSection.Kind? {
+        datasource.snapshot().sectionIdentifiers[safe: section]
     }
 }
 
-extension FeedListViewController: UICollectionViewDelegateFlowLayout {
-    public func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        let width = Layout.cellWidth(in: collectionView)
-
-        switch datasource.itemIdentifier(for: indexPath) {
-        case .header(let header):
-            return CGSize(width: width, height: FeedListHeaderCell.Layout.height(header: header))
-        case .skeleton:
-            return CGSize(width: width, height: FeedSkeletonCell.Layout.height)
-        case .empty:
-            return CGSize(width: width, height: FeedEmptyCell.Layout.height)
-        case .error:
-            return CGSize(width: width, height: FeedErrorCell.Layout.height)
-        case .contentCard(let card):
-            return CGSize(width: width, height: contentCardHeight(card, width: width))
-        case .admobCard(let card):
-            return CGSize(width: width, height: FeedAdmobCardCell.Layout.height(card))
+extension HomeNewsViewController: UICollectionViewDelegateFlowLayout {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        insetForSectionAt section: Int
+    ) -> UIEdgeInsets {
+        switch sectionKind(section) {
+        case .status:
+            return Layout.statusSectionInset
+        case .items:
+            var inset = Layout.itemSectionInset
+            if section == 0 {
+                inset.top = Layout.statusSectionInset.top
+            }
+            return inset
         case .none:
             return .zero
         }
     }
 
-    public func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        minimumLineSpacingForSectionAt section: Int
+    ) -> CGFloat {
+        sectionKind(section) == .status ? Layout.statusItemSpacing : 0
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        sizeForItemAt indexPath: IndexPath
+    ) -> CGSize {
+        let statusWidth = collectionView.bounds.width - Layout.statusSectionInset.left - Layout.statusSectionInset.right
+
+        switch datasource.item(at: indexPath) {
+        case .header(let header):
+            return CGSize(width: statusWidth, height: HomeNewsHeaderCell.Layout.height(header: header))
+        case .skeleton:
+            return CGSize(width: statusWidth, height: HomeNewsSkeletonCell.Layout.height)
+        case .empty:
+            return CGSize(width: statusWidth, height: HomeNewsEmptyCell.Layout.height)
+        case .error:
+            return CGSize(width: statusWidth, height: HomeNewsErrorCell.Layout.height)
+        case .item(let item):
+            return datasource.renderer.size(for: item, width: collectionView.bounds.width)
+        case .none:
+            return .zero
+        }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+        guard case .item(let item) = datasource.item(at: indexPath) else { return }
+        datasource.renderer.willDisplay(item)
         viewModel.input.willDisplayCell.send(indexPath.item)
-        if let cardId = datasource.itemIdentifier(for: indexPath)?.cardId {
-            viewModel.input.willDisplayCard.send(cardId)
-        }
     }
 
-    public func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        guard case .contentCard(let card) = datasource.itemIdentifier(for: indexPath) else { return }
-        viewModel.input.didTapCard.send(card.cardId)
-    }
-
-    private func contentCardHeight(_ card: HomeNewsContentCard, width: CGFloat) -> CGFloat {
-        if let height = cardHeightCache[card] {
-            return height
-        }
-        let height = FeedContentCardCell.Layout.height(card: card, cellWidth: width)
-        cardHeightCache[card] = height
-        return height
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard case .item(let item) = datasource.item(at: indexPath) else { return }
+        datasource.renderer.didSelect(item)
     }
 }

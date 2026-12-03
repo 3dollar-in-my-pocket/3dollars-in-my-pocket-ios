@@ -2,7 +2,7 @@ import UIKit
 
 import Common
 
-final class FeedSkeletonCell: BaseCollectionViewCell {
+final class HomeNewsSkeletonCell: BaseCollectionViewCell {
     enum Layout {
         static let inset: CGFloat = 16
         static let spacing: CGFloat = 16
@@ -32,10 +32,10 @@ final class FeedSkeletonCell: BaseCollectionViewCell {
 
     private let shimmerView = UIView()
     private let blocksView = UIView()
-    private let badgeBlock = FeedSkeletonCell.makeBlock(cornerRadius: 12)
-    private let iconBlock = FeedSkeletonCell.makeBlock(cornerRadius: 8)
-    private let infoBlocks = Layout.infoLineWidths.map { _ in FeedSkeletonCell.makeBlock(cornerRadius: 4) }
-    private let bodyBlock = FeedSkeletonCell.makeBlock(cornerRadius: 12)
+    private let badgeBlock = HomeNewsSkeletonCell.makeBlock(cornerRadius: 12)
+    private let iconBlock = HomeNewsSkeletonCell.makeBlock(cornerRadius: 8)
+    private let infoBlocks = Layout.infoLineWidths.map { _ in HomeNewsSkeletonCell.makeBlock(cornerRadius: 4) }
+    private let bodyBlock = HomeNewsSkeletonCell.makeBlock(cornerRadius: 12)
 
     override func setup() {
         isUserInteractionEnabled = false

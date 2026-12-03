@@ -3,104 +3,130 @@ import Combine
 
 import Model
 
-struct FeedListSection: Hashable {
-    var items: [FeedListSectionItem]
+struct HomeNewsSection: Hashable {
+    enum Kind: Hashable {
+        case status
+        case items
+    }
 
-    static func == (lhs: FeedListSection, rhs: FeedListSection) -> Bool {
-        return true
+    let kind: Kind
+    var items: [HomeNewsSectionItem]
+
+    static func == (lhs: HomeNewsSection, rhs: HomeNewsSection) -> Bool {
+        lhs.kind == rhs.kind
     }
 
     func hash(into hasher: inout Hasher) {
-        hasher.combine("news")
+        hasher.combine(kind)
     }
 }
 
-enum FeedListSectionItem: Hashable {
+enum HomeNewsSectionItem: Hashable {
     case header(SDHeader)
     case skeleton(Int)
     case empty
     case error
-    case contentCard(HomeNewsContentCard)
-    case admobCard(HomeListAdmobCardResponse)
-
-    var cardId: String? {
-        switch self {
-        case .contentCard(let card):
-            return card.cardId
-        case .admobCard(let card):
-            return card.cardId
-        case .header, .skeleton, .empty, .error:
-            return nil
-        }
-    }
+    case item(HomeSectionItemViewData)
 }
 
-final class FeedListDatasource: UICollectionViewDiffableDataSource<FeedListSection, FeedListSectionItem> {
-    typealias Snapshot = NSDiffableDataSourceSnapshot<FeedListSection, FeedListSectionItem>
+enum HomeNewsItemIdentifier: Hashable {
+    case header
+    case skeleton(Int)
+    case empty
+    case error
+    case item(String)
+}
 
-    let didTapRetry: PassthroughSubject<Void, Never>
-    let didTapImage: PassthroughSubject<FeedListViewModel.ImageTap, Never>
-    let didTapAdmob: PassthroughSubject<String, Never>
+final class HomeNewsDataSource: UICollectionViewDiffableDataSource<HomeNewsSection.Kind, HomeNewsItemIdentifier> {
+    typealias Snapshot = NSDiffableDataSourceSnapshot<HomeNewsSection.Kind, HomeNewsItemIdentifier>
+
+    let renderer: HomeSectionCellRenderer
+    let didTapRetry = PassthroughSubject<Void, Never>()
+    private var items: [HomeNewsItemIdentifier: HomeNewsSectionItem] = [:]
 
     init(collectionView: UICollectionView, rootViewController: UIViewController) {
-        let didTapRetry = PassthroughSubject<Void, Never>()
-        let didTapImage = PassthroughSubject<FeedListViewModel.ImageTap, Never>()
-        let didTapAdmob = PassthroughSubject<String, Never>()
-        self.didTapRetry = didTapRetry
-        self.didTapImage = didTapImage
-        self.didTapAdmob = didTapAdmob
-        super.init(collectionView: collectionView) { [weak rootViewController] collectionView, indexPath, itemIdentifier in
-            let cellWidth = FeedListViewController.Layout.cellWidth(in: collectionView)
-            switch itemIdentifier {
+        let renderer = HomeSectionCellRenderer(
+            collectionView: collectionView,
+            adType: .localNewsFeed,
+            rootViewController: rootViewController
+        )
+        self.renderer = renderer
+        let didTapRetry = didTapRetry
+
+        var itemProvider: ((HomeNewsItemIdentifier) -> HomeNewsSectionItem?)?
+        super.init(collectionView: collectionView) { collectionView, indexPath, identifier in
+            switch itemProvider?(identifier) {
             case .header(let header):
-                let cell: FeedListHeaderCell = collectionView.dequeueReusableCell(indexPath: indexPath)
+                let cell: HomeNewsHeaderCell = collectionView.dequeueReusableCell(indexPath: indexPath)
                 cell.bind(header: header)
                 return cell
             case .skeleton:
-                let cell: FeedSkeletonCell = collectionView.dequeueReusableCell(indexPath: indexPath)
+                let cell: HomeNewsSkeletonCell = collectionView.dequeueReusableCell(indexPath: indexPath)
                 return cell
             case .empty:
-                let cell: FeedEmptyCell = collectionView.dequeueReusableCell(indexPath: indexPath)
+                let cell: HomeNewsEmptyCell = collectionView.dequeueReusableCell(indexPath: indexPath)
                 return cell
             case .error:
-                let cell: FeedErrorCell = collectionView.dequeueReusableCell(indexPath: indexPath)
+                let cell: HomeNewsErrorCell = collectionView.dequeueReusableCell(indexPath: indexPath)
                 cell.onTapRetry = { didTapRetry.send(()) }
                 return cell
-            case .contentCard(let card):
-                let cell: FeedContentCardCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                cell.bind(card: card, cellWidth: cellWidth)
-                cell.onTapImage = { blockIndex, imageIndex in
-                    didTapImage.send(.init(cardId: card.cardId, blockIndex: blockIndex, imageIndex: imageIndex))
-                }
-                return cell
-            case .admobCard(let card):
-                let cell: FeedAdmobCardCell = collectionView.dequeueReusableCell(indexPath: indexPath)
-                if let rootViewController {
-                    cell.bind(card: card, width: cellWidth, rootViewController: rootViewController)
-                }
-                cell.onClickAd = { didTapAdmob.send(card.cardId) }
-                return cell
+            case .item(let item):
+                return renderer.cell(collectionView: collectionView, indexPath: indexPath, item: item)
+            case .none:
+                return UICollectionViewCell()
             }
+        }
+        itemProvider = { [weak self] identifier in
+            self?.items[identifier]
         }
 
         collectionView.register([
-            FeedListHeaderCell.self,
-            FeedSkeletonCell.self,
-            FeedEmptyCell.self,
-            FeedErrorCell.self,
-            FeedContentCardCell.self,
-            FeedAdmobCardCell.self
+            HomeNewsHeaderCell.self,
+            HomeNewsSkeletonCell.self,
+            HomeNewsEmptyCell.self,
+            HomeNewsErrorCell.self
         ])
     }
 
-    func reload(_ sections: [FeedListSection]) {
+    func reload(_ sections: [HomeNewsSection]) {
+        let previousItems = items
+        var newItems: [HomeNewsItemIdentifier: HomeNewsSectionItem] = [:]
         var snapshot = Snapshot()
 
-        sections.forEach {
-            snapshot.appendSections([$0])
-            snapshot.appendItems($0.items)
+        for section in sections {
+            let identifiers = section.items.map(Self.identifier)
+            snapshot.appendSections([section.kind])
+            snapshot.appendItems(identifiers, toSection: section.kind)
+            for (identifier, item) in zip(identifiers, section.items) {
+                newItems[identifier] = item
+            }
         }
+        items = newItems
 
+        let changedIdentifiers = snapshot.itemIdentifiers.filter { identifier in
+            guard let previous = previousItems[identifier] else { return false }
+            return previous != newItems[identifier]
+        }
+        snapshot.reconfigureItems(changedIdentifiers)
         apply(snapshot, animatingDifferences: false)
+    }
+
+    func item(at indexPath: IndexPath) -> HomeNewsSectionItem? {
+        itemIdentifier(for: indexPath).flatMap { items[$0] }
+    }
+
+    private static func identifier(_ item: HomeNewsSectionItem) -> HomeNewsItemIdentifier {
+        switch item {
+        case .header:
+            return .header
+        case .skeleton(let index):
+            return .skeleton(index)
+        case .empty:
+            return .empty
+        case .error:
+            return .error
+        case .item(let item):
+            return .item(item.id)
+        }
     }
 }
