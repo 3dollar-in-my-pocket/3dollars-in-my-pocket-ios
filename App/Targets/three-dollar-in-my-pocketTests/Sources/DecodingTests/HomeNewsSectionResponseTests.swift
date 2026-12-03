@@ -11,7 +11,7 @@ final class HomeNewsSectionResponseTests: XCTestCase {
 
         // Then
         XCTAssertNotNil(response.header?.subTitle)
-        XCTAssertEqual(response.items.map(\.cardId), [
+        XCTAssertEqual(response.items.map(\.id), [
             "ADMOB:145b038d-74f8-4cb6-b18e-1607d52ed712",
             "NEWS:6b03d032fdb9ab52247e1939",
             "NEWS:6af4a1f27af92de3599ff76b"
@@ -50,7 +50,7 @@ final class HomeNewsSectionResponseTests: XCTestCase {
         let response = try JSONDecoder().decode(HomeNewsSectionResponse.self, from: Data(json.utf8))
 
         // Then
-        XCTAssertEqual(response.items.map(\.cardId), ["ADMOB:1"])
+        XCTAssertEqual(response.items.map(\.id), ["ADMOB:1"])
         XCTAssertNil(response.header)
         XCTAssertFalse(response.cursor.hasMore)
     }

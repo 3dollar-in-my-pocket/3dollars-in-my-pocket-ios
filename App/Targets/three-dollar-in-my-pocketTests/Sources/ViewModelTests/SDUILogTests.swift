@@ -33,12 +33,11 @@ final class SDUILogTests: XCTestCase {
     func test_TH1434_TC4_홈리스트가게카드를탭하면_storeId와storeType이담긴클릭로그가한건전송된다() throws {
         // Given
         let logManager = MockLogManager()
-        let viewModel = try makeHomeViewModel(fixture: "HomeListSectionWithFocusBounds", logManager: logManager)
-        try loadCards(viewModel)
+        let (viewModel, cards) = try makeHomeListViewModel(fixture: "HomeListSectionWithFocusBounds", logManager: logManager)
         let sentCount = logManager.sentEvents.count
 
         // When
-        viewModel.input.bottomSheetDidTapCard.send(0)
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: cards[0].id))
 
         // Then
         let clicks = logManager.sentEvents.dropFirst(sentCount).filter { $0.name == .click }
@@ -75,13 +74,12 @@ final class SDUILogTests: XCTestCase {
     func test_TH1434_TC12_홈리스트애드몹광고가클릭되면_해당카드클릭로그가한건전송된다() throws {
         // Given
         let logManager = MockLogManager()
-        let viewModel = try makeHomeViewModel(fixture: "HomeListSectionWithAdmobCard", logManager: logManager)
-        try loadCards(viewModel)
-        let admobIndex = try XCTUnwrap(viewModel.output.bottomSheetCards.value.firstIndex { $0 is HomeListAdmobCardResponse })
+        let (viewModel, cards) = try makeHomeListViewModel(fixture: "HomeListSectionWithAdmobCard", logManager: logManager)
+        let admobCard = try XCTUnwrap(cards.first { $0.testAdmobCard != nil })
         let sentCount = logManager.sentEvents.count
 
         // When
-        viewModel.input.bottomSheetDidTapCard.send(admobIndex)
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: admobCard.id))
 
         // Then
         let clicks = logManager.sentEvents.dropFirst(sentCount).filter { $0.name == .click }
@@ -126,6 +124,20 @@ final class SDUILogTests: XCTestCase {
             preference: Preference(name: "SDUILogTests"),
             logManager: logManager
         ))
+    }
+
+    private func makeHomeListViewModel(
+        fixture: String,
+        logManager: MockLogManager
+    ) throws -> (HomeListViewModel, [HomeSectionItem]) {
+        let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: fixture)
+        let viewModel = HomeListViewModel(dependency: .init(
+            screenRepository: MockScreenRepository(),
+            storeRepository: MockStoreRepository(),
+            logManager: logManager
+        ))
+        viewModel.input.updateCards.send(response.cards)
+        return (viewModel, response.cards)
     }
 
     private func loadCards(_ viewModel: HomeViewModel) throws {

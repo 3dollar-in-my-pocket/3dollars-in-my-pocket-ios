@@ -12,7 +12,7 @@ final class HomeListMarkerAlphaTests: XCTestCase {
 
         // Then
         let markers = response.cards
-            .compactMap { $0 as? HomeListBasicCardResponse }
+            .compactMap(\.basicCard)
             .compactMap(\.marker)
         XCTAssertEqual(markers.count, 2)
         XCTAssertEqual(markers[0].focused.image?.style.alpha, 1.0)
