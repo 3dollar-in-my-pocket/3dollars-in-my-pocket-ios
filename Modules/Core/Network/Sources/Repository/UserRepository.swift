@@ -13,7 +13,6 @@ public protocol UserRepository {
     
     func fetchUser() async -> Result<UserDetailResponse, Error>
     
-    func changeMarketingConsent(input: ChangeMarketingConsentInput) async -> Result<String, Error>
     
     func connectAccount(input: SigninRequestInput) async -> Result<String, Error>
     
@@ -65,12 +64,6 @@ public struct UserRepositoryImpl: UserRepository {
     
     public func fetchUser() async -> Result<UserDetailResponse, Error> {
         let request = UserApi.fetchUser
-        
-        return await NetworkManager.shared.request(requestType: request)
-    }
-    
-    public func changeMarketingConsent(input: ChangeMarketingConsentInput) async -> Result<String, Error> {
-        let request = UserApi.changeMarketingConsent(input: input)
         
         return await NetworkManager.shared.request(requestType: request)
     }
