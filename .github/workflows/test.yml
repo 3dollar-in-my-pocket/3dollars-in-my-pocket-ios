@@ -11,7 +11,7 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write   # 결과 코멘트
+  pull-requests: write   # 실패·다시 통과 코멘트
 
 jobs:
   unit-test:
@@ -84,19 +84,23 @@ jobs:
           fi
           cat build/summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 결과 코멘트 (PR, 갱신형)
-        if: always()
+      # 모두 통과면 코멘트 없음(통과 증거는 체크 초록 + Job Summary). 실패·다시 통과일 때만 새 코멘트를 쌓아 실패→수정→통과 흐름을 남긴다
+      - name: 실패 코멘트 (PR, 실패·다시 통과일 때만)
+        if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          MARK="<!-- test-evidence -->"
-          { echo "$MARK"; cat build/summary.md; echo; echo "_[워크플로 실행](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})_"; } > build/comment.md
-          ID="$(gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)"
-          if [ -n "$ID" ]; then
-            gh api -X PATCH "repos/${{ github.repository }}/issues/comments/$ID" -F body=@build/comment.md > /dev/null
-          else
+          mkdir -p build
+          gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- test-failures "))) | .body | @base64' \
+            > build/prev-comments.txt
+          scripts/test-failure-comment.py > build/comment.md
+          if [ -s build/comment.md ]; then
             gh pr comment "$PR" --body-file build/comment.md
+          else
+            echo "코멘트 없음 (모두 통과했거나 직전과 같은 실패)"
           fi
 
       - name: xcresult 아티팩트
