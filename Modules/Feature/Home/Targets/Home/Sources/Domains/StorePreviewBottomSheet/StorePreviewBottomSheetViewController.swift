@@ -47,6 +47,16 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
     private let fullStateOnlyNavigationBar = UIView()
 
+    private let belowChipsCoverWhenCollapsed: UIView = {
+        let view = UIView()
+        view.backgroundColor = Colors.systemWhite.color
+        view.alpha = 0
+        view.isUserInteractionEnabled = false
+        return view
+    }()
+
+    private var belowChipsCoverTopConstraint: Constraint?
+
     private let detailNavigationTitleLabel: UILabel = {
         let label = UILabel()
         label.font = Fonts.semiBold.font(size: 16)
@@ -187,8 +197,17 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private func setupViews() {
         view.backgroundColor = Colors.systemWhite.color
 
-        [sectionsView, skeletonView, loadingOnlyTopButtonStack, detailContainerView, fullStateOnlyNavigationBar]
-            .forEach { view.addSubview($0) }
+        [
+            sectionsView,
+            belowChipsCoverWhenCollapsed,
+            skeletonView,
+            loadingOnlyTopButtonStack,
+            detailContainerView,
+            fullStateOnlyNavigationBar
+        ].forEach { view.addSubview($0) }
+        belowChipsCoverWhenCollapsed.addGestureRecognizer(
+            UITapGestureRecognizer(target: self, action: #selector(didTapBelowChipsCover))
+        )
 
         view.addGestureRecognizer(edgeSwipeCloseGesture)
 
@@ -221,6 +240,11 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
         sectionsView.snp.makeConstraints {
             $0.top.equalToSuperview().offset(Layout.grabberAreaHeight)
+            $0.leading.trailing.bottom.equalToSuperview()
+        }
+
+        belowChipsCoverWhenCollapsed.snp.makeConstraints {
+            belowChipsCoverTopConstraint = $0.top.equalToSuperview().constraint
             $0.leading.trailing.bottom.equalToSuperview()
         }
 
@@ -288,6 +312,9 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         sectionsView.onContentHeightChanged = { [weak self] height in
             guard let self, height > 0 else { return }
             let collapsedHeight = self.sectionsView.collapsedContentHeight.map { Layout.grabberAreaHeight + $0 }
+            if let collapsedHeight {
+                self.belowChipsCoverTopConstraint?.update(offset: collapsedHeight)
+            }
             self.onContentHeightChanged?(
                 Layout.grabberAreaHeight + height,
                 self.sectionsView.isPeekingNextSection,
@@ -437,6 +464,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
     func didReachFullState() {
         isCollapsed = false
+        setBelowChipsCoverVisible(false)
         isPanelAtFull = true
         beginExpandingToFull()
         trackDetailScrollIfNeeded()
@@ -451,10 +479,12 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     func didReachCollapsedState() {
         didReachTipState()
         isCollapsed = true
+        setBelowChipsCoverVisible(true)
     }
 
     func didReachTipState() {
         isCollapsed = false
+        setBelowChipsCoverVisible(false)
         isPanelAtFull = false
         detailContainerView.isHidden = true
         fullStateOnlyNavigationBar.alpha = 0
@@ -516,6 +546,18 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         case .tapSave, .tapClose, .clickAd, .impression:
             return false
         }
+    }
+
+    private func setBelowChipsCoverVisible(_ isVisible: Bool) {
+        belowChipsCoverWhenCollapsed.isUserInteractionEnabled = isVisible
+        guard belowChipsCoverWhenCollapsed.alpha != (isVisible ? 1 : 0) else { return }
+        UIView.animate(withDuration: 0.2) { [weak self] in
+            self?.belowChipsCoverWhenCollapsed.alpha = isVisible ? 1 : 0
+        }
+    }
+
+    @objc private func didTapBelowChipsCover() {
+        onRequestRestoreFromCollapsed?()
     }
 
     @objc private func didEdgeSwipe(_ gesture: UIScreenEdgePanGestureRecognizer) {
