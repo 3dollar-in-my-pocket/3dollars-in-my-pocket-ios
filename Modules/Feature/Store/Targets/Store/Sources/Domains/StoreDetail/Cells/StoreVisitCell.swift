@@ -119,8 +119,10 @@ final class StoreVisitCell: BaseCollectionViewCell {
         }
         moreLabel.snp.makeConstraints {
             $0.top.equalTo(historyStack.snp.bottom).offset(4)
-            // 방문 내역 행의 불릿(4pt) + 간격(8pt) 뒤 텍스트 시작점과 정렬한다.
-            $0.leading.equalToSuperview().offset(28)
+            let historyRowLeading: CGFloat = 16
+            let historyBulletWidth: CGFloat = 4
+            let historyBulletToTextSpacing: CGFloat = 8
+            $0.leading.equalToSuperview().offset(historyRowLeading + historyBulletWidth + historyBulletToTextSpacing)
             $0.trailing.lessThanOrEqualToSuperview().offset(-16)
             $0.bottom.equalToSuperview().offset(-12)
         }

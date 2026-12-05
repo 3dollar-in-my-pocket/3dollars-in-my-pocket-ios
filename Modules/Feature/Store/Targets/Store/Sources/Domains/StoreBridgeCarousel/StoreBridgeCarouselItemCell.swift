@@ -7,12 +7,11 @@ import Model
 final class StoreBridgeCarouselItemCell: BaseCollectionViewCell {
     enum Layout {
         static let imageContainerSize: CGFloat = 128
-        static let bottomInfoHeight: CGFloat = 56 // 하단 정보들 고정 높이
-        static let spacing: CGFloat = 8 // 이미지와 하단 정보 사이 고정 spacing
-        
-        // 서버 응답 이미지 크기에 따른 동적 사이즈 계산
+        static let bottomInfoHeight: CGFloat = 56
+        static let imageToBottomInfoSpacing: CGFloat = 8
+
         static func size() -> CGSize {
-            let totalHeight = imageContainerSize + spacing + bottomInfoHeight
+            let totalHeight = imageContainerSize + imageToBottomInfoSpacing + bottomInfoHeight
             return CGSize(width: imageContainerSize, height: totalHeight)
         }
     }
@@ -146,7 +145,7 @@ final class StoreBridgeCarouselItemCell: BaseCollectionViewCell {
         }
         
         titleLabel.snp.makeConstraints {
-            $0.top.equalTo(imageContainerView.snp.bottom).offset(Layout.spacing)
+            $0.top.equalTo(imageContainerView.snp.bottom).offset(Layout.imageToBottomInfoSpacing)
             $0.leading.trailing.equalToSuperview()
             $0.height.equalTo(20)
         }
@@ -177,21 +176,25 @@ final class StoreBridgeCarouselItemCell: BaseCollectionViewCell {
     }
     
     func bind(item: StoreImagePreviewCard) {
-        // 이미지 설정
+        bindImage(item)
+        titleLabel.setSDText(item.title)
+        metricsStackView.arrangedSubviews.forEach {
+            $0.removeFromSuperview()
+        }
+        bindRatingMetric(item)
+        bindReviewCountMetric(item)
+        bindDistanceContext(item)
+    }
+
+    private func bindImage(_ item: StoreImagePreviewCard) {
         imageView.setImage(urlString: item.image.url)
         imageView.snp.updateConstraints {
             $0.width.equalTo(item.image.style.width)
             $0.height.equalTo(item.image.style.height)
         }
-        
-        // 제목 설정
-        titleLabel.setSDText(item.title)
-        
-        metricsStackView.arrangedSubviews.forEach {
-            $0.removeFromSuperview()
-        }
-        
-        // 메트릭 라벨 설정 (별점, 리뷰 개수)
+    }
+
+    private func bindRatingMetric(_ item: StoreImagePreviewCard) {
         if let ratingMetric = item.metricLabel[safe: 0] {
             if let image = ratingMetric.image {
                 starIcon.setImage(urlString: image.url)
@@ -208,7 +211,9 @@ final class StoreBridgeCarouselItemCell: BaseCollectionViewCell {
             
             metricsStackView.addArrangedSubview(ratingStackView)
         }
-        
+    }
+
+    private func bindReviewCountMetric(_ item: StoreImagePreviewCard) {
         if let reviewMetric = item.metricLabel[safe: 1] {
             let divider = UIView()
             divider.backgroundColor = reviewMetric.text.flatMap { UIColor(hex: $0.fontColor) }
@@ -233,8 +238,9 @@ final class StoreBridgeCarouselItemCell: BaseCollectionViewCell {
             
             metricsStackView.addArrangedSubview(reviewStackView)
         }
-        
-        // 컨텍스트 라벨 설정 (거리)
+    }
+
+    private func bindDistanceContext(_ item: StoreImagePreviewCard) {
         if let contextLabel = item.contextLabel.first {
             if let image = contextLabel.image {
                 locationIcon.setImage(urlString: image.url)

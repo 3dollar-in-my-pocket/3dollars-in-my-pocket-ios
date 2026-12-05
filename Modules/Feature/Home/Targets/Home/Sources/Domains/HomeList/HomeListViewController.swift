@@ -8,8 +8,6 @@ import Log
 
 import SnapKit
 
-/// 홈 바텀시트의 컨텐츠 VC. 시트 동작(드래그/스냅/스크롤 동기화) 은
-/// FloatingPanelController 가 담당하고, 이 VC 는 컨텐츠와 viewModel 바인딩만 관리한다.
 final class HomeListViewController: BaseViewController {
     override var screenName: ScreenName {
         return viewModel.output.screenName
@@ -33,7 +31,6 @@ final class HomeListViewController: BaseViewController {
     var onChangeTrackingScrollView: ((UIScrollView) -> Void)?
     var onChangeCollapsedVisibleHeight: ((CGFloat) -> Void)?
 
-    /// FloatingPanelController.track(scrollView:) 에 넘길 스크롤 뷰.
     var trackingScrollView: UIScrollView {
         switch viewModel.output.selectedViewType.value {
         case .curation:
@@ -269,7 +266,6 @@ final class HomeListViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension HomeListViewController {
     private func handleRoute(_ route: HomeListViewModel.Route) {
         switch route {

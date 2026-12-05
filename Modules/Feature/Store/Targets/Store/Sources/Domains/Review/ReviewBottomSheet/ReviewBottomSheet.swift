@@ -186,7 +186,6 @@ final class ReviewBottomSheet: BaseView {
     }
 }
 
-// MARK: UITextViewDelegate
 extension ReviewBottomSheet: UITextViewDelegate {
     func textViewDidBeginEditing(_ textView: UITextView) {
         textView.layer.borderColor = Colors.mainPink.color.cgColor

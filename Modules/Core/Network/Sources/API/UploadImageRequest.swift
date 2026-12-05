@@ -18,14 +18,12 @@ struct UploadImageRequest: MultipartRequestType {
     
     private func getPhotoData() -> Data {
         let data = NSMutableData()
-        
-        // Append attributes
+
         data.appendString("--\(boundary)\r\n")
         data.appendString("Content-Disposition: form-data; name=\"fileType\"\r\n")
         data.appendString("\r\n")
         data.appendString("\(fileType.rawValue)\r\n")
-        
-        // Append Photo data
+
         for photo in photos {
             data.appendString("--\(boundary)\r\n")
             data.appendString("Content-Disposition: form-data; name=\"files\"; filename=\"image.jpeg\"\r\n")

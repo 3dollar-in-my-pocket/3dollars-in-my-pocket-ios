@@ -93,7 +93,6 @@ class PollItemBaseCell: BaseCollectionViewCell {
     func bind(viewModel: PollItemCellViewModel) {
         self.viewModel = viewModel
 
-        // Input
         firstSelectionView
             .controlPublisher(for: .touchUpInside)
             .withUnretained(self)
@@ -114,7 +113,6 @@ class PollItemBaseCell: BaseCollectionViewCell {
             .subscribe(viewModel.input.didSelectSecondOption)
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.item
             .main
             .withUnretained(self)
@@ -146,7 +144,7 @@ class PollItemBaseCell: BaseCollectionViewCell {
         let firstOption = item.poll.options[safe: 0]
         let secondOption = item.poll.options[safe: 1]
 
-        if firstOption?.choice.selectedByMe ?? false || secondOption?.choice.selectedByMe ?? false { // 선택
+        if firstOption?.choice.selectedByMe ?? false || secondOption?.choice.selectedByMe ?? false {
             updateState(firstOption: firstOption, secondOption: secondOption)
         } else {
             firstSelectionView.updateSelection(false)
@@ -213,8 +211,6 @@ class PollItemBaseCell: BaseCollectionViewCell {
         medalView.text = nil
     }
 }
-
-// MARK: - CommunityPollSelectionView
 
 final class CommunityPollSelectionView: UIControl {
 

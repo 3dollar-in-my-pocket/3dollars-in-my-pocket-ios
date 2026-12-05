@@ -261,14 +261,12 @@ final class CreatePollModalViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
-        // Input
         createButton
             .controlPublisher(for: .touchUpInside)
             .mapVoid
             .subscribe(viewModel.input.didTapCreateButton)
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.showLoading
             .removeDuplicates()
             .main
@@ -361,7 +359,6 @@ final class CreatePollModalViewController: BaseViewController {
     }
 }
 
-// MARK: UITextFieldDelegate
 extension CreatePollModalViewController: UITextFieldDelegate {
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         guard let text = textField.text, textField == titleTextField else { return true }
@@ -380,7 +377,6 @@ extension CreatePollModalViewController: UITextFieldDelegate {
     }
 }
 
-// MARK: - CreatePollOptionTextField
 private final class CreatePollOptionTextField: UITextField {
     let textPadding: UIEdgeInsets
 

@@ -21,7 +21,6 @@ final class PollListViewModel: BaseViewModel {
         let route = PassthroughSubject<Route, Never>()
         let showErrorAlert = PassthroughSubject<Error, Never>()
         let scrollToTop = PassthroughSubject<Void, Never>()
-        /// 특정 투표 아이템이 업데이트됨
         let updatePoll = PassthroughSubject<PollWithMetaApiResponse, Never>()
     }
 
@@ -197,7 +196,6 @@ final class PollListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension PollListViewModel {
     private func sendClickPollLog(pollId: String) {
         logManager.sendEvent(event: ClickEvent(

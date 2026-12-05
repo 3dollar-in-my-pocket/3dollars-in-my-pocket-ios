@@ -103,7 +103,6 @@ final class StoreDetailVisitInducementModalViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension StoreDetailVisitInducementModalViewModel {
     private func sendImpressionLog() {
         dependency.logManager.sendEvent(event: ImpressionEvent(

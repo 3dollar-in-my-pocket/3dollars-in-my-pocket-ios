@@ -108,7 +108,7 @@ final class MyPageViewModel: BaseViewModel {
         let fetchMyPolls = loadTrigger
             .asyncMap { owner, _ in
                 await owner.communityRepository.fetchMyPolls(
-                    input: .init(size: 3) // TODO
+                    input: .init(size: 3)
                 )
             }.compactMapValue()
         
@@ -174,8 +174,7 @@ final class MyPageViewModel: BaseViewModel {
                 )
             )
         }
-        
-        // 방문한 가게
+
         let visitStores = state.visitStores.value
         let visitStoreSectionItems: MyPageSectionItem =
             if visitStores.isEmpty {
@@ -191,8 +190,7 @@ final class MyPageViewModel: BaseViewModel {
                 headerViewModel: visitStoreHeaderViewModel
             )
         )
-        
-        // 좋아하는 가게
+
         let favoriteStores = state.favoriteStores.value
         let favoriteStoresSectionItems: MyPageSectionItem =
             if favoriteStores.isEmpty {
@@ -207,8 +205,7 @@ final class MyPageViewModel: BaseViewModel {
                 headerViewModel: favoriteStoreHeaderViewModel
             )
         )
-        
-        // 투표의 히스토리
+
         var pollSectionItems: [MyPageSectionItem] = []
         if let poll = state.poll.value, poll.polls.contents.count > 0 {
             pollSectionItems.append(.pollTotalParticipantsCount(poll.meta.totalParticipantsCount))
@@ -231,8 +228,7 @@ final class MyPageViewModel: BaseViewModel {
                 headerViewModel: pollHeaderViewModel
             )
         )
-        
-        // 쿠폰
+
         let coupons = state.coupons.value
         let myPageStores: [MyPageStore] = coupons.compactMap { coupon in
             guard let store = coupon.store else { return nil }
@@ -263,7 +259,7 @@ final class MyPageViewModel: BaseViewModel {
             .compactMap {
                 switch $0 {
                 case .visitStore: .visitStore(VisitStoreListViewModel())
-                case .favoriteStore: .favoriteStore // TODO
+                case .favoriteStore: .favoriteStore
                 case .coupon: .myCoupons
                 default: nil
                 }
@@ -346,7 +342,6 @@ final class MyPageViewModel: BaseViewModel {
     }
 }
 
-// MARK: - Log
 private extension MyPageViewModel {
     func sendClickPoll(_ poll: PollApiResponse) {
         logManager.sendEvent(event: ClickEvent(

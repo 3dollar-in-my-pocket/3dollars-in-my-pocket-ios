@@ -74,7 +74,6 @@ final class ReportPollViewController: BaseViewController {
 
         super.init(nibName: nil, bundle: nil)
 
-        // 하단 고정 containerView 방식의 시트라서 기본 pageSheet로 뜨면 상단에 빈 영역이 생긴다
         modalPresentationStyle = .overCurrentContext
     }
 
@@ -169,14 +168,12 @@ final class ReportPollViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
-        // Input
         reportButton
             .controlPublisher(for: .touchUpInside)
             .mapVoid
             .subscribe(viewModel.input.didTapReportButton)
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.dataSource
             .withUnretained(self)
             .main

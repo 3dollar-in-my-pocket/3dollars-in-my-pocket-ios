@@ -148,7 +148,6 @@ final class StoreReviewListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension StoreReviewListViewModel {
     func sendClickReview(store: PlatformStore) {
         logManager.sendEvent(event: ClickEvent(

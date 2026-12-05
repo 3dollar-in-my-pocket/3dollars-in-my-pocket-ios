@@ -174,14 +174,12 @@ final class PollCategoryTabViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
-        // Input
         createPollButton
             .controlPublisher(for: .touchUpInside)
             .mapVoid
             .subscribe(viewModel.input.didTapCreatePollButton)
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.tabList
             .withUnretained(self)
             .main
@@ -242,7 +240,6 @@ final class PollCategoryTabViewController: BaseViewController {
     }
 }
 
-// MARK: - UIPageViewControllerDataSource
 extension PollCategoryTabViewController: UIPageViewControllerDataSource {
     func pageViewController(_ pageViewController: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController? {
         guard let index = pageContentViewControllers.firstIndex(where: { $0 == viewController }) else { return nil }
@@ -257,7 +254,6 @@ extension PollCategoryTabViewController: UIPageViewControllerDataSource {
     }
 }
 
-// MARK: - UIPageViewControllerDelegate
 extension PollCategoryTabViewController: UIPageViewControllerDelegate {
     func pageViewController(_ pageViewController: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
         guard let changedViewController = pageViewController.viewControllers?.first as? PollListViewController,

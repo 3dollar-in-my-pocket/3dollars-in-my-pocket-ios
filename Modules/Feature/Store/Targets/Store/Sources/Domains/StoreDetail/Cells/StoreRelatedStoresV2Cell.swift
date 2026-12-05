@@ -5,7 +5,6 @@ import DesignSystem
 import Model
 import SnapKit
 
-/// v1 캐러셀의 `StoreBridgeCarouselItemCell`을 그대로 재사용하는 v2 추천 가게 섹션.
 final class StoreRelatedStoresV2Cell: BaseCollectionViewCell {
     enum Layout {
         static let verticalMargin: CGFloat = 16

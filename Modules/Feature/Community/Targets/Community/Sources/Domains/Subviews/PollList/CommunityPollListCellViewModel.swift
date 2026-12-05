@@ -14,8 +14,7 @@ final class CommunityPollListCellViewModel: BaseViewModel {
     struct Input {
         let loadPollCategories = PassthroughSubject<Void, Never>()
         let loadPollList = PassthroughSubject<Void, Never>()
-        
-        // UI Event
+
         let didSelectPollItem = PassthroughSubject<Int, Never>()
         let didSelectCategory = PassthroughSubject<Void, Never>()
     }
@@ -91,7 +90,6 @@ final class CommunityPollListCellViewModel: BaseViewModel {
             .sink { owner, result in
                 switch result {
                 case .success(let repsonse):
-                    // 현재는 다중 카테고리 선택이 고려되지 않았기에 하나의 카테고리만 무조건 노출합니다.
                     if let category = repsonse.categories.first {
                         owner.state.category = category
                         owner.output.title.send(category.content)
@@ -99,7 +97,6 @@ final class CommunityPollListCellViewModel: BaseViewModel {
                         owner.input.loadPollList.send()
                     }
                 case .failure(let error):
-                    // TODO: 에러 처리
                     break
                 }
             }
@@ -135,7 +132,7 @@ final class CommunityPollListCellViewModel: BaseViewModel {
             .withUnretained(self)
             .asyncMap { owner, categoryId in
                 await owner.communityRepository.fetchPolls(
-                    input: FetchPollsRequestInput(categoryId: categoryId, sortType: .popular) // 인기순 노출 고정
+                    input: FetchPollsRequestInput(categoryId: categoryId, sortType: .popular)
                 )
             }
             .withUnretained(self)
@@ -206,7 +203,6 @@ extension CommunityPollListCellViewModel: Hashable {
     }
 }
 
-// MARK: Log
 extension CommunityPollListCellViewModel {
     private func sendClickAdvertisementLog() {
         guard let advertisement = state.ad else { return }

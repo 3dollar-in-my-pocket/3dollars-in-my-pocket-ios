@@ -141,8 +141,7 @@ final class WriteCompleteViewController: BaseViewController {
             $0.leading.trailing.equalTo(view.safeAreaLayoutGuide)
             $0.top.equalTo(view.safeAreaLayoutGuide).offset(56)
         }
-        
-        // Icon container
+
         let iconContainer = UIView()
         iconContainer.addSubview(iconImageView)
         iconImageView.snp.makeConstraints {
@@ -194,7 +193,6 @@ final class WriteCompleteViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         addStoreMenuButton.tapPublisher
             .eraseToAnyPublisher()
             .throttleClick()
@@ -211,8 +209,7 @@ final class WriteCompleteViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapComplete)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.userStoreResponse
             .main
             .sink { [weak self] userStoreResponse in
@@ -253,7 +250,6 @@ final class WriteCompleteViewController: BaseViewController {
     private func updateStoreCategory(_ categories: [StoreFoodCategoryResponse]) {
         storeCategoryStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
-        // 컨테이너 폭을 넘어가면 태그를 다음 행으로 줄바꿈한다
         let maxRowWidth = view.frame.width
             - stackView.layoutMargins.left - stackView.layoutMargins.right
             - 32
@@ -294,7 +290,6 @@ final class WriteCompleteViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension WriteCompleteViewController {
     private func handleRoute(_ route: WriteCompleteViewModel.Route) {
         switch route {

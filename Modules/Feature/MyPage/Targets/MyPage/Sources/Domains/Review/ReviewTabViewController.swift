@@ -155,7 +155,6 @@ final class ReviewTabViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.route
             .main
             .withUnretained(self)
@@ -185,7 +184,6 @@ final class ReviewTabViewController: BaseViewController {
     }
 }
 
-// MARK: - UIPageViewControllerDataSource
 extension ReviewTabViewController: UIPageViewControllerDataSource {
     func pageViewController(_ pageViewController: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController? {
         guard let index = pageContentViewControllers.firstIndex(where: { $0 == viewController }) else { return nil }
@@ -200,7 +198,6 @@ extension ReviewTabViewController: UIPageViewControllerDataSource {
     }
 }
 
-// MARK: - UIPageViewControllerDelegate
 extension ReviewTabViewController: UIPageViewControllerDelegate {
     func pageViewController(_ pageViewController: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
         guard let changedViewController = pageViewController.viewControllers?.first as? UIViewController,

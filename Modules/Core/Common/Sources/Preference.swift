@@ -30,7 +30,6 @@ public final class Preference {
         }
     }
 
-    /// 커뮤니티 동네 인기가게 - 유저가 선택한 동네
     public var communityPopularStoreNeighborhoods: CommunityNeighborhoods {
         set {
             instance.set(newValue.district, forKey: "KEY_COMMUNITY_POPULAR_STORE_NEIGHBORHOODS_DISTRICT")

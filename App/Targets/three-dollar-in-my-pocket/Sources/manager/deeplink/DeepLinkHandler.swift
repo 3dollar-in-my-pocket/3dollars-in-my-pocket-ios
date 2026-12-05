@@ -225,8 +225,6 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         handle(reservedDeepLink.urlString, source: reservedDeepLink.source)
     }
 
-    /// "stores/{storeId}#section" 형태 링크. 같은 가게 상세가 이미 떠 있으면 해당 섹션으로 스크롤만 하고,
-    /// 아니면 전체 화면 상세를 연 뒤 섹션 데이터 로드가 끝나면 스크롤되도록 요청을 걸어둔다.
     private func handleStoreSectionLinkIfNeeded(path: String, url: URL) -> Bool {
         let pathComponents = path.split(separator: "/").map(String.init)
         guard pathComponents.count == 2,

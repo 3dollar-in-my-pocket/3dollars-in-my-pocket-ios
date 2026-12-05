@@ -13,7 +13,6 @@ final class StorePreviewMarkersTests: XCTestCase {
     }
 
     func test_TH1484_TC1_미리보기응답에markers가있으면_지도에추가할마커로그대로전달된다() throws {
-        // Given
         let viewModel = try makeViewModel(markersJSON: """
         [
           {
@@ -31,10 +30,8 @@ final class StorePreviewMarkersTests: XCTestCase {
             markersExpectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         wait(for: [markersExpectation], timeout: 2)
         XCTAssertEqual(receivedMarkers.count, 1)
         XCTAssertEqual(receivedMarkers.first?.location.latitude, 37.566536)
@@ -43,7 +40,6 @@ final class StorePreviewMarkersTests: XCTestCase {
     }
 
     func test_TH1484_TC2_미리보기응답에markers가없으면_추가할마커없이빈배열이전달된다() throws {
-        // Given
         let viewModel = try makeViewModel(markersJSON: nil)
         let markersExpectation = expectation(description: "markers")
         var receivedMarkers: [HomeListCardMarker]?
@@ -52,10 +48,8 @@ final class StorePreviewMarkersTests: XCTestCase {
             markersExpectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         wait(for: [markersExpectation], timeout: 2)
         XCTAssertEqual(receivedMarkers?.isEmpty, true)
     }

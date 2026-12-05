@@ -16,7 +16,6 @@ final class StoreSectionsViewModelTests: XCTestCase {
     }
 
     func test_load하면_sections이전달된다() async throws {
-        // Given
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .success(try makeResponse()))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "sections")
@@ -26,16 +25,13 @@ final class StoreSectionsViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(receivedSections.count, 1)
     }
 
     func test_네트워크실패하면_error가전달된다() async {
-        // Given
         let expectedError = NSError(domain: "StoreSections", code: -1)
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .failure(expectedError))
         let viewModel = makeViewModel(repository: repository)
@@ -46,16 +42,13 @@ final class StoreSectionsViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual((receivedError as NSError?)?.code, -1)
     }
 
     func test_리뷰작성액션이면_리뷰작성Route가발행된다() {
-        // Given
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .failure(NSError(domain: "unused", code: 0)))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "route")
@@ -65,18 +58,15 @@ final class StoreSectionsViewModelTests: XCTestCase {
             }
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didSelectAction.send(.custom(
             .init(actionType: .storeReviewWrite),
             clickLog: nil
         ))
 
-        // Then
         wait(for: [expectation], timeout: 1)
     }
 
     func test_TH1421_TC16_리뷰작성액션에가게명이있으면_리뷰시트에가게명이전달된다() throws {
-        // Given
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .failure(NSError(domain: "unused", code: 0)))
         let viewModel = makeViewModel(repository: repository)
         var reviewViewModel: ReviewBottomSheetViewModel?
@@ -84,20 +74,15 @@ final class StoreSectionsViewModelTests: XCTestCase {
             if case .presentWriteReview(let viewModel) = $0 { reviewViewModel = viewModel }
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didSelectAction.send(.custom(
             .init(actionType: .storeReviewWrite, extraParams: ["STORE_ID": .string("153"), "STORE_NAME": .string("강남역 주변 가게")]),
             clickLog: nil
         ))
 
-        // Then
         XCTAssertEqual(try XCTUnwrap(reviewViewModel).output.storeName, "강남역 주변 가게")
     }
 
-    // MARK: TH-1337 — 삭제된 가게 처리
-
     func test_TH1337_TC5_삭제된가게면_서버메시지와함께_상세를닫는Route가발행된다() async {
-        // Given
         let error = NetworkError.errorContainer(.init(message: "삭제된 가게입니다", resultCode: "NF002"))
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .failure(error))
         let viewModel = makeViewModel(repository: repository)
@@ -108,10 +93,8 @@ final class StoreSectionsViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         guard case .closeWithDeletedStore(let message) = receivedRoute else {
             return XCTFail("closeWithDeletedStore route가 아님")
@@ -120,7 +103,6 @@ final class StoreSectionsViewModelTests: XCTestCase {
     }
 
     func test_TH1337_TC6_삭제가아닌에러면_상세를닫지않고_에러만발행된다() async {
-        // Given
         let error = NetworkError.errorContainer(.init(message: "일시적인 문제가 발생하였습니다", resultCode: "IS000"))
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .failure(error))
         let viewModel = makeViewModel(repository: repository)
@@ -130,19 +112,15 @@ final class StoreSectionsViewModelTests: XCTestCase {
         var didRoute = false
         viewModel.output.route.sink { _ in didRoute = true }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertFalse(didRoute, "삭제가 아닌 에러로는 상세를 닫지 않는다")
     }
 
     func test_TH1337_TC6_네트워크에러면_상세를닫지않는다() {
-        // Given / When
         let error = NetworkError.errorContainer(.init(message: "세션이 만료되었습니다", resultCode: "UA000"))
 
-        // Then
         XCTAssertNil(StoreSectionsViewModel.deletedStoreMessage(from: error))
         XCTAssertNil(StoreSectionsViewModel.deletedStoreMessage(from: NSError(domain: "offline", code: -1009)))
     }
@@ -171,10 +149,7 @@ final class StoreSectionsViewModelTests: XCTestCase {
         return try JSONDecoder().decode(ReportReasonApiResponse.self, from: Data(json.utf8))
     }
 
-    // MARK: TH-1337 TC7
-
     func test_TH1337_TC7_신고에성공하면_토스트와함께_상세를닫는Route가발행된다() async throws {
-        // Given
         let globalEventBus = MockGlobalEventBus()
         let viewModel = try makeReportedViewModel(globalEventBus: globalEventBus)
         let routeExpectation = expectation(description: "closeAfterReport")
@@ -186,11 +161,9 @@ final class StoreSectionsViewModelTests: XCTestCase {
             }
         }.store(in: &cancellables)
 
-        // When
         let reportViewModel = try await presentReportViewModel(from: viewModel)
         reportViewModel.output.onSuccessReport.send(false)
 
-        // Then
         await fulfillment(of: [routeExpectation], timeout: 1)
         guard case .closeAfterReport(let message) = receivedRoute else {
             return XCTFail("closeAfterReport route가 아님")
@@ -199,7 +172,6 @@ final class StoreSectionsViewModelTests: XCTestCase {
     }
 
     func test_TH1337_TC7_신고에성공하면_홈이재조회하도록_전역이벤트를발행한다() async throws {
-        // Given
         let globalEventBus = MockGlobalEventBus()
         let viewModel = try makeReportedViewModel(globalEventBus: globalEventBus)
         let eventExpectation = expectation(description: "onReportStore")
@@ -209,11 +181,9 @@ final class StoreSectionsViewModelTests: XCTestCase {
             eventExpectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         let reportViewModel = try await presentReportViewModel(from: viewModel)
         reportViewModel.output.onSuccessReport.send(false)
 
-        // Then
         await fulfillment(of: [eventExpectation], timeout: 1)
         XCTAssertEqual(reportedStoreId, 1)
     }
@@ -246,10 +216,7 @@ final class StoreSectionsViewModelTests: XCTestCase {
         return try XCTUnwrap(reportViewModel)
     }
 
-    /// INFO_V1 의 informationCard.rows 는 서버가 `type` 으로 구분하는 3종 행이다.
-    /// 픽스처는 dev `/api/v2/screen/store/{storeId}` 실응답 구조를 그대로 따른다.
     func test_INFO_V1섹션이_디코딩된다() throws {
-        // Given
         let json = """
         {
           "viewLog": { "screenName": "store_detail", "extraParameters": {} },
@@ -298,10 +265,8 @@ final class StoreSectionsViewModelTests: XCTestCase {
         }
         """
 
-        // When
         let response = try JSONDecoder().decode(StoreScreenV2Response.self, from: Data(json.utf8))
 
-        // Then
         XCTAssertEqual(response.sections.count, 1)
         let infoV1 = try XCTUnwrap(response.sections[0] as? StoreInfoV1Section)
         XCTAssertEqual(infoV1.informationCard?.rows.count, 3)
@@ -321,7 +286,6 @@ final class StoreSectionsViewModelTests: XCTestCase {
     }
 
     func test_INFO_V2섹션이_디코딩된다() throws {
-        // Given
         let json = """
         {
           "viewLog": { "screenName": "store_detail", "extraParameters": {} },
@@ -372,10 +336,8 @@ final class StoreSectionsViewModelTests: XCTestCase {
         }
         """
 
-        // When
         let response = try JSONDecoder().decode(StoreScreenV2Response.self, from: Data(json.utf8))
 
-        // Then
         XCTAssertEqual(response.sections.count, 1)
         let infoV2 = try XCTUnwrap(response.sections[0] as? StoreInfoV2Section)
         XCTAssertEqual(infoV2.accountCards.first?.account.additionalText?.text, "123-456-789")
@@ -399,19 +361,14 @@ final class StoreSectionsViewModelTests: XCTestCase {
         return try JSONDecoder().decode(StoreScreenV2Response.self, from: Data(json.utf8))
     }
 
-    // MARK: TH-1466 TC4
-
     func test_TH1466_TC4_섹션노출로그는_서버값그대로_store_section노출로그로전송된다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(repository: MockStoreRepository(), logManager: logManager)
         let response = try FixtureLoader.decode(StoreScreenV2Response.self, from: "StoreScreenV2WithLogs")
         let coupon = try XCTUnwrap(response.sections.first { $0.type == .coupon })
 
-        // When
         viewModel.sendImpressionLog(coupon.impressionLog)
 
-        // Then
         XCTAssertEqual(logManager.sentEvents.count, 1)
         let event = try XCTUnwrap(logManager.sentEvents.first)
         XCTAssertEqual(event.name.rawValue, EventName.impression.rawValue)
@@ -422,24 +379,18 @@ final class StoreSectionsViewModelTests: XCTestCase {
     }
 
     func test_TH1466_TC4_노출로그가없는섹션은_로그를보내지않는다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(repository: MockStoreRepository(), logManager: logManager)
         let response = try FixtureLoader.decode(StoreScreenV2Response.self, from: "StoreScreenV2WithLogs")
         let margin = try XCTUnwrap(response.sections.first { $0.type == .margin })
 
-        // When
         viewModel.sendImpressionLog(margin.impressionLog)
 
-        // Then
         XCTAssertNil(margin.impressionLog)
         XCTAssertTrue(logManager.sentEvents.isEmpty)
     }
 
-    // MARK: TH-1466 TC5
-
     func test_TH1466_TC5_정보섹션링크행을누르면_서버클릭로그를보낸다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(repository: MockStoreRepository(), logManager: logManager)
         let response = try FixtureLoader.decode(StoreScreenV2Response.self, from: "StoreScreenV2WithLogs")
@@ -449,10 +400,8 @@ final class StoreSectionsViewModelTests: XCTestCase {
             return linkRow
         }.first)
 
-        // When
         viewModel.input.didSelectAction.send(.link(linkRow.link, clickLog: linkRow.clickLog))
 
-        // Then
         XCTAssertEqual(logManager.sentEvents.count, 1)
         let event = try XCTUnwrap(logManager.sentEvents.first)
         XCTAssertEqual(event.name.rawValue, EventName.click.rawValue)

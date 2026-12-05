@@ -33,7 +33,9 @@ extension StoreBridgeCarouselCell {
     enum Layout {
         static func height() -> CGFloat {
             let collectionViewHeight = StoreBridgeCarouselItemCell.Layout.size().height
-            return 52 + collectionViewHeight + 16 // top margin + title height + spacing + collection view + bottom margin
+            let topMarginWithTitleAndSpacing: CGFloat = 52
+            let bottomMargin: CGFloat = 16
+            return topMarginWithTitleAndSpacing + collectionViewHeight + bottomMargin
         }
     }
 }

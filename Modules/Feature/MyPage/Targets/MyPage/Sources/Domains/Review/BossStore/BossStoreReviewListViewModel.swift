@@ -139,7 +139,6 @@ final class BossStoreReviewListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension BossStoreReviewListViewModel {
     func sendClickReview(store: PlatformStore) {
         logManager.sendEvent(event: ClickEvent(

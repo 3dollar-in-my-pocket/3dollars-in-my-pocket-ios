@@ -5,18 +5,13 @@ import Model
 @testable import Home
 
 final class HomeCurationEmptyCategoryTests: XCTestCase {
-    // MARK: TH-1516 TC1
-
     func test_TH1516_TC1_카테고리가없으면_카테고리영역을숨기고_높이에서뺀다() throws {
-        // Given
         let carousel = try makeCarouselViewData(withCategories: false)
         let cell = HomeCurationCarouselCell(frame: CGRect(x: 0, y: 0, width: 393, height: 400))
 
-        // When
         cell.bind(carousel, rootViewController: UIViewController())
         cell.layoutIfNeeded()
 
-        // Then
         let categoryCollectionView = try XCTUnwrap(collectionViews(in: cell).first)
         XCTAssertTrue(categoryCollectionView.isHidden)
         XCTAssertEqual(categoryCollectionView.frame.height, HomeCurationCarouselCell.Layout.chipVerticalInset)
@@ -30,18 +25,13 @@ final class HomeCurationEmptyCategoryTests: XCTestCase {
         )
     }
 
-    // MARK: TH-1516 TC2
-
     func test_TH1516_TC2_카테고리가있으면_카테고리영역을기존높이로보여준다() throws {
-        // Given
         let carousel = try makeCarouselViewData(withCategories: true)
         let cell = HomeCurationCarouselCell(frame: CGRect(x: 0, y: 0, width: 393, height: 400))
 
-        // When
         cell.bind(carousel, rootViewController: UIViewController())
         cell.layoutIfNeeded()
 
-        // Then
         let categoryCollectionView = try XCTUnwrap(collectionViews(in: cell).first)
         XCTAssertFalse(categoryCollectionView.isHidden)
         XCTAssertEqual(categoryCollectionView.frame.height, HomeCurationCarouselCell.Layout.chipRowHeight)
@@ -56,15 +46,12 @@ final class HomeCurationEmptyCategoryTests: XCTestCase {
     }
 
     func test_TH1516_TC2_카테고리없는캐러셀로재사용된셀이_다시카테고리를보여준다() throws {
-        // Given
         let cell = HomeCurationCarouselCell(frame: CGRect(x: 0, y: 0, width: 393, height: 400))
         cell.bind(try makeCarouselViewData(withCategories: false), rootViewController: UIViewController())
 
-        // When
         cell.bind(try makeCarouselViewData(withCategories: true), rootViewController: UIViewController())
         cell.layoutIfNeeded()
 
-        // Then
         let categoryCollectionView = try XCTUnwrap(collectionViews(in: cell).first)
         XCTAssertFalse(categoryCollectionView.isHidden)
         XCTAssertEqual(categoryCollectionView.frame.height, HomeCurationCarouselCell.Layout.chipRowHeight)

@@ -87,7 +87,6 @@ final class BirthdayYearBottomSheetViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         closeButton.tapPublisher
             .withUnretained(self)
             .sink { (owner: BirthdayYearBottomSheetViewController, _) in
@@ -98,8 +97,7 @@ final class BirthdayYearBottomSheetViewController: BaseViewController {
         confirmButton.tapPublisher
             .subscribe(viewModel.input.didTapConfirm)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.route
             .main
             .withUnretained(self)

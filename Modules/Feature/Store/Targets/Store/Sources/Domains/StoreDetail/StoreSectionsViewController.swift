@@ -10,12 +10,8 @@ import WriteInterface
 
 import SnapKit
 
-/// Store v2 SDUI 응답을 순서대로 전용 셀에 렌더링하는, Home에 임베드 가능한 상세 컨테이너.
-/// 셀 등록·매핑은 공용 `StoreSectionsView` 가 맡고, 이 VC 는 상세 전용 동작(탭·하단 바·라우팅)만 다룬다.
 public final class StoreSectionsViewController: BaseViewController {
-    /// Home 바텀시트의 상단 chrome이 상세 컨텐츠 스크롤에 맞춰 fade-in 하는 데 사용한다.
     public var onScrollOffsetChanged: ((CGFloat) -> Void)?
-    /// 전체 화면 컨테이너가 상단 네비게이션 타이틀과 공유 정보를 구성하는 데 사용한다.
     public var onStoreInformationChanged: ((SDText?, CLLocationCoordinate2D?) -> Void)?
     public var onSectionsLoaded: (() -> Void)?
     public var onFavoriteChanged: ((Bool) -> Void)?
@@ -315,7 +311,6 @@ public final class StoreSectionsViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 private extension StoreSectionsViewController {
     func handle(route: StoreSectionsViewModel.Route) {
         switch route {
@@ -460,10 +455,8 @@ private extension StoreSectionsViewController {
     }
 }
 
-// MARK: StoreDetailSectionsLoadable
 extension StoreSectionsViewController: StoreDetailSectionsLoadable { }
 
-// MARK: StoreSectionScrollable
 extension StoreSectionsViewController: StoreSectionScrollable {
     public var scrollableStoreId: Int {
         viewModel.storeId

@@ -4,8 +4,6 @@ import Combine
 import Model
 import DesignSystem
 
-// MARK: - Section Model
-
 struct MyPageSection: Hashable {
     var type: MyPageSectionType
     var items: [MyPageSectionItem]
@@ -35,8 +33,6 @@ struct MyPageSection: Hashable {
         }
     }
 }
-
-// MARK: - Section Type
 
 enum MyPageSectionType {
     case overview
@@ -69,7 +65,7 @@ enum MyPageSectionType {
         case .favoriteStore:
             return "즐겨찾기"
         case .poll:
-            return "맛대맛 투표" // TODO: API
+            return "맛대맛 투표"
         case .coupon:
             return "쿠폰"
         }
@@ -136,8 +132,6 @@ enum MyPageSectionType {
     }
 }
 
-// MARK: Section Item
-
 enum MyPageSectionItem: Hashable {
     case overview(MyPageOverviewCellViewModel)
     case visitStore(MyPageStoreListCellViewModel)
@@ -147,7 +141,7 @@ enum MyPageSectionItem: Hashable {
     case poll(data: PollApiResponse, isFirst: Bool, isLast: Bool)
     case coupon(MyPageStoreListCellViewModel)
 
-    var identifier: String { // TODO
+    var identifier: String {
         switch self {
         case .overview(let viewModel):
             return String(viewModel.identifier.hashValue)

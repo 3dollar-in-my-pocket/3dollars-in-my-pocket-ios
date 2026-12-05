@@ -262,7 +262,6 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension ReviewBottomSheetViewModel {
     private func sendClickWriteReview() {
         guard let rating = state.rating else { return }

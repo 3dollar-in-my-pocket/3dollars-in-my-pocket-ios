@@ -8,7 +8,6 @@ import Common
 import StoreInterface
 import Log
 
-/// 제보한 가게
 public final class RegisteredStoreListViewController: BaseViewController {
     public override var screenName: ScreenName {
         return viewModel.output.screenName

@@ -307,8 +307,11 @@ final class VisitView: BaseView {
     }
     
     func bindDistance(distance: Int) {
-        /// 기준 거리인 300m보다 멀리 있으면 0.5로 고정, 300m보다 가까이 있으면 프로그래스 바 설정
-        let progress = distance > 300 ? 0.5 : Float(300 - distance)/300
+        let visitableDistanceMeters = 300
+        let progressWhenOutOfVisitableDistance: Float = 0.5
+        let progress = distance > visitableDistanceMeters
+            ? progressWhenOutOfVisitableDistance
+            : Float(visitableDistanceMeters - distance) / Float(visitableDistanceMeters)
         
         progressView.progress = progress
         indicatorImage.snp.updateConstraints {

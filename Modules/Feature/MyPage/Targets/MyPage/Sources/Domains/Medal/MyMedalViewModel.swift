@@ -135,17 +135,7 @@ final class MyMedalViewModel: BaseViewModel {
     private func updateDataSource() {
         let representativeMedal = state.representativeMedal
         let totalMedals = state.medals
-            
-        // 정렬 필요한지 확인
-//            .sorted {
-//            if $0.isCurrentMedal == $1.isCurrentMedal {
-//                return $0.isOwned && !$1.isOwned
-//            } else {
-//                return $0.isCurrentMedal && !$1.isCurrentMedal
-//            }
-//            // Date 비교 추가
-//        }
-//     
+
         var sections: [MyMedalSection] = []
         sections.append(MyMedalSection(type: .currentMedal, items: [.currentMedal(representativeMedal)]))
         sections.append(MyMedalSection(type: .medal, items: totalMedals.map { .medal($0) }))

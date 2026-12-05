@@ -14,10 +14,7 @@ final class HomeDeepLinkLandingTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1536 TC1
-
     func test_TH1536_TC1_홈준비후외부링크로가게가들어오면_가게위치로카메라가이동하고_펼친시트Route가발행된다() throws {
-        // Given
         let storeRepository = try makeStoreRepository()
         let viewModel = makeViewModel(storeRepository: storeRepository)
         viewModel.input.onInitialMapDistanceReady.send(1000)
@@ -38,10 +35,8 @@ final class HomeDeepLinkLandingTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.landStoreFromDeepLink.send((storeId: 12806182, isExpanded: true))
 
-        // Then
         wait(for: [routed], timeout: 2)
         XCTAssertEqual(landedStoreId, 12806182)
         XCTAssertEqual(landedIsExpanded, true)
@@ -52,10 +47,7 @@ final class HomeDeepLinkLandingTests: XCTestCase {
         XCTAssertEqual(camera.0.coordinate.longitude, Self.storeLongitude, accuracy: 0.000001)
     }
 
-    // MARK: TH-1536 TC2
-
     func test_TH1536_TC2_홈준비전에외부링크로가게가들어오면_최초카메라이동때까지보류했다가_가게위치로랜딩한다() throws {
-        // Given
         let storeRepository = try makeStoreRepository()
         let viewModel = makeViewModel(storeRepository: storeRepository)
         var routes: [HomeViewModel.Route] = []
@@ -77,20 +69,15 @@ final class HomeDeepLinkLandingTests: XCTestCase {
         XCTAssertTrue(routes.isEmpty)
         XCTAssertTrue(cameraPositions.isEmpty)
 
-        // When
         viewModel.input.onInitialMapDistanceReady.send(1000)
 
-        // Then
         wait(for: [landed], timeout: 2)
         let camera = try XCTUnwrap(cameraPositions.last)
         XCTAssertEqual(camera.0.coordinate.latitude, Self.storeLatitude, accuracy: 0.000001)
         XCTAssertEqual(camera.0.coordinate.longitude, Self.storeLongitude, accuracy: 0.000001)
     }
 
-    // MARK: TH-1536 TC3
-
     func test_TH1536_TC3_외부링크로접힘이요청되면_접힌시트Route가발행된다() throws {
-        // Given
         let viewModel = makeViewModel(storeRepository: try makeStoreRepository())
         viewModel.input.onInitialMapDistanceReady.send(1000)
         let routed = expectation(description: "route")
@@ -104,18 +91,13 @@ final class HomeDeepLinkLandingTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.landStoreFromDeepLink.send((storeId: 12806182, isExpanded: false))
 
-        // Then
         wait(for: [routed], timeout: 2)
         XCTAssertEqual(isExpanded, false)
     }
 
-    // MARK: TH-1536 TC8
-
     func test_TH1536_TC8_홈조회범위밖가게로랜딩하면_가게위치기준으로주변가게를다시조회한다() throws {
-        // Given
         let screenRepository = MockScreenRepository()
         let viewModel = makeViewModel(storeRepository: try makeStoreRepository(), screenRepository: screenRepository)
         viewModel.input.onInitialMapDistanceReady.send(1000)
@@ -132,10 +114,8 @@ final class HomeDeepLinkLandingTests: XCTestCase {
             .sink { _ in fetched.fulfill() }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.onInitialMapDistanceReady.send(800)
 
-        // Then
         wait(for: [fetched], timeout: 2)
         let input = try XCTUnwrap(screenRepository.fetchHomeSectionListInputs.last)
         XCTAssertEqual(input.mapLatitude, Self.storeLatitude, accuracy: 0.000001)
@@ -143,10 +123,7 @@ final class HomeDeepLinkLandingTests: XCTestCase {
         XCTAssertEqual(input.distanceM, 800)
     }
 
-    // MARK: TH-1536 TC13
-
     func test_TH1536_TC13_가게미리보기조회에실패하면_기존처럼가게상세로이동한다() {
-        // Given
         let storeRepository = MockStoreRepository()
         let viewModel = makeViewModel(storeRepository: storeRepository)
         viewModel.input.onInitialMapDistanceReady.send(1000)
@@ -161,10 +138,8 @@ final class HomeDeepLinkLandingTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.landStoreFromDeepLink.send((storeId: 999, isExpanded: true))
 
-        // Then
         wait(for: [routed], timeout: 2)
         XCTAssertEqual(detailStoreId, 999)
     }

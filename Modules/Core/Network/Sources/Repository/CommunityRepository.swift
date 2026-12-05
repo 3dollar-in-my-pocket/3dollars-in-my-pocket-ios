@@ -2,37 +2,21 @@ import Model
 
 public protocol CommunityRepository {
     func fetchPopularStores(input: FetchPopularStoresInput) async -> Result<ContentsWithCursorResponse<StoreResponse>, Error>
-    /// 동네 인기 가게가 활성화된 동네 목록 조회
     func fetchPopularStoreNeighborhoods() async -> Result<NeighborhoodsResponse, Error>
-    /// 투표 신고 이유 목록 조회 (나중에 공용 API 로 통합 필요)
     func fetchPollReportReasons(type: FetchPollReportReasonsGroupType) async -> Result<PollReportReasonResponse, Error>
-    /// 투표 신고
     func reportPoll(pollId: String, input: PollReportCreateRequestInput) async -> Result<String, Error>
-    /// 투표 목록 조회
     func fetchPolls(input: FetchPollsRequestInput) async -> Result<ContentsWithCursorResponse<PollWithMetaApiResponse>, Error>
-    /// 나의 투표 목록 조회
     func fetchMyPolls(input: CursorRequestInput) async -> Result<PollListWithUserPollMetaApiResponse, Error>
-    // 투표 참여
     func createChoicePoll(pollId: String, input: PollChoiceCreateRequestInput) async -> Result<String, Error>
-    /// 투표 단건 조회
     func fetchPoll(pollId: String) async -> Result<PollWithMetaApiResponse, Error>
-    /// 유저 투표 정책 조회
     func fetchUserPollPolicy() async -> Result<PollPolicyApiResponse, Error>
-    /// 투표에 등록된 댓글 목록 조회
     func fetchPollComments(pollId: String, input: CursorRequestInput) async -> Result<ContentsWithCursorResponse<PollCommentWithUserRecursiveApiResponse>, Error>
-    /// 투표에 새로운 댓글 등록
     func createPollComment(pollId: String, input: CreatePollCommentRequestInput) async -> Result<IdResponseString, Error>
-    /// 투표 등록
     func createPoll(input: PollCreateRequestInput) async -> Result<IdResponseString, Error>
-    /// 투표 댓글 조회
     func fetchPollComment(pollId: String, commentId: String) async -> Result<PollCommentWithUserRecursiveApiResponse, Error>
-    /// 투표 댓글 삭제
     func deletePollComment(pollId: String, commentId: String) async -> Result<String, Error>
-    /// 댓글 신고
     func reportComment(pollId: String, commentId: String, input: PollCommentReportCreateRequestInput) async -> Result<String, Error>
-    /// 투표 카테고리 목록 조회
     func fetchPollCategories() async -> Result<PollCategoryListApiReponse, Error>
-    /// 투표 댓글 스티커
     func toggleReviewSticker(pollId: String, commentId: String, input: PollCommentStickerListInput) async -> Result<String?, Error>
 }
 

@@ -147,8 +147,7 @@ final class EditStoreInfoViewController: BaseViewController {
                 self?.view.endEditing(true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         nameTextField.textField.textPublisher
             .subscribe(viewModel.input.storeName)
             .store(in: &cancellables)
@@ -177,8 +176,7 @@ final class EditStoreInfoViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.store
             .main
             .sink { [weak self] store in
@@ -232,7 +230,6 @@ final class EditStoreInfoViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension EditStoreInfoViewController {
     private func handleRoute(_ route: EditStoreInfoViewModel.Route) {
         switch route {

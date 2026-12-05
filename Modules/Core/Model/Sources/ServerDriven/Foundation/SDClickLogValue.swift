@@ -1,7 +1,5 @@
 import Foundation
 
-/// `SDClickLog` / `SDImpressionLog` 의 extraParameters 값.
-/// 서버는 임의 타입을 보낼 수 있어 (string/int/double/bool/null) 모두 보존한다.
 public enum SDClickLogValue: Decodable, Equatable, Hashable {
     case string(String)
     case int(Int)
@@ -15,7 +13,6 @@ public enum SDClickLogValue: Decodable, Equatable, Hashable {
             self = .null
             return
         }
-        // Bool 을 Int 보다 먼저 시도 — JSONDecoder 는 true/false 를 Int 로 디코드하지 않으므로 안전하다.
         if let value = try? container.decode(Bool.self) {
             self = .bool(value)
             return
@@ -32,7 +29,6 @@ public enum SDClickLogValue: Decodable, Equatable, Hashable {
         self = .string(value)
     }
 
-    /// GA 파라미터로 직렬화할 때 사용하는 raw 값.
     public var anyValue: Any? {
         switch self {
         case .string(let value): return value
@@ -58,7 +54,6 @@ public enum SDClickLogValue: Decodable, Equatable, Hashable {
         }
     }
 
-    /// 좌표처럼 숫자로 내려오는 값. 서버가 정수로 보내도 Double 로 받을 수 있게 int 도 변환한다.
     public var doubleValue: Double? {
         switch self {
         case .double(let value): return value

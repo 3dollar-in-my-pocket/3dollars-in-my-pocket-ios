@@ -210,7 +210,6 @@ final class WriteDetailCategoryViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension WriteDetailCategoryViewController {
     private func handleRoute(_ route: WriteDetailCategoryViewModel.Route) {
         switch route {

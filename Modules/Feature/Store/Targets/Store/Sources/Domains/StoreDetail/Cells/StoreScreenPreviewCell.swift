@@ -285,7 +285,6 @@ final class StoreScreenPreviewCell: BaseCollectionViewCell {
     }
 }
 
-// MARK: UICollectionViewDataSource
 extension StoreScreenPreviewCell: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         if collectionView == actionCollectionView {
@@ -314,7 +313,6 @@ extension StoreScreenPreviewCell: UICollectionViewDataSource {
     }
 }
 
-// MARK: UICollectionViewDelegateFlowLayout
 extension StoreScreenPreviewCell: UICollectionViewDelegateFlowLayout {
     func collectionView(
         _ collectionView: UICollectionView,

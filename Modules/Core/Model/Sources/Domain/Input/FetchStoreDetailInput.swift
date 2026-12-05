@@ -1,10 +1,8 @@
 import Foundation
 
 public struct FetchStoreDetailInput: Encodable {
-    // Non-encode data
     public let storeId: Int
-    
-    // Encode Data
+
     public let storeImagesCount: Int?
     public let reviewsCount: Int?
     public let visitHistoriesCount: Int?

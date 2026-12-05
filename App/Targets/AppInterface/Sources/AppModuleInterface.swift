@@ -21,12 +21,10 @@ public protocol AppModuleInterface {
     func shareKakao(storeId: Int, storeName: String, latitude: Double, longitude: Double)
     func createBookmarkURL(folderId: String) -> String
 
-    /// GA
     func sendPageView(screenName: String, type: AnyObject.Type)
     func sendPageView(screenName: String, type: AnyObject.Type, parameters: [String: Any]?)
     func sendEvent(name: String, parameters: [String: Any]?)
 
-    // Admob
     func createAdBannerView(adType: AdType) -> AdBannerViewProtocol
     func showFrontAdmob(adType: AdType, viewController: UIViewController)
 }

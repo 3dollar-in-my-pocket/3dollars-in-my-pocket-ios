@@ -208,11 +208,9 @@ final class SplashViewModel: BaseViewModel {
             switch result {
             case .success(let user):
                 dependency.preference.userId = user.userId
-                // 토큰 검증이 끝나면 즉시 메인으로 진입시킨다.
-                // 푸시 토큰 갱신은 앱 진입과 무관하므로 진입을 막지 않도록 비차단으로 처리한다.
                 await dependency.bottomNavigationLoader.waitUntilLoaded(timeout: dependency.bottomNavigationTimeout)
                 output.route.send(.goToMain)
-                refreshPushToken()
+                refreshPushTokenWithoutBlockingEntry()
 
             case .failure(let error):
                 handleValidationError(error: error, context: .validateTokenFailed(error))
@@ -220,9 +218,7 @@ final class SplashViewModel: BaseViewModel {
         }.store(in: taskBag)
     }
 
-    // 푸시 토큰 갱신은 앱 진입을 막지 않는 fire-and-forget 작업이다.
-    // 실패하더라도 라우팅에는 영향을 주지 않고 관측용으로만 기록한다.
-    private func refreshPushToken() {
+    private func refreshPushTokenWithoutBlockingEntry() {
         guard let pushToken = dependency.preference.fcmToken else { return }
 
         Task { [weak self] in

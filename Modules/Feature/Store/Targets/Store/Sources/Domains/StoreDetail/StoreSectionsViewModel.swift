@@ -276,8 +276,6 @@ final class StoreSectionsViewModel: BaseViewModel {
         }
     }
 
-    /// 탭 링크의 fragment(#info 등)를 화면에 존재하는 섹션 타입으로 해석해 스크롤한다.
-    /// 아직 섹션 로드 전이면 보류해 두었다가 로드 완료 후 스크롤한다.
     private func scrollToSectionIfPossible(fragment: String) {
         guard state.sections.isEmpty.isNot else {
             state.pendingSectionFragment = fragment
@@ -331,7 +329,6 @@ final class StoreSectionsViewModel: BaseViewModel {
             guard let issuedKey = action.stringParam("COUPON_ISSUED_KEY") else { return }
             output.route.send(.presentUseCouponAlert(issuedKey: issuedKey))
         case .unknown where action.stringParam("POST_ID") != nil:
-            // The server currently sends STORE_POST_SECTION_LIKE, which decodes as unknown.
             togglePostSticker(action, isLiked: false)
         case .storePreviewNavigation:
             presentNavigationActionSheet(action)

@@ -66,7 +66,6 @@ final class MyPageOverviewCellViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension MyPageOverviewCellViewModel {
     func sendMedalClickLog() {
         logManager.sendEvent(event: ClickEvent(

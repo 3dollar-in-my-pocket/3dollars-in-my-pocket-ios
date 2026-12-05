@@ -176,7 +176,6 @@ final class WriteDetailAdditionalInfoViewController: BaseViewController {
     
     private func bind() {
         bindAfterCreateStore(viewModel.output.afterCreatedStore)
-        // Input
         finishButton.tapPublisher
             .throttleClick()
             .subscribe(viewModel.input.didTapFinish)
@@ -204,8 +203,7 @@ final class WriteDetailAdditionalInfoViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapSkip)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.selectedPaymentMethods
             .main
             .sink { [weak self] paymentMethods in
@@ -256,7 +254,6 @@ final class WriteDetailAdditionalInfoViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension WriteDetailAdditionalInfoViewController {
     private func handleRoute(_ route: WriteDetailAdditionalInfoViewModel.Route) {
         switch route {

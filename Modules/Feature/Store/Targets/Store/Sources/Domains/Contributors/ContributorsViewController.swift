@@ -207,7 +207,6 @@ public final class ContributorsViewController: BaseViewController {
     }
 }
 
-// MARK: - Route
 extension ContributorsViewController {
     private func handleRoute(_ route: ContributorsViewModel.Route) {
         switch route {

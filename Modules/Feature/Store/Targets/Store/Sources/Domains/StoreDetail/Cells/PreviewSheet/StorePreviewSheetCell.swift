@@ -7,7 +7,6 @@ import StoreInterface
 
 import SnapKit
 
-/// 홈 미리보기 시트(tip)의 PREVIEW 섹션 셀. 상세의 `StoreScreenPreviewCell` 과 같은 섹션을 시트 디자인으로 그린다.
 final class StorePreviewSheetCell: BaseCollectionViewCell {
     enum Layout {
         static let horizontalMargin: CGFloat = 20
@@ -116,7 +115,6 @@ final class StorePreviewSheetCell: BaseCollectionViewCell {
 
     private var imagesHeightConstraint: Constraint?
     private var imageItems: [SDImage] = []
-    /// "사진 추가" 셀 노출 여부. 사장님 가게는 사용자 사진 업로드를 지원하지 않아 false 로 둔다.
     private var canAddPhoto = false
 
     override func prepareForReuse() {
@@ -303,7 +301,6 @@ final class StorePreviewSheetCell: BaseCollectionViewCell {
         onEvent?(.tapBody)
     }
 
-    /// 우상단 32pt 원형 아이콘 버튼(찜·닫기 공용). 배경 gray10, 아이콘 20pt·gray100.
     private static func makeIconButton(icon: UIImage) -> UIButton {
         let button = UIButton()
         button.backgroundColor = Colors.gray10.color
@@ -319,8 +316,8 @@ final class StorePreviewSheetCell: BaseCollectionViewCell {
         button.clipsToBounds = true
         button.titleLabel?.font = Fonts.semiBold.font(size: 14)
 
-        // 이미지와 타이틀 사이 4pt 간격을 만들기 위한 표준 트릭(semanticContentAttribute 가 .forceRightToLeft 이면 자동 반전).
-        let halfSpacing: CGFloat = 2
+        let imageToTitleSpacing: CGFloat = 4
+        let halfSpacing = imageToTitleSpacing / 2
         button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12 + halfSpacing, bottom: 8, right: 12 + halfSpacing)
         button.titleEdgeInsets = UIEdgeInsets(top: 0, left: halfSpacing, bottom: 0, right: -halfSpacing)
         button.imageEdgeInsets = UIEdgeInsets(top: 0, left: -halfSpacing, bottom: 0, right: halfSpacing)
@@ -330,10 +327,8 @@ final class StorePreviewSheetCell: BaseCollectionViewCell {
     }
 }
 
-// MARK: UIGestureRecognizerDelegate
 extension StorePreviewSheetCell: UIGestureRecognizerDelegate {
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        // 버튼(UIControl)과 이미지 목록(셀 탭을 직접 처리) 위의 터치는 상세 확장으로 처리하지 않는다.
         var hitView = touch.view
         while let current = hitView, current !== contentView {
             if current is UIControl { return false }
@@ -344,11 +339,9 @@ extension StorePreviewSheetCell: UIGestureRecognizerDelegate {
     }
 }
 
-// MARK: UICollectionViewDataSource & Delegate
 extension StorePreviewSheetCell: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         guard imageItems.isEmpty.isNot else { return 0 }
-        // 이미지가 있고 사진 추가가 가능한 가게(일반 가게)일 때만 마지막에 "사진 추가" 셀을 붙인다.
         return imageItems.count + (canAddPhoto ? 1 : 0)
     }
 

@@ -85,7 +85,6 @@ final class ReportBottomSheetViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension ReportBottomSheetViewController {
     private func handleRoute(_ route: ReportBottomSheetViewModel.Route) {
         switch route {

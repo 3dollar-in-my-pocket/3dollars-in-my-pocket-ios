@@ -28,8 +28,7 @@ public final class VisitViewModel: BaseViewModel {
         let toast = PassthroughSubject<String, Never>()
         let route = PassthroughSubject<Route, Never>()
         let isLoading = PassthroughSubject<Bool, Never>()
-        
-        // 뷰모델 이벤트 전달용
+
         let onSuccessVisit = PassthroughSubject<Void, Never>()
     }
     
@@ -184,7 +183,6 @@ public final class VisitViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension VisitViewModel {
     private func sendClickVisitLog(type: VisitType) {
         let objectId: LogObjectId

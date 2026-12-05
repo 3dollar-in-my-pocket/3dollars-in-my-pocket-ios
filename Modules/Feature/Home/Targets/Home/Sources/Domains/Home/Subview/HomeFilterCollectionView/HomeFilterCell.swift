@@ -155,7 +155,6 @@ final class HomeFilterCell: BaseCollectionViewCell {
         )
     }
 
-    /// `current` 가 있으면 서버가 내려준 fontColor/style 을 그대로 적용. nil 이면 SDU 미지원 fallback (분홍 pill).
     func bindSelectedCategory(chip: SDChip, current: HomeFilterCurrentCategory?, onClose: @escaping () -> Void) {
         titleLabel.font = Layout.font
         applyImage(chip.image)

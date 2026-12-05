@@ -83,7 +83,6 @@ final class CategoryFilterViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension CategoryFilterViewController {
     private func handleRoute(_ route: CategoryFilterViewModel.Route) {
         switch route {
@@ -98,7 +97,6 @@ extension CategoryFilterViewController {
     }
 }
 
-// MARK: PanModalPresentable
 extension CategoryFilterViewController: PanModalPresentable {
     var panScrollable: UIScrollView? {
         categoryFilterView.collectionView

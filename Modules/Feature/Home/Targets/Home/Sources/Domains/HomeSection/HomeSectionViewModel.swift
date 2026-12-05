@@ -178,8 +178,6 @@ final class HomeSectionViewModel: BaseViewModel {
         }
     }
 
-    // MARK: Item
-
     private func handleItemTap(_ item: HomeSectionItem) {
         switch item {
         case .basicCard(let card):
@@ -231,8 +229,6 @@ final class HomeSectionViewModel: BaseViewModel {
         dependency.logManager.sendEvent(event: ImpressionEvent(impressionLog: impressionLog))
     }
 
-    // MARK: Favorite
-
     private func isFavorited(storeId: String) -> Bool {
         if let override = state.favoriteOverrides[storeId] {
             return override
@@ -276,8 +272,6 @@ final class HomeSectionViewModel: BaseViewModel {
             extraParameters: extraParameters
         ))
     }
-
-    // MARK: Carousel
 
     private func selectCategory(carouselId: String, categoryId: String) {
         guard let carousel = carousel(id: carouselId),
@@ -403,8 +397,6 @@ final class HomeSectionViewModel: BaseViewModel {
     private func impressionKeyPrefix(carouselId: String) -> String {
         "\(carouselId)/"
     }
-
-    // MARK: Helper
 
     private func emitItems() {
         let items = state.items.map { item -> HomeSectionItemViewData in

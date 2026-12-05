@@ -234,7 +234,6 @@ final class EditStoreViewController: BaseViewController {
     }
 }
 
-// MARK: - Route
 extension EditStoreViewController {
     private func handleRoute(_ route: EditStoreViewModel.Route) {
         switch route {

@@ -12,7 +12,6 @@ public final class RemoteConfigService: RemoteConfigProtocol {
     private var isConfigured = false
     private var notificationSetup = false
 
-    // MARK: - Public Properties
     public var experimentContext: String {
         return _experimentContext
     }
@@ -47,9 +46,11 @@ public final class RemoteConfigService: RemoteConfigProtocol {
 
         let settings = RemoteConfigSettings()
         #if DEBUG
-        settings.minimumFetchInterval = 60 // 1분
+        let oneMinute: TimeInterval = 60
+        settings.minimumFetchInterval = oneMinute
         #else
-        settings.minimumFetchInterval = 3600 // 1시간
+        let oneHour: TimeInterval = 3600
+        settings.minimumFetchInterval = oneHour
         #endif
         remoteConfig.configSettings = settings
         remoteConfig.setDefaults([:])
@@ -63,7 +64,6 @@ public final class RemoteConfigService: RemoteConfigProtocol {
         }
     }
 
-    // MARK: - Public Methods
     public func fetchRemoteConfig() async {
         initializeRemoteConfigIfNeeded()
         guard let remoteConfig = remoteConfig else {

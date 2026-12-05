@@ -25,7 +25,6 @@ public struct FeedResponse: Decodable {
         feedId = try container.decode(String.self, forKey: .feedId)
         category = try container.decode(FeedCategoryResponse.self, forKey: .category)
 
-        // Decode header
         let headerContainer = try container.nestedContainer(keyedBy: FeedHeaderCodingKeys.self, forKey: .header)
         let headerType = try headerContainer.decode(FeedHeaderType.self, forKey: .type)
         let headerDecoder = try container.superDecoder(forKey: .header)
@@ -35,8 +34,7 @@ public struct FeedResponse: Decodable {
         case .unknown:
             header = try GeneralFeedHeaderResponse(from: headerDecoder)
         }
-        
-        // Decode body
+
         if container.contains(.body),
            try container.decodeNil(forKey: .body) == false {
             let bodyContainer = try container.nestedContainer(keyedBy: FeedBodyCodingKeys.self, forKey: .body)

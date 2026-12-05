@@ -99,7 +99,6 @@ final class PollDetailViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
-        // Input
         reportButton
             .controlPublisher(for: .touchUpInside)
             .mapVoid
@@ -116,7 +115,6 @@ final class PollDetailViewController: BaseViewController {
             .subscribe(viewModel.input.comment)
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.showLoading
             .removeDuplicates()
             .main
@@ -154,7 +152,7 @@ final class PollDetailViewController: BaseViewController {
             .sink { owner, _ in
                 owner.view.endEditing(true)
                 owner.writeCommentView.clear()
-                owner.collectionView.scrollToItemIfAvailable(at: IndexPath(row: 0, section: 0), at: .top, animated: true) // TODO
+                owner.collectionView.scrollToItemIfAvailable(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
             }
             .store(in: &cancellables)
         

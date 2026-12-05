@@ -153,7 +153,6 @@ public final class BookmarkViewerViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension BookmarkViewerViewModel {
     func sendClickStoreLog(_ store: StoreResponse) {
         logManager.sendEvent(event: ClickEvent(

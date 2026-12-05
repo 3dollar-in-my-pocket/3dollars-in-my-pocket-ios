@@ -109,7 +109,6 @@ final class CreatePollModalViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension CreatePollModalViewModel {
     private func sendClickCreatePollLog() {
         logManager.sendEvent(event: ClickEvent(

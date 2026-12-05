@@ -137,7 +137,6 @@ final class PollCategoryTabViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension PollCategoryTabViewModel {
     private func sendClickCreatePollLog() {
         logManager.sendEvent(event: ClickEvent(

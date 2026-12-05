@@ -368,7 +368,6 @@ final class WriteDetailMenuViewController: BaseViewController {
     }
 }
 
-// MARK: - Route
 extension WriteDetailMenuViewController {
     private func handleRoute(_ route: WriteDetailMenuViewModel.Route) {
         switch route {

@@ -5,7 +5,6 @@ import DesignSystem
 import Model
 import SnapKit
 
-/// INFO_V1 (유저 제보 가게의 가게 정보 및 메뉴) 섹션 셀.
 final class StoreInfoV1Cell: BaseCollectionViewCell {
     enum Layout {
         static let verticalMargin: CGFloat = 16
@@ -78,7 +77,6 @@ final class StoreInfoV1Cell: BaseCollectionViewCell {
     }
 }
 
-/// 아이콘 + 텍스트(+보조 텍스트)를 가로로 표시하는 SDChip 뷰.
 final class StoreInfoChipView: UIView {
     init(chip: SDChip, font: UIFont = Fonts.medium.font(size: 13)) {
         super.init(frame: .zero)
@@ -118,8 +116,6 @@ final class StoreInfoChipView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-/// 가게 정보 카드 (가게형태·출몰시기·결제방식 등 label + 값 행 목록).
-/// 행은 서버가 `type` 으로 구분해 내려주며 값 영역의 표현만 타입별로 달라진다.
 private final class StoreInfoInformationCardView: UIView {
     init(card: InformationCard) {
         super.init(frame: .zero)
@@ -151,7 +147,6 @@ private final class StoreInfoInformationCardView: UIView {
             row.chips.forEach { chipsStack.addArrangedSubview(StoreInfoCircleChipView(chip: $0)) }
             return makeRow(label: row.label, value: chipsStack)
         case .inlineOption(let row):
-            // 선택 여부는 서버가 텍스트 색으로 내려주므로 클라이언트는 불릿 색만 텍스트 색에 맞춘다.
             let itemsStack = makeValueStack(spacing: 4)
             row.items.forEach { itemsStack.addArrangedSubview(StoreInfoBulletTextView(text: $0.text)) }
             return makeRow(label: row.label, value: itemsStack)
@@ -192,7 +187,6 @@ private final class StoreInfoInformationCardView: UIView {
     }
 }
 
-/// 출몰 시기 요일처럼 원형 배경 위에 글자 하나를 얹는 칩.
 private final class StoreInfoCircleChipView: UIView {
     init(chip: SDChip) {
         super.init(frame: .zero)
@@ -213,7 +207,6 @@ private final class StoreInfoCircleChipView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-/// 결제 방식처럼 불릿(4pt) + 텍스트로 표시되는 항목. 불릿 색은 텍스트 색을 따른다.
 private final class StoreInfoBulletTextView: UIView {
     init(text: SDText?) {
         super.init(frame: .zero)
@@ -239,7 +232,6 @@ private final class StoreInfoBulletTextView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-/// 메뉴 카드 (카테고리 chip 헤더 + 메뉴명/점선 리더/가격 목록의 그룹 묶음).
 private final class StoreInfoMenuCardView: UIView {
     var onTapMore: (() -> Void)?
 
@@ -327,8 +319,9 @@ private final class StoreInfoMenuCardView: UIView {
             $0.height.equalTo(0).priority(.low)
         }
         primaryLabel.snp.makeConstraints {
-            // 그룹 헤더 아이콘(28) + 간격(8) 뒤 텍스트 시작점과 정렬한다.
-            $0.leading.equalToSuperview().offset(36)
+            let groupHeaderIconWidth: CGFloat = 28
+            let groupHeaderIconToTextSpacing: CGFloat = 8
+            $0.leading.equalToSuperview().offset(groupHeaderIconWidth + groupHeaderIconToTextSpacing)
             $0.centerY.equalToSuperview()
             $0.top.greaterThanOrEqualToSuperview()
             $0.bottom.lessThanOrEqualToSuperview()
@@ -354,7 +347,6 @@ private final class StoreInfoMenuCardView: UIView {
     }
 }
 
-/// 메뉴명과 가격 사이를 잇는 점선 리더.
 private final class DashedLineView: UIView {
     private let dashLayer = CAShapeLayer()
 

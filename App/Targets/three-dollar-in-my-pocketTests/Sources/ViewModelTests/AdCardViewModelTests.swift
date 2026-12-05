@@ -16,10 +16,7 @@ final class AdCardViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1528 TC8
-
     func test_TH1528_TC8_홈리스트광고카드를탭하면_클릭로그1건후_링크로이동한다() throws {
-        // Given
         let logManager = MockLogManager()
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdCard")
         let viewModel = makeHomeListViewModel(logManager: logManager)
@@ -31,10 +28,8 @@ final class AdCardViewModelTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.didTapItem(id: response.cards[2].id))
 
-        // Then
         let clickLogs = logManager.sentEvents.filter { $0.name == .click }
         XCTAssertEqual(clickLogs.count, 1)
         XCTAssertEqual(clickLogs.first?.parameters["object_id"] as? String, "advertisement")
@@ -42,10 +37,7 @@ final class AdCardViewModelTests: XCTestCase {
         XCTAssertEqual(links.first?.type, .web)
     }
 
-    // MARK: TH-1528 TC14
-
     func test_TH1528_TC14_링크가없는홈리스트광고카드를탭하면_클릭로그만보내고_이동하지않는다() throws {
-        // Given
         let logManager = MockLogManager()
         let response = try JSONDecoder().decode(HomeListSectionResponse.self, from: Data(Self.adCardWithoutLinkJson.utf8))
         let viewModel = makeHomeListViewModel(logManager: logManager)
@@ -55,34 +47,26 @@ final class AdCardViewModelTests: XCTestCase {
             .sink { _ in routeCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.didTapItem(id: "AD:1"))
 
-        // Then
         XCTAssertEqual(logManager.sentEvents.filter { $0.name == .click }.count, 1)
         XCTAssertEqual(routeCount, 0)
     }
 
-    // MARK: TH-1528 TC10
-
     func test_TH1528_TC10_홈리스트광고카드가보이면_광고노출로그를보낸다() throws {
-        // Given
         let logManager = MockLogManager()
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdCard")
         let viewModel = makeHomeListViewModel(logManager: logManager)
         viewModel.input.updateCards.send(response.cards)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: response.cards[2].id))
 
-        // Then
         let impression = try XCTUnwrap(logManager.sentEvents.last)
         XCTAssertEqual(impression.name, .impression)
         XCTAssertEqual(impression.parameters["object_id"] as? String, "advertisement")
     }
 
     func test_TH1528_TC10_큐레이션광고카드는_여러번보여도_노출로그를한번만보내고_탭하면클릭로그후링크로이동한다() async throws {
-        // Given
         let logManager = MockLogManager()
         let repository = MockScreenRepository()
         repository.fetchHomeCurationSectionResult = .success(
@@ -110,12 +94,10 @@ final class AdCardViewModelTests: XCTestCase {
         await fulfillment(of: [loaded], timeout: 5)
         let sentBefore = logManager.sentEvents.count
 
-        // When
         viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
         viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
         viewModel.sectionViewModel.input.action.send(.didTapCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
 
-        // Then
         let events = logManager.sentEvents.dropFirst(sentBefore)
         XCTAssertEqual(events.map(\.name), [.impression, .click])
         XCTAssertEqual(events.map { $0.parameters["object_id"] as? String }, ["advertisement", "advertisement"])

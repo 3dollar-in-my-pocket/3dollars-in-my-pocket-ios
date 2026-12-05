@@ -28,14 +28,14 @@ final class AppleSigninManager: NSObject, AppInterface.SigninManagerProtocol {
     }
     
     func signout() -> Future<Void, Error> {
-        // 애플에서는 회원탈퇴 API를 제공하지 않습니다.
-        return .init { promise in
-            promise(.success(()))
-        }
+        return succeedImmediatelyBecauseAppleProvidesNoAPI()
     }
     
     func logout() -> Future<Void, Error> {
-        // 애플에서는 로그아웃 API를 제공하지 않습니다.
+        return succeedImmediatelyBecauseAppleProvidesNoAPI()
+    }
+
+    private func succeedImmediatelyBecauseAppleProvidesNoAPI() -> Future<Void, Error> {
         return .init { promise in
             promise(.success(()))
         }
