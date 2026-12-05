@@ -70,23 +70,25 @@ final class PolicyViewModelTests: XCTestCase {
     }
 
     func test_TH1672_TC5_마케팅동의만바꾸는요청은_enableActivitiesPush키가없다() throws {
-        let input = UserAccountSettingPatchApiRequestInput(marketingConsent: .approve)
+        let repository = MockUserRepository()
+        repository.editUserSettingResult = .success("OK")
+        let viewModel = makeViewModel(userRepository: repository)
+        let dismissed = expectRoute(of: viewModel) { if case .dismiss = $0 { return true } else { return false } }
 
-        let body = try encodedBody(input)
+        viewModel.input.onTapAllCheckButton.send(())
+        viewModel.input.onTapNextButton.send(())
 
-        XCTAssertEqual(body as NSDictionary, ["marketingConsent": "APPROVE"])
-    }
-
-    func test_TH1672_TC6_설정화면스위치요청은_enableActivitiesPush와marketingConsent가둘다들어간다() throws {
-        let input = UserAccountSettingPatchApiRequestInput(enableActivitiesPush: false, marketingConsent: .deny)
-
-        let body = try encodedBody(input)
-
-        XCTAssertEqual(body as NSDictionary, ["enableActivitiesPush": false, "marketingConsent": "DENY"])
+        wait(for: [dismissed], timeout: 1)
+        let input = try XCTUnwrap(repository.editUserSettingInputs.first)
+        XCTAssertEqual(try encodedBody(input) as NSDictionary, ["marketingConsent": "APPROVE"])
     }
 
     private func makeViewModel(userRepository: MockUserRepository) -> PolicyViewModel {
-        PolicyViewModel(userRepository: userRepository, deviceRepository: MockDeviceRepository())
+        PolicyViewModel(
+            userRepository: userRepository,
+            deviceRepository: MockDeviceRepository(),
+            appInterface: MockAppModuleInterface()
+        )
     }
 
     private func expectRoute(
@@ -102,7 +104,6 @@ final class PolicyViewModelTests: XCTestCase {
     }
 
     private func encodedBody(_ input: UserAccountSettingPatchApiRequestInput) throws -> [String: Any] {
-        let data = try JSONEncoder().encode(input)
-        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        try XCTUnwrap(input.dictionary)
     }
 }

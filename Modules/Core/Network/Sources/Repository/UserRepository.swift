@@ -13,7 +13,6 @@ public protocol UserRepository {
     
     func fetchUser() async -> Result<UserDetailResponse, Error>
     
-    
     func connectAccount(input: SigninRequestInput) async -> Result<String, Error>
     
     func signinDemo(code: String) async -> Result<SigninResponse, Error>
