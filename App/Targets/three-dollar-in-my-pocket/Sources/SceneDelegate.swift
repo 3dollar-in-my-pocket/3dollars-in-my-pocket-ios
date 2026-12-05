@@ -40,8 +40,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 _ = AuthController.handleOpenUrl(url: url)
                 return
             } else if self.isKakaoLinkUrl(url: url) {
-                if let params = url.params(),
-                   let storeId = params["storeId"] as? String {
+                if let storeId = url.queryParameters["storeId"] {
                     Preference.shared.shareLink = storeId
                 }
             }
