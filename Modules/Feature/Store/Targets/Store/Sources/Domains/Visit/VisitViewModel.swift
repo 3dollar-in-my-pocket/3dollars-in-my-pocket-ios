@@ -40,6 +40,7 @@ public final class VisitViewModel: BaseViewModel {
     
     struct State {
         var currentLocation: CLLocation?
+        var isFetchingLocation = false
     }
     
     public struct Config {
@@ -107,67 +108,62 @@ public final class VisitViewModel: BaseViewModel {
     }
     
     private func fetchDatas() {
-        Task {
-            do {
-                output.isLoading.send(true)
-                let input = FetchStoreInput(storeId: config.storeId, includes: [])
-                let store = try await dependency.storeRepository.fetchStore(input: input).get()
-                let location = try await dependency.locationManager.getCurrentLocation()
-                
-                state.currentLocation = location
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            output.isLoading.send(true)
+            let input = FetchStoreInput(storeId: config.storeId, includes: [])
+            let result = await dependency.storeRepository.fetchStore(input: input)
+            output.isLoading.send(false)
+            
+            switch result {
+            case .success(let store):
                 output.store.send(store)
-                updateDistance()
-                output.isLoading.send(false)
-            } catch {
+                await fetchLocation(fallbackToDefaultLocation: false)
+            case .failure(let error):
                 output.route.send(.showErrorAlert(error))
-                output.isLoading.send(false)
             }
         }
+        .store(in: taskBag)
     }
     
     private func setupTimer() {
         Timer.publish(every: 5.0, on: .main, in: .common)
             .autoconnect()
             .sink(receiveValue: { [weak self] _ in
-                self?.fetchLocation()
+                Task { @MainActor [weak self] in
+                    await self?.fetchLocation(fallbackToDefaultLocation: true)
+                }
             })
             .store(in: &cancellables)
     }
     
+    @MainActor
+    private func fetchLocation(fallbackToDefaultLocation: Bool) async {
+        guard state.isFetchingLocation.isNot else { return }
+        state.isFetchingLocation = true
+        defer { state.isFetchingLocation = false }
+        
+        do {
+            state.currentLocation = try await dependency.locationManager.getCurrentLocation()
+        } catch {
+            guard fallbackToDefaultLocation else {
+                output.route.send(.showErrorAlert(error))
+                return
+            }
+            state.currentLocation = Constent.defaultLocation
+        }
+        updateDistance()
+    }
+    
     private func updateDistance() {
         guard let store = output.store.value,
+              let storeLocation = store.location,
               let currentLocation = state.currentLocation else { return }
         
-        let storeLocation = CLLocation(
-            latitude: store.location?.latitude ?? 0,
-            longitude: store.location?.longitude ?? 0
-        )
-        let distance = Int(currentLocation.distance(from: storeLocation))
+        let distance = Int(currentLocation.distance(from: storeLocation.toCLLocation))
         
         output.distance.send(distance)
         output.canVisit.send(distance <= Constent.maxVisitableDistance)
-    }
-    
-    private func fetchLocation() {
-        Task {
-            var location: CLLocation
-            do {
-                location = try await dependency.locationManager.getCurrentLocation()
-            } catch {
-                location = Constent.defaultLocation
-            }
-            
-            
-            let storeLocation = CLLocation(
-                latitude: output.store.value?.location?.latitude ?? 0,
-                longitude: output.store.value?.location?.longitude ?? 0
-            )
-            let distance = Int(location.distance(from: storeLocation))
-            
-            state.currentLocation = location
-            output.distance.send(distance)
-            output.canVisit.send(distance <= Constent.maxVisitableDistance)
-        }
     }
     
     private func visitStore(type: VisitType) {
