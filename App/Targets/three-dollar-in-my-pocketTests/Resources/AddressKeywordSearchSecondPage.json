@@ -1,0 +1,98 @@
+{
+  "contents": [
+    {
+      "placeName": "다이소 강남역점",
+      "roadAddress": "서울 강남구 강남대로 422",
+      "jibunAddress": "서울 강남구 역삼동 816",
+      "location": {
+        "latitude": 37.500324696629235,
+        "longitude": 127.02687925734558
+      }
+    },
+    {
+      "placeName": "강남역지하상가",
+      "roadAddress": "서울 강남구 강남대로 지하 396",
+      "jibunAddress": "서울 강남구 역삼동 858",
+      "location": {
+        "latitude": 37.4977358827516,
+        "longitude": 127.027841823871
+      }
+    },
+    {
+      "placeName": "강남역효성해링턴타워더퍼스트오피스텔",
+      "roadAddress": "서울 강남구 강남대로84길 15",
+      "jibunAddress": "서울 강남구 역삼동 825-24",
+      "location": {
+        "latitude": 37.49699028030376,
+        "longitude": 127.0297696476572
+      }
+    },
+    {
+      "placeName": "아크로텔강남역오피스텔",
+      "roadAddress": "서울 서초구 효령로77길 34",
+      "jibunAddress": "서울 서초구 서초동 1337-2",
+      "location": {
+        "latitude": 37.491994418213096,
+        "longitude": 127.02887774445948
+      }
+    },
+    {
+      "placeName": "강남역두산위브센티움오피스텔",
+      "roadAddress": "서울 강남구 테헤란로14길 8",
+      "jibunAddress": "서울 강남구 역삼동 823-26",
+      "location": {
+        "latitude": 37.498653600819594,
+        "longitude": 127.03292884424495
+      }
+    },
+    {
+      "placeName": "강남역쉐르빌오피스텔",
+      "roadAddress": "서울 강남구 강남대로 328",
+      "jibunAddress": "서울 강남구 역삼동 832-3",
+      "location": {
+        "latitude": 37.49235886445821,
+        "longitude": 127.03070861914014
+      }
+    },
+    {
+      "placeName": "강남역리가스퀘어오피스텔",
+      "roadAddress": "서울 서초구 서초대로73길 42",
+      "jibunAddress": "서울 서초구 서초동 1308-26",
+      "location": {
+        "latitude": 37.501125334709435,
+        "longitude": 127.02436778622841
+      }
+    },
+    {
+      "placeName": "강남역2번출구약국",
+      "roadAddress": "서울 강남구 강남대로 388",
+      "jibunAddress": "서울 강남구 역삼동 825-13",
+      "location": {
+        "latitude": 37.4974510268582,
+        "longitude": 127.028420717278
+      }
+    },
+    {
+      "placeName": "역삼역 2호선",
+      "roadAddress": "서울 강남구 테헤란로 지하 156",
+      "jibunAddress": "서울 강남구 역삼동 804",
+      "location": {
+        "latitude": 37.5006744185994,
+        "longitude": 127.03646946847
+      }
+    },
+    {
+      "placeName": "강남역와이즈플레이스오피스텔",
+      "roadAddress": "서울 강남구 강남대로66길 14",
+      "jibunAddress": "서울 강남구 역삼동 837-13",
+      "location": {
+        "latitude": 37.491729662398065,
+        "longitude": 127.03183800223744
+      }
+    }
+  ],
+  "cursor": {
+    "nextCursor": "R001RFVNSlE=",
+    "hasMore": true
+  }
+}

@@ -5,8 +5,15 @@ import Networking
 
 final class MockMapRepository: MapRepository {
     var getAddressFromLocationResult: Result<String, Error> = .failure(MockError.notStubbed())
+    var searchAddressesByKeywordResults: [Result<ContentsWithCursorResponse<AddressKeywordSearchResponse>, Error>] = []
+    private(set) var searchAddressesByKeywordInputs: [AddressKeywordSearchInput] = []
 
     func getAddressFromLocation(latitude: Double, longitude: Double) async -> Result<String, Error> { getAddressFromLocationResult }
-    func searchAddress(keyword: String) async -> Result<LocalResponse<PlaceDocument>, Error> { .failure(MockError.notStubbed()) }
-    func getCurrentAddress(latitude: Double, longitude: Double) async -> Result<LocalResponse<AddressDocument>, Error> { .failure(MockError.notStubbed()) }
+
+    func searchAddressesByKeyword(input: AddressKeywordSearchInput) async -> Result<ContentsWithCursorResponse<AddressKeywordSearchResponse>, Error> {
+        searchAddressesByKeywordInputs.append(input)
+        guard searchAddressesByKeywordResults.isEmpty == false else { return .failure(MockError.notStubbed()) }
+
+        return searchAddressesByKeywordResults.removeFirst()
+    }
 }
