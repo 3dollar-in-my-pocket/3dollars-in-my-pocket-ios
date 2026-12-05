@@ -100,7 +100,7 @@ final class StoreDetailDisappearanceInquiryModalView: BaseView, DismissibleStore
         cancellables.removeAll()
 
         titleLabel.text = viewModel.output.title
-        subtitleLabel.attributedText = makeHighlightedSubtitle(viewModel.output.subtitle, keyword: Strings.ReportModal.descriptionBold)
+        subtitleLabel.attributedText = makeSubtitle(viewModel.output.subtitle)
 
         viewModel.output.reasons
             .receive(on: DispatchQueue.main)
@@ -158,19 +158,14 @@ final class StoreDetailDisappearanceInquiryModalView: BaseView, DismissibleStore
         }
     }
 
-    private func makeHighlightedSubtitle(_ text: String, keyword: String) -> NSAttributedString {
-        let attributed = NSMutableAttributedString(
+    private func makeSubtitle(_ text: String) -> NSAttributedString {
+        NSAttributedString(
             string: text,
             attributes: [
                 .font: Fonts.medium.font(size: 12) as Any,
                 .foregroundColor: Colors.gray60.color as Any
             ]
         )
-        let range = (text as NSString).range(of: keyword)
-        if range.location != NSNotFound {
-            attributed.addAttribute(.foregroundColor, value: Colors.gray80.color as Any, range: range)
-        }
-        return attributed
     }
 }
 

@@ -55,7 +55,7 @@ final class HomeMapControlViewModelTests: XCTestCase {
         viewModel.input.setSection.send(section)
         var didChangeFilterCount = 0
         viewModel.output.didChangeFilter
-            .sink { didChangeFilterCount += 1 }
+            .sink { _ in didChangeFilterCount += 1 }
             .store(in: &cancellables)
 
         viewModel.input.didTapControl.send(0)
@@ -150,7 +150,7 @@ final class HomeMapControlViewModelTests: XCTestCase {
         viewModel.input.didTapControl.send(0)
         var didChangeFilterCount = 0
         viewModel.output.didChangeFilter
-            .sink { didChangeFilterCount += 1 }
+            .sink { _ in didChangeFilterCount += 1 }
             .store(in: &cancellables)
 
         preference.isAnonymousUser = false
@@ -165,7 +165,7 @@ final class HomeMapControlViewModelTests: XCTestCase {
         viewModel.input.setSection.send(try makeSection())
         var didChangeFilterCount = 0
         viewModel.output.didChangeFilter
-            .sink { didChangeFilterCount += 1 }
+            .sink { _ in didChangeFilterCount += 1 }
             .store(in: &cancellables)
 
         viewModel.input.didSignin.send(())

@@ -174,8 +174,11 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
         storeListStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let stores = viewModel.output.stores
         let maxRow = 3
-        for store in stores.prefix(min(maxRow, stores.count)) {
+        for (index, store) in stores.prefix(min(maxRow, stores.count)).enumerated() {
             let row = StoreRowView(store: store)
+            row.addAction(UIAction { [weak self] _ in
+                self?.viewModel.input.didTapStore.send(index)
+            }, for: .touchUpInside)
             storeListStackView.addArrangedSubview(row)
         }
         
@@ -221,11 +224,21 @@ extension AddressConfirmBottomSheetViewController {
             dismiss(animated: true) { [weak self] in
                 self?.onDismissed?()
             }
+        case .presentStoreDetail(let storeId):
+            presentStoreDetail(storeId: storeId)
         }
+    }
+
+    private func presentStoreDetail(storeId: Int) {
+        let viewController = Environment.storeInterface.getStoreDetailFullScreenViewController(storeId: storeId)
+        let navigationController = UINavigationController(rootViewController: viewController)
+        navigationController.isNavigationBarHidden = true
+        navigationController.modalPresentationStyle = .fullScreen
+        present(navigationController, animated: true)
     }
 }
 
-private final class StoreRowView: BaseView {
+private final class StoreRowView: UIControl {
     enum Layout {
         static let height: CGFloat = 24
         static let space: CGFloat = 4
@@ -254,9 +267,17 @@ private final class StoreRowView: BaseView {
     init(store: StoreWithExtraResponse) {
         self.store = store
         super.init(frame: .zero)
-        
+
         setupUI()
         setupTagStackView()
+        accessibilityTraits = .button
+        accessibilityLabel = store.store.storeName
+    }
+
+    override var isHighlighted: Bool {
+        didSet {
+            alpha = isHighlighted ? 0.5 : 1
+        }
     }
     
     required init?(coder: NSCoder) {
@@ -265,6 +286,7 @@ private final class StoreRowView: BaseView {
     
     private func setupUI() {
         titleLabel.text = store.store.storeName
+        tagStackView.isUserInteractionEnabled = false
         addSubViews([
             titleLabel,
             tagStackView

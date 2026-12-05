@@ -1,3 +1,5 @@
+import Foundation
+
 enum DeeplinkPath: String {
     case bookmark
     case store
@@ -25,6 +27,10 @@ extension DeeplinkPath {
     var path: String {
         rawValue
     }
+
+    static func universalLinkPath(of url: URL) -> String {
+        url.relativePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+    }
 }
 
 enum StoreLandingSheet: String {
@@ -33,5 +39,15 @@ enum StoreLandingSheet: String {
 
     init(param: String?) {
         self = param.flatMap(StoreLandingSheet.init(rawValue:)) ?? .collapsed
+    }
+}
+
+enum StoreLinkDestination: Equatable {
+    case homePreview
+    case storeDetail
+
+    init(isExternal: Bool, viewParam: String?) {
+        let hasViewParam = viewParam.map { $0.isEmpty == false } ?? false
+        self = isExternal || hasViewParam ? .homePreview : .storeDetail
     }
 }

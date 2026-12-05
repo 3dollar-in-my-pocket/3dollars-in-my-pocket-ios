@@ -118,7 +118,7 @@ final class StoreDetailFullScreenViewController: BaseViewController {
     }
 
     @objc private func didTapBackButton() {
-        navigationController?.popViewController(animated: true)
+        popOrDismiss()
     }
 
     @objc private func didTapSave() {
