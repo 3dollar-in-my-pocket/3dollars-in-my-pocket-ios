@@ -16,9 +16,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         static let horizontalMargin: CGFloat = 20
         static let detailNavigationBarHeight: CGFloat = 56
         static let detailTitleFullyVisibleScrollOffset: CGFloat = 48
-        static let edgeSwipeCloseTranslation: CGFloat = 80
-        static let edgeSwipeCloseVelocity: CGFloat = 500
-        static let edgeSwipeStartWidth: CGFloat = 24
     }
 
     private lazy var sectionsView = Environment.storeInterface.createStorePreviewSectionsView(rootViewController: self)
@@ -48,13 +45,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
     private let fullStateOnlyNavigationBar = UIView()
 
-    private let belowChipsCoverWhenCollapsed: UIView = {
-        let view = UIView()
-        view.backgroundColor = Colors.systemWhite.color
-        view.alpha = 0
-        view.isUserInteractionEnabled = false
-        return view
-    }()
+    private let belowChipsCoverWhenCollapsed = StorePreviewCollapsedCoverView()
 
     private var belowChipsCoverTopConstraint: Constraint?
 
@@ -89,11 +80,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private let skeletonView = StorePreviewSkeletonView()
     private var isLoadingPreview = true
     private var isCollapsed = false
-    private lazy var edgeSwipeCloseGesture: UIPanGestureRecognizer = {
-        let gesture = UIPanGestureRecognizer(target: self, action: #selector(didEdgeSwipe(_:)))
-        gesture.delegate = self
-        return gesture
-    }()
+    private let edgeSwipeCloseGesture = LeftEdgeSwipeCloseGesture()
 
     var onRequestExpandPanel: (() -> Void)?
     var onRequestCollapsePanel: (() -> Void)?
@@ -205,10 +192,16 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
             detailContainerView,
             fullStateOnlyNavigationBar
         ].forEach { view.addSubview($0) }
-        belowChipsCoverWhenCollapsed.addGestureRecognizer(
-            UITapGestureRecognizer(target: self, action: #selector(didTapBelowChipsCover))
-        )
+        belowChipsCoverWhenCollapsed.onTap = { [weak self] in
+            self?.onRequestRestoreFromCollapsed?()
+        }
 
+        edgeSwipeCloseGesture.canBegin = { [weak self] in
+            self?.isPanelAtFull.isNot ?? false
+        }
+        edgeSwipeCloseGesture.onClose = { [weak self] in
+            self?.viewModel.input.didTapClose.send(())
+        }
         view.addGestureRecognizer(edgeSwipeCloseGesture)
 
         loadingOnlyTopButtonStack.addArrangedSubview(saveButton)
@@ -464,7 +457,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
     func didReachFullState() {
         isCollapsed = false
-        setBelowChipsCoverVisible(false)
+        belowChipsCoverWhenCollapsed.setVisible(false)
         isPanelAtFull = true
         beginExpandingToFull()
         trackDetailScrollIfNeeded()
@@ -479,12 +472,12 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     func didReachCollapsedState() {
         didReachTipState()
         isCollapsed = true
-        setBelowChipsCoverVisible(true)
+        belowChipsCoverWhenCollapsed.setVisible(true)
     }
 
     func didReachTipState() {
         isCollapsed = false
-        setBelowChipsCoverVisible(false)
+        belowChipsCoverWhenCollapsed.setVisible(false)
         isPanelAtFull = false
         detailContainerView.isHidden = true
         fullStateOnlyNavigationBar.alpha = 0
@@ -548,26 +541,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         }
     }
 
-    private func setBelowChipsCoverVisible(_ isVisible: Bool) {
-        belowChipsCoverWhenCollapsed.isUserInteractionEnabled = isVisible
-        guard belowChipsCoverWhenCollapsed.alpha != (isVisible ? 1 : 0) else { return }
-        UIView.animate(withDuration: 0.2) { [weak self] in
-            self?.belowChipsCoverWhenCollapsed.alpha = isVisible ? 1 : 0
-        }
-    }
-
-    @objc private func didTapBelowChipsCover() {
-        onRequestRestoreFromCollapsed?()
-    }
-
-    @objc private func didEdgeSwipe(_ gesture: UIPanGestureRecognizer) {
-        guard gesture.state == .ended, isPanelAtFull.isNot else { return }
-        let translation = gesture.translation(in: view).x
-        let velocity = gesture.velocity(in: view).x
-        guard translation > Layout.edgeSwipeCloseTranslation || velocity > Layout.edgeSwipeCloseVelocity else { return }
-        viewModel.input.didTapClose.send(())
-    }
-
     private static func makeIconButton(icon: UIImage) -> UIButton {
         let button = UIButton()
         button.backgroundColor = Colors.gray10.color
@@ -598,30 +571,5 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         saveButton.setImage(image, for: .normal)
         detailSaveButton.setImage(image, for: .normal)
         sectionsView.setFavorited(isFavorited)
-    }
-}
-
-extension StorePreviewBottomSheetViewController: UIGestureRecognizerDelegate {
-    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        guard gestureRecognizer === edgeSwipeCloseGesture else { return true }
-        return isPanelAtFull.isNot && isRightwardSwipeFromLeftEdge(edgeSwipeCloseGesture)
-    }
-
-    private func isRightwardSwipeFromLeftEdge(_ gesture: UIPanGestureRecognizer) -> Bool {
-        let translation = gesture.translation(in: view)
-        let startX = gesture.location(in: view).x - translation.x
-        let velocity = gesture.velocity(in: view)
-        let isHorizontal = abs(velocity.x) > abs(velocity.y)
-        return startX <= Layout.edgeSwipeStartWidth && isHorizontal && velocity.x > 0
-    }
-
-    func gestureRecognizer(
-        _ gestureRecognizer: UIGestureRecognizer,
-        shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
-    ) -> Bool {
-        guard gestureRecognizer === edgeSwipeCloseGesture else { return false }
-        return otherGestureRecognizer is UIPanGestureRecognizer
-            && otherGestureRecognizer !== edgeSwipeCloseGesture
-            && (otherGestureRecognizer is UIScreenEdgePanGestureRecognizer).isNot
     }
 }
