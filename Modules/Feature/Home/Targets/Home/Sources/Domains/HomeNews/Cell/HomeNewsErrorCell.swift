@@ -2,7 +2,7 @@ import UIKit
 
 import Common
 
-final class FeedErrorCell: BaseCollectionViewCell {
+final class HomeNewsErrorCell: BaseCollectionViewCell {
     enum Layout {
         static let height: CGFloat = 200
         static let retryButtonHeight: CGFloat = 36
@@ -12,7 +12,7 @@ final class FeedErrorCell: BaseCollectionViewCell {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = Strings.FeedList.Error.title
+        label.text = Strings.HomeNews.Error.title
         label.font = Fonts.bold.font(size: 16)
         label.textColor = Colors.gray70.color
         label.textAlignment = .center
@@ -21,7 +21,7 @@ final class FeedErrorCell: BaseCollectionViewCell {
 
     private let retryButton: UIButton = {
         let button = UIButton()
-        button.setTitle(Strings.FeedList.Error.retry, for: .normal)
+        button.setTitle(Strings.HomeNews.Error.retry, for: .normal)
         button.setTitleColor(Colors.gray80.color, for: .normal)
         button.titleLabel?.font = Fonts.semiBold.font(size: 14)
         button.contentEdgeInsets = .init(top: 0, left: 16, bottom: 0, right: 16)

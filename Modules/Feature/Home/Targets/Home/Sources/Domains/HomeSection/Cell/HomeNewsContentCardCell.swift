@@ -6,9 +6,11 @@ import Model
 
 import SnapKit
 
-final class FeedContentCardCell: BaseCollectionViewCell {
+final class HomeNewsContentCardCell: BaseCollectionViewCell {
     @MainActor
     enum Layout {
+        static let horizontalInset: CGFloat = 20
+        static let bottomSpacing: CGFloat = 16
         static let contentInset: CGFloat = 16
         static let headerSpacing: CGFloat = 16
         static let bodySpacing: CGFloat = 12
@@ -18,11 +20,11 @@ final class FeedContentCardCell: BaseCollectionViewCell {
         static let titleHeight: CGFloat = 24
         static let metadataHeight: CGFloat = 18
 
-        private static let sizingCell = FeedContentCardCell(frame: .zero)
+        private static let sizingCell = HomeNewsContentCardCell(frame: .zero)
 
         static func height(card: HomeNewsContentCard, cellWidth: CGFloat) -> CGFloat {
             sizingCell.frame = CGRect(x: 0, y: 0, width: cellWidth, height: 1000)
-            sizingCell.bind(card: card, cellWidth: cellWidth)
+            sizingCell.bind(card: card)
             let size = sizingCell.contentView.systemLayoutSizeFitting(
                 CGSize(width: cellWidth, height: UIView.layoutFittingCompressedSize.height),
                 withHorizontalFittingPriority: .required,
@@ -33,6 +35,17 @@ final class FeedContentCardCell: BaseCollectionViewCell {
     }
 
     var onTapImage: ((_ blockIndex: Int, _ imageIndex: Int) -> Void)?
+
+    private let cardView: UIView = {
+        let view = UIView()
+        view.backgroundColor = Colors.systemWhite.color
+        view.layer.cornerRadius = 20
+        view.layer.shadowColor = Colors.systemBlack.color.cgColor
+        view.layer.shadowOpacity = 0.06
+        view.layer.shadowOffset = .zero
+        view.layer.shadowRadius = 4
+        return view
+    }()
 
     private let stackView: UIStackView = {
         let stackView = UIStackView()
@@ -104,7 +117,7 @@ final class FeedContentCardCell: BaseCollectionViewCell {
         return stackView
     }()
 
-    private var bodyBlockViews: [FeedContentBodyBlockView] = []
+    private var bodyBlockViews: [HomeNewsContentBodyBlockView] = []
 
     override func prepareForReuse() {
         super.prepareForReuse()
@@ -113,14 +126,8 @@ final class FeedContentCardCell: BaseCollectionViewCell {
     }
 
     override func setup() {
-        contentView.backgroundColor = Colors.systemWhite.color
-        contentView.layer.cornerRadius = 20
-        contentView.layer.shadowColor = Colors.systemBlack.color.cgColor
-        contentView.layer.shadowOpacity = 0.06
-        contentView.layer.shadowOffset = .zero
-        contentView.layer.shadowRadius = 4
-
-        contentView.addSubview(stackView)
+        contentView.addSubview(cardView)
+        cardView.addSubview(stackView)
         headerView.addSubViews([badgeLabel, trailingLabel])
         summaryView.addSubViews([leadingImageView, summaryTextStackView])
         summaryTextStackView.addArrangedSubview(overlineLabel)
@@ -133,6 +140,12 @@ final class FeedContentCardCell: BaseCollectionViewCell {
     }
 
     override func bindConstraints() {
+        cardView.snp.makeConstraints {
+            $0.top.equalToSuperview()
+            $0.leading.trailing.equalToSuperview().inset(Layout.horizontalInset)
+            $0.bottom.equalToSuperview().inset(Layout.bottomSpacing)
+        }
+
         stackView.snp.makeConstraints {
             $0.edges.equalToSuperview()
         }
@@ -181,7 +194,7 @@ final class FeedContentCardCell: BaseCollectionViewCell {
         }
     }
 
-    func bind(card: HomeNewsContentCard, cellWidth: CGFloat) {
+    func bind(card: HomeNewsContentCard) {
         bindHeader(card.header)
         bindSummary(card.header.summary)
         bindBodyBlocks(card.bodyBlocks)
@@ -223,7 +236,7 @@ final class FeedContentCardCell: BaseCollectionViewCell {
     private func bindBodyBlocks(_ blocks: [HomeNewsBodyBlock]) {
         bodyBlockViews.forEach { $0.removeFromSuperview() }
         bodyBlockViews = blocks.enumerated().map { blockIndex, block in
-            let blockView = FeedContentBodyBlockView()
+            let blockView = HomeNewsContentBodyBlockView()
             blockView.bind(block: block)
             blockView.onTapImage = { [weak self] imageIndex in
                 self?.onTapImage?(blockIndex, imageIndex)

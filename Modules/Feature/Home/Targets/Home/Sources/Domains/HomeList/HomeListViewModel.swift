@@ -8,12 +8,9 @@ import Log
 
 extension HomeListViewModel {
     struct Input {
-        let updateCards = PassthroughSubject<[any HomeListCardComponent], Never>()
-        let didReplaceCards = PassthroughSubject<Void, Never>()
+        let updateCards = PassthroughSubject<[HomeSectionItem], Never>()
+        let didReplaceCards = PassthroughSubject<HomeSearchArea?, Never>()
         let willDisplay = PassthroughSubject<Int, Never>()
-        let didTapCard = PassthroughSubject<Int, Never>()
-        let didTapImage = PassthroughSubject<(images: [SDImage], index: Int), Never>()
-        let didTapFavorite = PassthroughSubject<String, Never>()
         let updateFavorite = PassthroughSubject<(storeId: String, isFavorited: Bool), Never>()
         let didTapMapView = PassthroughSubject<Void, Never>()
         let setTabSection = PassthroughSubject<HomeBottomSheetTabSection?, Never>()
@@ -26,33 +23,33 @@ extension HomeListViewModel {
 
     struct Output {
         let screenName: ScreenName = .home
-        let dataSource = CurrentValueSubject<[HomeListSection], Never>([])
         let resetList = PassthroughSubject<Void, Never>()
         /// 부모(HomeViewModel) 가 fetchMore 를 트리거하도록 알린다.
         let willLoadMore = PassthroughSubject<Void, Never>()
-        /// 부모(HomeViewModel) 가 카드 탭 라우팅을 처리하도록 인덱스 를 전달한다.
-        let didTapCardAt = PassthroughSubject<Int, Never>()
-        let didTapImageAt = PassthroughSubject<(images: [SDImage], index: Int), Never>()
-        let favoriteUpdated = PassthroughSubject<String, Never>()
+        let presentPhotoViewer = PassthroughSubject<(imageUrls: [String], index: Int), Never>()
         let toast = PassthroughSubject<String, Never>()
         let didTapMapView = PassthroughSubject<Void, Never>()
         let tabs = CurrentValueSubject<[HomeBottomSheetTabItem], Never>([])
         let selectedViewType = CurrentValueSubject<HomeBottomTabViewType, Never>(.storeList)
-        let didSelectCurationStore = PassthroughSubject<HomeCurationSelectedStore, Never>()
+        let didSelectStore = PassthroughSubject<HomeCurationSelectedStore, Never>()
         let loadNews = PassthroughSubject<NewsSectionRequest, Never>()
+        let route = PassthroughSubject<Route, Never>()
+    }
+
+    enum Route {
+        case deepLink(SDLink)
     }
 
     struct State {
-        var cards: [any HomeListCardComponent] = []
+        var cards: [HomeSectionItem] = []
         var tabs: [HomeBottomTab] = []
         var selectedTabId: String?
         var pendingSectionImpressionLog: SDImpressionLog?
         var searchArea: HomeSearchArea?
+        var listSearchArea: HomeSearchArea?
         var newsLoadedRequest: NewsSectionRequest?
         var pendingNewsImpressionLog: SDImpressionLog?
         var latestNewsFeedId: String?
-        var favoriteOverrides: [String: Bool] = [:]
-        var favoriteRequestingStoreIds: Set<String> = []
     }
 
     struct NewsSectionRequest: Equatable {
@@ -92,11 +89,26 @@ final class HomeListViewModel: BaseViewModel {
     let output = Output()
     private var state = State()
     private let dependency: Dependency
+    let sectionViewModel: HomeSectionViewModel
     let curationViewModel: HomeCurationViewModel
+    let newsViewModel: HomeNewsViewModel
 
     init(config: Config = Config(), dependency: Dependency = Dependency()) {
         self.dependency = dependency
+        self.sectionViewModel = HomeSectionViewModel(
+            config: .init(impressionPolicy: .everyDisplay),
+            dependency: .init(
+                screenRepository: dependency.screenRepository,
+                storeRepository: dependency.storeRepository,
+                logManager: dependency.logManager
+            )
+        )
         self.curationViewModel = HomeCurationViewModel(dependency: .init(
+            screenRepository: dependency.screenRepository,
+            storeRepository: dependency.storeRepository,
+            logManager: dependency.logManager
+        ))
+        self.newsViewModel = HomeNewsViewModel(dependency: .init(
             screenRepository: dependency.screenRepository,
             storeRepository: dependency.storeRepository,
             logManager: dependency.logManager
@@ -104,19 +116,25 @@ final class HomeListViewModel: BaseViewModel {
         super.init()
     }
 
+    private var sectionViewModels: [HomeSectionViewModel] {
+        [sectionViewModel, curationViewModel.sectionViewModel, newsViewModel.sectionViewModel]
+    }
+
     override func bind() {
         input.updateCards
             .withUnretained(self)
-            .sink { (owner: HomeListViewModel, cards: [any HomeListCardComponent]) in
+            .sink { (owner: HomeListViewModel, cards: [HomeSectionItem]) in
                 owner.state.cards = cards
-                owner.emitDataSource()
+                owner.sectionViewModel.input.setItems.send(cards)
             }
             .store(in: &cancellables)
 
         input.didReplaceCards
             .withUnretained(self)
-            .sink { (owner: HomeListViewModel, _) in
-                owner.state.favoriteOverrides.removeAll()
+            .sink { (owner: HomeListViewModel, searchArea: HomeSearchArea?) in
+                owner.state.listSearchArea = searchArea ?? owner.state.searchArea
+                owner.updateStoreListContext()
+                owner.sectionViewModel.input.replaceItems.send(owner.state.cards)
                 owner.output.resetList.send(())
             }
             .store(in: &cancellables)
@@ -124,32 +142,16 @@ final class HomeListViewModel: BaseViewModel {
         input.updateFavorite
             .withUnretained(self)
             .sink { (owner: HomeListViewModel, favorite: (storeId: String, isFavorited: Bool)) in
-                guard owner.isFavorited(storeId: favorite.storeId) != favorite.isFavorited else { return }
-                owner.state.favoriteOverrides[favorite.storeId] = favorite.isFavorited
-                owner.output.favoriteUpdated.send(favorite.storeId)
-            }
-            .store(in: &cancellables)
-
-        input.didTapFavorite
-            .withUnretained(self)
-            .sink { (owner: HomeListViewModel, cardId: String) in
-                owner.toggleFavorite(cardId: cardId)
+                owner.sectionViewModels.forEach { $0.input.updateFavorite.send(favorite) }
             }
             .store(in: &cancellables)
 
         input.willDisplay
             .withUnretained(self)
             .sink { (owner: HomeListViewModel, index: Int) in
-                owner.handleWillDisplay(at: index)
+                guard index >= owner.state.cards.count - 1 else { return }
+                owner.output.willLoadMore.send(())
             }
-            .store(in: &cancellables)
-
-        input.didTapCard
-            .subscribe(output.didTapCardAt)
-            .store(in: &cancellables)
-
-        input.didTapImage
-            .subscribe(output.didTapImageAt)
             .store(in: &cancellables)
 
         input.receiveSectionImpressionLog
@@ -178,6 +180,46 @@ final class HomeListViewModel: BaseViewModel {
             .store(in: &cancellables)
 
         bindTabs()
+        bindSections()
+    }
+
+    private func bindSections() {
+        for child in sectionViewModels {
+            child.output.route
+                .withUnretained(self)
+                .sink { (owner: HomeListViewModel, route: HomeSectionViewModel.Route) in
+                    owner.handleSectionRoute(route)
+                }
+                .store(in: &cancellables)
+
+            child.output.toast
+                .subscribe(output.toast)
+                .store(in: &cancellables)
+
+            child.output.favoriteChanged
+                .withUnretained(self)
+                .sink { [weak child] (owner: HomeListViewModel, favorite: (storeId: String, isFavorited: Bool)) in
+                    owner.sectionViewModels
+                        .filter { $0 !== child }
+                        .forEach { $0.input.updateFavorite.send(favorite) }
+                }
+                .store(in: &cancellables)
+        }
+
+        newsViewModel.output.sectionImpressionLog
+            .subscribe(input.receiveNewsImpressionLog)
+            .store(in: &cancellables)
+    }
+
+    private func handleSectionRoute(_ route: HomeSectionViewModel.Route) {
+        switch route {
+        case .deepLink(let link):
+            output.route.send(.deepLink(link))
+        case .selectStore(let store):
+            output.didSelectStore.send(store)
+        case .presentPhotoViewer(let imageUrls, let selectedIndex):
+            output.presentPhotoViewer.send((imageUrls: imageUrls, index: selectedIndex))
+        }
     }
 
     private func bindTabs() {
@@ -213,14 +255,12 @@ final class HomeListViewModel: BaseViewModel {
             }
             .store(in: &cancellables)
 
-        curationViewModel.output.didSelectStore
-            .subscribe(output.didSelectCurationStore)
-            .store(in: &cancellables)
     }
 
     private func applyTabSection(_ section: HomeBottomSheetTabSection?) {
         let tabs = (section?.tabs ?? []).filter { $0.viewType != .unknown }
         state.tabs = tabs
+        updateStoreListContext()
 
         if let selectedTabId = state.selectedTabId, tabs.contains(where: { $0.tabId == selectedTabId }) {
             emitTabs()
@@ -325,86 +365,9 @@ final class HomeListViewModel: BaseViewModel {
         dependency.logManager.sendEvent(event: ImpressionEvent(impressionLog: impressionLog))
     }
 
-    func isFavorited(_ card: HomeListBasicCardResponse) -> Bool {
-        guard let storeId = card.additionalInfos?.storeId else { return false }
-        return state.favoriteOverrides[storeId] ?? card.additionalInfos?.isSubscriber ?? false
-    }
-
-    private func isFavorited(storeId: String) -> Bool {
-        if let override = state.favoriteOverrides[storeId] {
-            return override
-        }
-        let card = state.cards
-            .compactMap { $0 as? HomeListBasicCardResponse }
-            .first { $0.additionalInfos?.storeId == storeId }
-        return card?.additionalInfos?.isSubscriber ?? false
-    }
-
-    private func toggleFavorite(cardId: String) {
-        guard let card = state.cards.first(where: { $0.cardId == cardId }) as? HomeListBasicCardResponse,
-              let storeId = card.additionalInfos?.storeId,
-              state.favoriteRequestingStoreIds.insert(storeId).inserted else { return }
-
-        let isDelete = isFavorited(card)
-        sendClickFavoriteLog(card: card, isOn: isDelete.isNot)
-
-        Task { @MainActor [weak self] in
-            guard let self else { return }
-            let result = await dependency.storeRepository.saveStore(storeId: storeId, isDelete: isDelete)
-            state.favoriteRequestingStoreIds.remove(storeId)
-
-            guard case .success = result else { return }
-            state.favoriteOverrides[storeId] = isDelete.isNot
-            output.favoriteUpdated.send(storeId)
-            output.toast.send(isDelete ? HomeStrings.HomeList.Toast.removeFavorite : HomeStrings.HomeList.Toast.addFavorite)
-        }
-        .store(in: taskBag)
-    }
-
-    private func emitDataSource() {
-        // DiffableDataSource 는 중복 identifier 가 들어오면 crash 하므로,
-        // cardId 기준으로 한 번 더 디듭해 스냅샷에 같은 카드가 두 번 들어가지 않게 한다.
-        var seenIds = Set<String>()
-        var items: [HomeListSectionItem] = []
-        for card in state.cards where seenIds.insert(card.cardId).inserted {
-            if let basic = card as? HomeListBasicCardResponse {
-                items.append(.basicCard(basic))
-            } else if let admob = card as? HomeListAdmobCardResponse {
-                items.append(.admobCard(admob))
-            } else if let empty = card as? HomeListEmptyCardResponse {
-                items.append(.emptyCard(empty))
-            } else if let adCard = card as? SDAdCard {
-                items.append(.adCard(adCard))
-            }
-        }
-        output.dataSource.send([HomeListSection(items: items)])
-    }
-
-    private func handleWillDisplay(at index: Int) {
-        guard let card = state.cards[safe: index] else { return }
-
-        // willDisplay 시점마다 impression 로그를 발사한다 (1회 디듭 X).
-        let log: SDImpressionLog?
-        switch card {
-        case let basic as HomeListBasicCardResponse:
-            log = basic.impressionLog
-        case let admob as HomeListAdmobCardResponse:
-            log = admob.impressionLog
-        case let empty as HomeListEmptyCardResponse:
-            log = empty.impressionLog
-        case let adCard as SDAdCard:
-            log = adCard.impressionLog
-        default:
-            log = nil
-        }
-        if let log {
-            dependency.logManager.sendEvent(event: ImpressionEvent(impressionLog: log))
-        }
-
-        // 마지막 셀이 보이면 부모에게 더 가져오라고 알린다.
-        if index >= state.cards.count - 1 {
-            output.willLoadMore.send(())
-        }
+    private func updateStoreListContext() {
+        let storeListTabId = state.tabs.first { $0.viewType == .storeList }?.tabId
+        sectionViewModel.input.setContext.send(.init(tabId: storeListTabId, searchArea: state.listSearchArea))
     }
 }
 
@@ -415,18 +378,6 @@ extension HomeListViewModel {
             screen: output.screenName,
             objectType: .button,
             objectId: .mapView
-        ))
-    }
-
-    private func sendClickFavoriteLog(card: HomeListBasicCardResponse, isOn: Bool) {
-        var extraParameters: [ParameterName: Any] = [.value: isOn ? "on" : "off"]
-        extraParameters[.storeId] = card.additionalInfos?.storeId
-        extraParameters[.storeType] = card.additionalInfos?.storeType
-        dependency.logManager.sendEvent(event: ClickEvent(
-            screen: output.screenName,
-            objectType: .button,
-            objectId: .favorite,
-            extraParameters: extraParameters
         ))
     }
 }

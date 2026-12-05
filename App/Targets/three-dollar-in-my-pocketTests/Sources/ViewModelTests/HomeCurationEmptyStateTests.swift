@@ -37,7 +37,7 @@ final class HomeCurationEmptyStateTests: XCTestCase {
 
         // Then
         await fulfillment(of: [emptied], timeout: 5)
-        XCTAssertTrue(viewModel.output.items.value.isEmpty)
+        XCTAssertTrue(viewModel.sectionViewModel.output.items.value.isEmpty)
     }
 
     func test_TH1460_TC1_큐레이션항목이있으면_빈상태가아니다() async throws {
@@ -48,7 +48,7 @@ final class HomeCurationEmptyStateTests: XCTestCase {
         )
         let viewModel = HomeCurationViewModel(dependency: .init(screenRepository: repository))
         let loaded = expectation(description: "items")
-        viewModel.output.items
+        viewModel.sectionViewModel.output.items
             .dropFirst()
             .sink { _ in loaded.fulfill() }
             .store(in: &cancellables)

@@ -1,38 +1,5 @@
 import Foundation
 
-public enum HomeNewsItemType: String, Decodable {
-    case contentCard = "CONTENT_CARD"
-    case admobCard = "ADMOB_CARD"
-    case unknown
-
-    public init(from decoder: Decoder) throws {
-        self = try HomeNewsItemType(rawValue: decoder.singleValueContainer().decode(RawValue.self)) ?? .unknown
-    }
-}
-
-public enum HomeNewsItem: Hashable {
-    case contentCard(HomeNewsContentCard)
-    case admobCard(HomeListAdmobCardResponse)
-
-    public var cardId: String {
-        switch self {
-        case .contentCard(let card):
-            return card.cardId
-        case .admobCard(let card):
-            return card.cardId
-        }
-    }
-
-    public var impressionLog: SDImpressionLog? {
-        switch self {
-        case .contentCard(let card):
-            return card.impressionLog
-        case .admobCard(let card):
-            return card.impressionLog
-        }
-    }
-}
-
 public struct HomeNewsContentCard: Decodable, Hashable {
     public let cardId: String
     public let header: HomeNewsContentCardHeader
@@ -130,25 +97,5 @@ public struct HomeNewsBodyBlockHeading: Decodable, Hashable {
         case leadingImage
         case title
         case trailingImages
-    }
-}
-
-struct LossyHomeNewsItem: Decodable {
-    let item: HomeNewsItem?
-
-    init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: TypeCodingKeys.self)
-        switch try container.decode(HomeNewsItemType.self, forKey: .type) {
-        case .contentCard:
-            item = (try? HomeNewsContentCard(from: decoder)).map { .contentCard($0) }
-        case .admobCard:
-            item = (try? HomeListAdmobCardResponse(from: decoder)).map { .admobCard($0) }
-        case .unknown:
-            item = nil
-        }
-    }
-
-    private enum TypeCodingKeys: String, CodingKey {
-        case type
     }
 }

@@ -2,15 +2,14 @@ import Combine
 import XCTest
 
 import Common
-import FeedInterface
 import Log
 import Model
-@testable import Feed
+@testable import Home
 
 @MainActor
-final class LocalNewsListViewModelTests: XCTestCase {
+final class HomeNewsViewModelTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
-    private let request = FeedListViewModel.LoadRequest(
+    private let request = HomeNewsViewModel.LoadRequest(
         newsTabId: "NEWS",
         latitude: 37.3617,
         longitude: 126.9352,
@@ -60,7 +59,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
         // Then
         await fulfillment(of: [loaded], timeout: 1)
         let items = currentItems(viewModel)
-        let admobIndices = items.indices.filter { if case .admobCard = items[$0] { return true } else { return false } }
+        let admobIndices = items.indices.filter { if case .item(.admobCard) = items[$0] { return true } else { return false } }
         XCTAssertEqual(admobIndices, [1])
         XCTAssertEqual(items.count, 4)
     }
@@ -89,7 +88,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
         let nextPage = expectItems(viewModel) { $0.contains { $0.cardId == "NEWS:next-page" } }
 
         // When
-        viewModel.input.willDisplayCell.send(currentItems(viewModel).count - 1)
+        viewModel.input.willDisplayCell.send(itemCount(viewModel) - 1)
 
         // Then
         await fulfillment(of: [nextPage], timeout: 1)
@@ -111,7 +110,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
         await fulfillment(of: [loaded], timeout: 1)
 
         // When
-        viewModel.input.willDisplayCell.send(currentItems(viewModel).count - 1)
+        viewModel.input.willDisplayCell.send(itemCount(viewModel) - 1)
         try await Task.sleep(nanoseconds: 100_000_000)
 
         // Then
@@ -125,13 +124,13 @@ final class LocalNewsListViewModelTests: XCTestCase {
         let logManager = MockLogManager()
         let viewModel = makeViewModel(screenRepository: try makeRepository(), logManager: logManager)
         try await load(viewModel)
-        var routes: [FeedListViewModel.Route] = []
-        viewModel.output.route
+        var routes: [HomeSectionViewModel.Route] = []
+        viewModel.sectionViewModel.output.route
             .sink { routes.append($0) }
             .store(in: &cancellables)
 
         // When
-        viewModel.input.didTapCard.send(visitCardId)
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: visitCardId))
 
         // Then
         guard case .deepLink(let link) = routes.first else { return XCTFail("딥링크 Route가 없다") }
@@ -153,9 +152,9 @@ final class LocalNewsListViewModelTests: XCTestCase {
         try await load(viewModel)
 
         // When
-        viewModel.input.willDisplayCard.send(admobCardId)
-        viewModel.input.willDisplayCard.send(visitCardId)
-        viewModel.input.willDisplayCard.send(visitCardId)
+        viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: admobCardId))
+        viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: visitCardId))
+        viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: visitCardId))
 
         // Then
         let cardImpressions = logManager.sentEvents.filter {
@@ -172,7 +171,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
         try await load(viewModel)
 
         // When
-        viewModel.input.didTapAdmob.send(admobCardId)
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: admobCardId))
 
         // Then
         let clicks = logManager.sentEvents.filter { $0.name == .click }
@@ -202,7 +201,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
             .store(in: &cancellables)
 
         // When
-        viewModel.input.willDisplayCell.send(currentItems(viewModel).count - 1)
+        viewModel.input.willDisplayCell.send(itemCount(viewModel) - 1)
 
         // Then
         await fulfillment(of: [nextPage], timeout: 1)
@@ -216,13 +215,13 @@ final class LocalNewsListViewModelTests: XCTestCase {
         // Given
         let viewModel = makeViewModel(screenRepository: try makeRepository())
         try await load(viewModel)
-        var routes: [FeedListViewModel.Route] = []
-        viewModel.output.route
+        var routes: [HomeSectionViewModel.Route] = []
+        viewModel.sectionViewModel.output.route
             .sink { routes.append($0) }
             .store(in: &cancellables)
 
         // When
-        viewModel.input.didTapImage.send(.init(cardId: reviewCardId, blockIndex: 0, imageIndex: 1))
+        viewModel.sectionViewModel.input.action.send(.didTapContentImage(cardId: reviewCardId, blockIndex: 0, imageIndex: 1))
 
         // Then
         guard case .presentPhotoViewer(let imageUrls, let selectedIndex) = routes.first else {
@@ -321,8 +320,9 @@ final class LocalNewsListViewModelTests: XCTestCase {
         }
         let latest = try makeResponse()
         let screenRepository = MockScreenRepository()
-        screenRepository.fetchHomeNewsSectionHandler = { callCount in
-            if callCount == 1 {
+        let firstLatitude = request.latitude
+        screenRepository.fetchHomeNewsSectionInputHandler = { input in
+            if input.mapLatitude == firstLatitude {
                 try? await Task.sleep(nanoseconds: 300_000_000)
                 return .success(stale)
             }
@@ -359,7 +359,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
             .store(in: &cancellables)
 
         // When
-        viewModel.input.willDisplayCell.send(currentItems(viewModel).count - 1)
+        viewModel.input.willDisplayCell.send(itemCount(viewModel) - 1)
 
         // Then
         await fulfillment(of: [nextPage], timeout: 1)
@@ -386,9 +386,10 @@ final class LocalNewsListViewModelTests: XCTestCase {
     private func makeViewModel(
         screenRepository: MockScreenRepository,
         logManager: MockLogManager = MockLogManager()
-    ) -> FeedListViewModel {
-        FeedListViewModel(dependency: FeedListViewModelDependency(
+    ) -> HomeNewsViewModel {
+        HomeNewsViewModel(dependency: .init(
             screenRepository: screenRepository,
+            storeRepository: MockStoreRepository(),
             logManager: logManager
         ))
     }
@@ -406,7 +407,7 @@ final class LocalNewsListViewModelTests: XCTestCase {
         return try JSONDecoder().decode(HomeNewsSectionResponse.self, from: JSONSerialization.data(withJSONObject: json))
     }
 
-    private func load(_ viewModel: FeedListViewModel) async throws {
+    private func load(_ viewModel: HomeNewsViewModel) async throws {
         let loaded = expectItems(viewModel) { $0.contains { $0.cardId != nil } }
         viewModel.input.load.send(request)
         await fulfillment(of: [loaded], timeout: 1)
@@ -420,21 +421,32 @@ final class LocalNewsListViewModelTests: XCTestCase {
         }
     }
 
-    private func currentItems(_ viewModel: FeedListViewModel) -> [FeedListSectionItem] {
-        viewModel.output.datasource.value.first?.items ?? []
+    private func currentItems(_ viewModel: HomeNewsViewModel) -> [HomeNewsSectionItem] {
+        viewModel.output.datasource.value.flatMap(\.items)
     }
 
     private func expectItems(
-        _ viewModel: FeedListViewModel,
-        where predicate: @escaping ([FeedListSectionItem]) -> Bool
+        _ viewModel: HomeNewsViewModel,
+        where predicate: @escaping ([HomeNewsSectionItem]) -> Bool
     ) -> XCTestExpectation {
         let matched = expectation(description: "items")
         matched.assertForOverFulfill = false
         viewModel.output.datasource
-            .map { $0.first?.items ?? [] }
+            .map { $0.flatMap(\.items) }
             .filter(predicate)
             .sink { _ in matched.fulfill() }
             .store(in: &cancellables)
         return matched
+    }
+
+    private func itemCount(_ viewModel: HomeNewsViewModel) -> Int {
+        currentItems(viewModel).filter { $0.cardId != nil }.count
+    }
+}
+
+private extension HomeNewsSectionItem {
+    var cardId: String? {
+        guard case .item(let item) = self else { return nil }
+        return item.id
     }
 }

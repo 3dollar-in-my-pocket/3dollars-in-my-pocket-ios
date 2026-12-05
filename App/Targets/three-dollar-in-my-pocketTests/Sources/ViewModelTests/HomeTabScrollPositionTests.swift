@@ -68,7 +68,7 @@ final class HomeTabScrollPositionTests: XCTestCase {
         let cardsLoaded = expectItems(viewModel, count: 2)
 
         // When
-        viewModel.input.didTapCategory.send((carouselId: "POPULAR_SNACKS", categoryId: "FRUIT_SANDO"))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: "POPULAR_SNACKS", categoryId: "FRUIT_SANDO"))
 
         // Then
         await fulfillment(of: [cardsLoaded], timeout: 5)
@@ -115,7 +115,7 @@ final class HomeTabScrollPositionTests: XCTestCase {
         let expectation = expectation(description: "items")
         expectation.expectedFulfillmentCount = count
         expectation.assertForOverFulfill = false
-        viewModel.output.items
+        viewModel.sectionViewModel.output.items
             .dropFirst()
             .sink { _ in expectation.fulfill() }
             .store(in: &cancellables)

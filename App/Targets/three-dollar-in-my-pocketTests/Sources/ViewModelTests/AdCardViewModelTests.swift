@@ -18,12 +18,12 @@ final class AdCardViewModelTests: XCTestCase {
 
     // MARK: TH-1528 TC8
 
-    func test_TH1528_TC8_홈리스트광고카드를탭하면_클릭로그1건후_링크로이동한다() async throws {
+    func test_TH1528_TC8_홈리스트광고카드를탭하면_클릭로그1건후_링크로이동한다() throws {
         // Given
         let logManager = MockLogManager()
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdCard")
-        let viewModel = makeHomeViewModel(logManager: logManager, response: response)
-        await loadFirstPage(viewModel)
+        let viewModel = makeHomeListViewModel(logManager: logManager)
+        viewModel.input.updateCards.send(response.cards)
         var links: [SDLink] = []
         viewModel.output.route
             .sink { route in
@@ -32,7 +32,7 @@ final class AdCardViewModelTests: XCTestCase {
             .store(in: &cancellables)
 
         // When
-        viewModel.input.bottomSheetDidTapCard.send(2)
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: response.cards[2].id))
 
         // Then
         let clickLogs = logManager.sentEvents.filter { $0.name == .click }
@@ -44,19 +44,19 @@ final class AdCardViewModelTests: XCTestCase {
 
     // MARK: TH-1528 TC14
 
-    func test_TH1528_TC14_링크가없는홈리스트광고카드를탭하면_클릭로그만보내고_이동하지않는다() async throws {
+    func test_TH1528_TC14_링크가없는홈리스트광고카드를탭하면_클릭로그만보내고_이동하지않는다() throws {
         // Given
         let logManager = MockLogManager()
         let response = try JSONDecoder().decode(HomeListSectionResponse.self, from: Data(Self.adCardWithoutLinkJson.utf8))
-        let viewModel = makeHomeViewModel(logManager: logManager, response: response)
-        await loadFirstPage(viewModel)
+        let viewModel = makeHomeListViewModel(logManager: logManager)
+        viewModel.input.updateCards.send(response.cards)
         var routeCount = 0
         viewModel.output.route
             .sink { _ in routeCount += 1 }
             .store(in: &cancellables)
 
         // When
-        viewModel.input.bottomSheetDidTapCard.send(0)
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: "AD:1"))
 
         // Then
         XCTAssertEqual(logManager.sentEvents.filter { $0.name == .click }.count, 1)
@@ -69,11 +69,11 @@ final class AdCardViewModelTests: XCTestCase {
         // Given
         let logManager = MockLogManager()
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdCard")
-        let viewModel = HomeListViewModel(dependency: .init(screenRepository: MockScreenRepository(), storeRepository: MockStoreRepository(), logManager: logManager))
+        let viewModel = makeHomeListViewModel(logManager: logManager)
         viewModel.input.updateCards.send(response.cards)
 
         // When
-        viewModel.input.willDisplay.send(2)
+        viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: response.cards[2].id))
 
         // Then
         let impression = try XCTUnwrap(logManager.sentEvents.last)
@@ -95,12 +95,12 @@ final class AdCardViewModelTests: XCTestCase {
         ))
         let loaded = expectation(description: "items")
         loaded.assertForOverFulfill = false
-        viewModel.output.items
+        viewModel.sectionViewModel.output.items
             .dropFirst()
             .sink { _ in loaded.fulfill() }
             .store(in: &cancellables)
         var links: [SDLink] = []
-        viewModel.output.route
+        viewModel.sectionViewModel.output.route
             .sink { route in
                 if case .deepLink(let link) = route { links.append(link) }
             }
@@ -111,9 +111,9 @@ final class AdCardViewModelTests: XCTestCase {
         let sentBefore = logManager.sentEvents.count
 
         // When
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
-        viewModel.input.didTapCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "AD:110"))
 
         // Then
         let events = logManager.sentEvents.dropFirst(sentBefore)
@@ -138,25 +138,11 @@ extension AdCardViewModelTests {
     }
     """
 
-    private func makeHomeViewModel(logManager: MockLogManager, response: HomeListSectionResponse) -> HomeViewModel {
-        HomeViewModel(dependency: .init(
-            screenRepository: MockScreenRepository(fetchHomeSectionListResult: .success(response)),
-            advertisementRepository: MockAdvertisementRepository(),
-            userRepository: MockUserRepository(),
-            mapRepository: MockMapRepository(),
-            locationManager: MockLocationManager(),
-            preference: Preference(name: "AdCardViewModelTests"),
+    private func makeHomeListViewModel(logManager: MockLogManager) -> HomeListViewModel {
+        HomeListViewModel(dependency: .init(
+            screenRepository: MockScreenRepository(),
+            storeRepository: MockStoreRepository(),
             logManager: logManager
         ))
-    }
-
-    private func loadFirstPage(_ viewModel: HomeViewModel) async {
-        let firstPage = expectation(description: "firstPage")
-        viewModel.output.bottomSheetCardsReplaced
-            .first()
-            .sink { firstPage.fulfill() }
-            .store(in: &cancellables)
-        viewModel.input.onInitialMapDistanceReady.send(1000)
-        await fulfillment(of: [firstPage], timeout: 5)
     }
 }

@@ -9,8 +9,8 @@ final class SDAdCardDecodingTests: XCTestCase {
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdCard")
 
         // Then
-        XCTAssertEqual(response.cards.map(\.type), [.basicCard, .basicCard, .adCard, .basicCard])
-        let adCard = try XCTUnwrap(response.cards[2] as? SDAdCard)
+        XCTAssertEqual(response.cards.map(\.testType), [.basicCard, .basicCard, .adCard, .basicCard])
+        let adCard = try XCTUnwrap(response.cards[2].testAdCard)
         XCTAssertEqual(adCard.cardId, "AD:109")
         XCTAssertEqual(adCard.title?.text, "가3팀이 붕어빵을 판다?")
         XCTAssertEqual(adCard.subTitle?.text, "익선동 팝업에서 슈크림 붕어빵을 먼저 만나보세요")
@@ -87,7 +87,7 @@ final class SDAdCardDecodingTests: XCTestCase {
     func test_TH1528_TC7_선택필드가없으면_리스트광고카드높이에서_해당영역이빠진다() throws {
         // Given
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdCard")
-        let adCard = try XCTUnwrap(response.cards[2] as? SDAdCard)
+        let adCard = try XCTUnwrap(response.cards[2].testAdCard)
         let minimalJson = """
         {
             "type": "AD_CARD",
@@ -129,6 +129,6 @@ final class SDAdCardDecodingTests: XCTestCase {
         let response = try JSONDecoder().decode(HomeListSectionResponse.self, from: Data(json.utf8))
 
         // Then
-        XCTAssertEqual(response.cards.map(\.cardId), ["AD:1"])
+        XCTAssertEqual(response.cards.map(\.id), ["AD:1"])
     }
 }

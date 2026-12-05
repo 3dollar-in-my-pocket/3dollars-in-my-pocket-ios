@@ -88,6 +88,23 @@ public enum HomeStrings: Sendable {
     }
   }
 
+  public enum HomeNews: Sendable {
+  
+    public enum Empty: Sendable {
+      /// 가게 등록, 리뷰 작성으로 가게 소식을 직접 등록해보세요!
+      public static let description = HomeStrings.tr("Localization", "home_news.empty.description")
+      /// 아직 동네 가게 소식이 없어요.
+      public static let title = HomeStrings.tr("Localization", "home_news.empty.title")
+    }
+
+    public enum Error: Sendable {
+      /// 다시 시도
+      public static let retry = HomeStrings.tr("Localization", "home_news.error.retry")
+      /// 소식을 불러오지 못했어요
+      public static let title = HomeStrings.tr("Localization", "home_news.error.title")
+    }
+  }
+
   public enum SearchAddress: Sendable {
     /// 구, 동, 건물명, 역 등으로 검색
     public static let placeholder = HomeStrings.tr("Localization", "search_address.placeholder")

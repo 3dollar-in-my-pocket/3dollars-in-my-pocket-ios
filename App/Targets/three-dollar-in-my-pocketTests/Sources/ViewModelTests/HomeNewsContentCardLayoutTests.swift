@@ -2,11 +2,11 @@ import UIKit
 import XCTest
 
 import Model
-@testable import Feed
+@testable import Home
 
 @MainActor
-final class FeedContentCardLayoutTests: XCTestCase {
-    private let cellWidth: CGFloat = 362
+final class HomeNewsContentCardLayoutTests: XCTestCase {
+    private let cellWidth: CGFloat = 402
 
     // MARK: TH-1558 TC2
 
@@ -22,7 +22,7 @@ final class FeedContentCardLayoutTests: XCTestCase {
         XCTAssertNotNil(label(in: cell, hasPrefix: "뽀미"))
         let textLabel = try XCTUnwrap(label(in: cell, hasPrefix: "ww"))
         let textFrame = textLabel.convert(textLabel.bounds, to: cell.contentView)
-        XCTAssertLessThanOrEqual(textFrame.maxY, cell.bounds.height - 16 - 12 + 1)
+        XCTAssertLessThanOrEqual(textFrame.maxY, cell.bounds.height - HomeNewsContentCardCell.Layout.bottomSpacing - 16 - 12 + 1)
     }
 
     func test_TH1558_TC2_줄바꿈이많은HTML긴본문도_5줄까지카드안에들어오고_블록아래여백이같다() throws {
@@ -62,22 +62,22 @@ final class FeedContentCardLayoutTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func layoutCell(card: HomeNewsContentCard) -> FeedContentCardCell {
-        let height = FeedContentCardCell.Layout.height(card: card, cellWidth: cellWidth)
-        let cell = FeedContentCardCell(frame: CGRect(x: 0, y: 0, width: cellWidth, height: height))
-        cell.bind(card: card, cellWidth: cellWidth)
+    private func layoutCell(card: HomeNewsContentCard) -> HomeNewsContentCardCell {
+        let height = HomeNewsContentCardCell.Layout.height(card: card, cellWidth: cellWidth)
+        let cell = HomeNewsContentCardCell(frame: CGRect(x: 0, y: 0, width: cellWidth, height: height))
+        cell.bind(card: card)
         cell.setNeedsLayout()
         cell.layoutIfNeeded()
         return cell
     }
 
-    private func textBottomGap(in cell: FeedContentCardCell, prefix: String) throws -> CGFloat {
+    private func textBottomGap(in cell: HomeNewsContentCardCell, prefix: String) throws -> CGFloat {
         let textLabel = try XCTUnwrap(label(in: cell, hasPrefix: prefix))
         let textFrame = textLabel.convert(textLabel.bounds, to: cell.contentView)
         return cell.bounds.height - textFrame.maxY
     }
 
-    private func imageCellSizes(in cell: FeedContentCardCell) throws -> [CGSize] {
+    private func imageCellSizes(in cell: HomeNewsContentCardCell) throws -> [CGSize] {
         let collectionView = try XCTUnwrap(collectionView(in: cell))
         collectionView.layoutIfNeeded()
         return (0..<collectionView.numberOfItems(inSection: 0)).compactMap {

@@ -33,11 +33,7 @@ final class HomeCurationViewModelTests: XCTestCase {
         await fulfillment(of: [items.expectation], timeout: 5)
         let received = try items.last.unwrapped()
         let admobItemId = try Self.firstAdmobItemId(try makeSection()).unwrapped()
-        XCTAssertEqual(received.map(\.identifier), [
-            .carousel(carouselId: "POPULAR_SNACKS"),
-            .admobCard(cardId: admobItemId),
-            .carousel(carouselId: "TASTE_SNACKS")
-        ])
+        XCTAssertEqual(received.map(\.id), ["POPULAR_SNACKS", admobItemId, "TASTE_SNACKS"])
         XCTAssertEqual(repository.fetchHomeCurationSectionCalls.map(\.curationTabId), ["CURATION"])
         XCTAssertEqual(repository.fetchHomeCurationSectionCalls.first?.input.mapLatitude, 37.497941)
         XCTAssertEqual(repository.fetchHomeCurationSectionCalls.first?.input.mapLongitude, 127.027616)
@@ -98,7 +94,7 @@ final class HomeCurationViewModelTests: XCTestCase {
         let replaced = expectItems(viewModel, count: 2)
 
         // When
-        viewModel.input.didTapCategory.send((carouselId: "POPULAR_SNACKS", categoryId: "FRUIT_SANDO"))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: "POPULAR_SNACKS", categoryId: "FRUIT_SANDO"))
 
         // Then
         await fulfillment(of: [replaced.expectation], timeout: 5)
@@ -141,21 +137,23 @@ final class HomeCurationViewModelTests: XCTestCase {
         await fulfillment(of: [loaded.expectation], timeout: 5)
         let selected = expectation(description: "didSelectStore")
         var selectedStore: HomeCurationSelectedStore?
-        viewModel.output.didSelectStore
-            .sink { store in
-                selectedStore = store
-                selected.fulfill()
-            }
-            .store(in: &cancellables)
         var routedLink: SDLink?
-        viewModel.output.route
+        viewModel.sectionViewModel.output.route
             .sink { route in
-                if case .deepLink(let link) = route { routedLink = link }
+                switch route {
+                case .selectStore(let store):
+                    selectedStore = store
+                    selected.fulfill()
+                case .deepLink(let link):
+                    routedLink = link
+                case .presentPhotoViewer:
+                    break
+                }
             }
             .store(in: &cancellables)
 
         // When
-        viewModel.input.didTapCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:116"))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:116"))
 
         // Then
         await fulfillment(of: [selected], timeout: 5)
@@ -184,21 +182,23 @@ final class HomeCurationViewModelTests: XCTestCase {
         await fulfillment(of: [loaded.expectation], timeout: 5)
         let routed = expectation(description: "deepLink")
         var routedLink: SDLink?
-        viewModel.output.route
+        var didSelect = false
+        viewModel.sectionViewModel.output.route
             .sink { route in
-                if case .deepLink(let link) = route {
+                switch route {
+                case .deepLink(let link):
                     routedLink = link
                     routed.fulfill()
+                case .selectStore:
+                    didSelect = true
+                case .presentPhotoViewer:
+                    break
                 }
             }
             .store(in: &cancellables)
-        var didSelect = false
-        viewModel.output.didSelectStore
-            .sink { _ in didSelect = true }
-            .store(in: &cancellables)
 
         // When
-        viewModel.input.didTapCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:116"))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:116"))
 
         // Then
         await fulfillment(of: [routed], timeout: 5)
@@ -222,9 +222,9 @@ final class HomeCurationViewModelTests: XCTestCase {
         let admobCardId = try Self.firstCarouselAdmobCardId(section).unwrapped()
 
         // When
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: admobCardId))
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: admobCardId))
-        viewModel.input.didTapCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: admobCardId))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: admobCardId))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: admobCardId))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCard(carouselId: "POPULAR_SNACKS", cardId: admobCardId))
 
         // Then
         XCTAssertEqual(logManager.sentEvents.map(\.name.rawValue), [EventName.impression.rawValue, EventName.click.rawValue])
@@ -245,9 +245,9 @@ final class HomeCurationViewModelTests: XCTestCase {
         let admobItemId = try Self.firstAdmobItemId(section).unwrapped()
 
         // When
-        viewModel.input.willDisplayAdmobItem.send(admobItemId)
-        viewModel.input.willDisplayAdmobItem.send(admobItemId)
-        viewModel.input.didTapAdmobItem.send(admobItemId)
+        viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: admobItemId))
+        viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: admobItemId))
+        viewModel.sectionViewModel.input.action.send(.didTapItem(id: admobItemId))
 
         // Then
         XCTAssertEqual(logManager.sentEvents.map(\.name.rawValue), [EventName.impression.rawValue, EventName.click.rawValue])
@@ -294,9 +294,9 @@ final class HomeCurationViewModelTests: XCTestCase {
         let sentCount = logManager.sentEvents.count
 
         // When
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:47"))
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:47"))
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:525011"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:47"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:47"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:525011"))
 
         // Then
         let events = Array(logManager.sentEvents.dropFirst(sentCount))
@@ -322,10 +322,10 @@ final class HomeCurationViewModelTests: XCTestCase {
         await fulfillment(of: [loaded.expectation], timeout: 5)
 
         // When
-        viewModel.input.didTapCategory.send((carouselId: "POPULAR_SNACKS", categoryId: "FRUIT_SANDO"))
+        viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: "POPULAR_SNACKS", categoryId: "FRUIT_SANDO"))
         await fulfillment(of: [items.expectation], timeout: 5)
         let sentCount = logManager.sentEvents.count
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:12805812"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:12805812"))
 
         // Then
         let events = Array(logManager.sentEvents.dropFirst(sentCount))
@@ -346,7 +346,7 @@ final class HomeCurationViewModelTests: XCTestCase {
         await fulfillment(of: [loaded.expectation], timeout: 5)
 
         // When
-        viewModel.input.willDisplayCarouselCard.send((carouselId: "POPULAR_SNACKS", cardId: "S:116"))
+        viewModel.sectionViewModel.input.action.send(.willDisplayCarouselCard(carouselId: "POPULAR_SNACKS", cardId: "S:116"))
 
         // Then
         XCTAssertTrue(logManager.sentEvents.isEmpty)
@@ -374,7 +374,7 @@ extension HomeCurationViewModelTests {
         let recorder = ItemsRecorder(expectation: expectation(description: "items"))
         recorder.expectation.expectedFulfillmentCount = count
         recorder.expectation.assertForOverFulfill = false
-        viewModel.output.items
+        viewModel.sectionViewModel.output.items
             .dropFirst()
             .sink { [recorder] items in
                 recorder.values.append(items)
@@ -384,12 +384,12 @@ extension HomeCurationViewModelTests {
         return recorder
     }
 
-    private static func carousel(_ item: HomeCurationSectionItem) -> HomeCurationCarouselViewData? {
+    private static func carousel(_ item: HomeSectionItemViewData) -> HomeCurationCarouselViewData? {
         guard case .carousel(let carousel) = item else { return nil }
         return carousel
     }
 
-    private static func responseCarousel(_ item: HomeCurationItem) -> HomeCurationCarousel? {
+    private static func responseCarousel(_ item: HomeSectionItem) -> HomeCurationCarousel? {
         guard case .carousel(let carousel) = item else { return nil }
         return carousel
     }
@@ -412,9 +412,9 @@ extension HomeCurationViewModelTests {
 
 private final class ItemsRecorder {
     let expectation: XCTestExpectation
-    var values: [[HomeCurationSectionItem]] = []
+    var values: [[HomeSectionItemViewData]] = []
 
-    var last: [HomeCurationSectionItem]? {
+    var last: [HomeSectionItemViewData]? {
         values.last
     }
 

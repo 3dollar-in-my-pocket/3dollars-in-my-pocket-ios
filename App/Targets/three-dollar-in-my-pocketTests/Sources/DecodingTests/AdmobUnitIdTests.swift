@@ -8,7 +8,7 @@ final class AdmobUnitIdTests: XCTestCase {
         let response = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithAdmobUnitId")
 
         // When
-        let card = try XCTUnwrap(response.cards.compactMap { $0 as? HomeListAdmobCardResponse }.first)
+        let card = try XCTUnwrap(response.cards.compactMap(\.testAdmobCard).first)
 
         // Then
         XCTAssertEqual(card.adUnitId, "ca-app-pub-5385646520024289/9943824572")
@@ -48,7 +48,7 @@ final class AdmobUnitIdTests: XCTestCase {
         let storeScreen = try FixtureLoader.decode(StoreScreenV2Response.self, from: "StoreScreenV2WithTabs")
 
         // When
-        let homeCard = try XCTUnwrap(homeList.cards.compactMap { $0 as? HomeListAdmobCardResponse }.first)
+        let homeCard = try XCTUnwrap(homeList.cards.compactMap(\.testAdmobCard).first)
         let storeSection = try XCTUnwrap(storeScreen.sections.compactMap { $0 as? StoreAdmobSection }.first)
 
         // Then
