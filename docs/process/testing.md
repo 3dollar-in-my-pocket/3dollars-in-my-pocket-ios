@@ -147,6 +147,7 @@ final class StoreSectionsViewModelTests: XCTestCase {
 }
 ```
 
+- `@testable import` 는 ViewModel 의 Input/Output/Route/Dependency 가 internal 이라 필요하다.
 - **Dependency는 목으로 주입**한다. Repository는 `Support/Mock{Repository}.swift`, 로그는 `MockLogManager`.
 - **비동기 판단**: ViewModel에서 `Task { }`로 감싼 Input(보통 `load`, `didTapSave`류)은 `expectation` + `await fulfillment`. 동기 Input은 `send` 후 바로 단언.
 - **Route 검증**: `if case .presentXxx = route { fulfill }` 패턴.
