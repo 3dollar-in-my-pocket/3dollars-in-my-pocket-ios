@@ -18,6 +18,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         static let detailTitleFullyVisibleScrollOffset: CGFloat = 48
         static let edgeSwipeCloseTranslation: CGFloat = 80
         static let edgeSwipeCloseVelocity: CGFloat = 500
+        static let edgeSwipeStartWidth: CGFloat = 24
     }
 
     private lazy var sectionsView = Environment.storeInterface.createStorePreviewSectionsView(rootViewController: self)
@@ -88,9 +89,8 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private let skeletonView = StorePreviewSkeletonView()
     private var isLoadingPreview = true
     private var isCollapsed = false
-    private lazy var edgeSwipeCloseGesture: UIScreenEdgePanGestureRecognizer = {
-        let gesture = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(didEdgeSwipe(_:)))
-        gesture.edges = .left
+    private lazy var edgeSwipeCloseGesture: UIPanGestureRecognizer = {
+        let gesture = UIPanGestureRecognizer(target: self, action: #selector(didEdgeSwipe(_:)))
         gesture.delegate = self
         return gesture
     }()
@@ -560,7 +560,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         onRequestRestoreFromCollapsed?()
     }
 
-    @objc private func didEdgeSwipe(_ gesture: UIScreenEdgePanGestureRecognizer) {
+    @objc private func didEdgeSwipe(_ gesture: UIPanGestureRecognizer) {
         guard gesture.state == .ended, isPanelAtFull.isNot else { return }
         let translation = gesture.translation(in: view).x
         let velocity = gesture.velocity(in: view).x
@@ -604,7 +604,15 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 extension StorePreviewBottomSheetViewController: UIGestureRecognizerDelegate {
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard gestureRecognizer === edgeSwipeCloseGesture else { return true }
-        return isPanelAtFull.isNot
+        return isPanelAtFull.isNot && isRightwardSwipeFromLeftEdge(edgeSwipeCloseGesture)
+    }
+
+    private func isRightwardSwipeFromLeftEdge(_ gesture: UIPanGestureRecognizer) -> Bool {
+        let translation = gesture.translation(in: view)
+        let startX = gesture.location(in: view).x - translation.x
+        let velocity = gesture.velocity(in: view)
+        let isHorizontal = abs(velocity.x) > abs(velocity.y)
+        return startX <= Layout.edgeSwipeStartWidth && isHorizontal && velocity.x > 0
     }
 
     func gestureRecognizer(
@@ -613,6 +621,7 @@ extension StorePreviewBottomSheetViewController: UIGestureRecognizerDelegate {
     ) -> Bool {
         guard gestureRecognizer === edgeSwipeCloseGesture else { return false }
         return otherGestureRecognizer is UIPanGestureRecognizer
+            && otherGestureRecognizer !== edgeSwipeCloseGesture
             && (otherGestureRecognizer is UIScreenEdgePanGestureRecognizer).isNot
     }
 }
