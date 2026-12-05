@@ -3,7 +3,6 @@ import Foundation
 import Model
 import Networking
 
-/// ScreenRepository 목. 필요한 메서드만 `xxxResult`로 스텁하고, 나머지는 `.failure(MockError.notStubbed)`를 돌려준다.
 final class MockScreenRepository: ScreenRepository {
     var fetchHomeFilterScreenResult: Result<HomeFilterScreenResponse, Error> = .failure(MockError.notStubbed())
     private(set) var fetchHomeFilterScreenInputs: [FetchHomeFilterScreenInput] = []

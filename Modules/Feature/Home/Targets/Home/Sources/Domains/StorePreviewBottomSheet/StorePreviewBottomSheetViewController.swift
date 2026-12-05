@@ -9,19 +9,18 @@ import StoreInterface
 
 import SnapKit
 
-/// 가게 미리보기(tip)와 가게 상세 임베드(full)를 한 패널에서 전환하는 시트.
-/// tip 은 가게 상세와 같은 섹션 셀을 등록한 공용 섹션 뷰(`StorePreviewSectionsViewProtocol`)로 서버 섹션을 순서대로 그린다.
 final class StorePreviewBottomSheetViewController: BaseViewController {
     private enum Layout {
         static let grabberAreaHeight: CGFloat = HandleBar.Layout.handleTopInset + HandleBar.Layout.handleSize.height
         static let contentTop: CGFloat = grabberAreaHeight + 16
         static let horizontalMargin: CGFloat = 20
+        static let detailNavigationBarHeight: CGFloat = 56
+        static let detailTitleFullyVisibleScrollOffset: CGFloat = 48
     }
 
     private lazy var sectionsView = Environment.storeInterface.createStorePreviewSectionsView(rootViewController: self)
 
-    /// 로딩 중(스켈레톤)에만 보이는 우상단 찜·닫기. 로드 후에는 미리보기 셀이 같은 버튼을 그린다.
-    private let topButtonStack: UIStackView = {
+    private let loadingOnlyTopButtonStack: UIStackView = {
         let stack = UIStackView()
         stack.axis = .horizontal
         stack.alignment = .center
@@ -44,8 +43,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         return view
     }()
 
-    /// full 상태에서만 표시되는 상단 chrome. 버튼은 즉시 보이고, 타이틀은 상세 스크롤에 맞춰 fade-in 된다.
-    private let detailNavigationBar = UIView()
+    private let fullStateOnlyNavigationBar = UIView()
 
     private let detailNavigationTitleLabel: UILabel = {
         let label = UILabel()
@@ -89,7 +87,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     var onRequestAddPhoto: ((Int) -> Void)?
     var onRequestClose: (() -> Void)?
     var onMarkersLoaded: (([HomeListCardMarker]) -> Void)?
-    /// 데이터(섹션 구성·셀 실측 높이)에 따라 컨텐츠 높이가 변할 때 호출. FloatingPanel anchor 갱신용.
     var onContentHeightChanged: ((_ height: CGFloat, _ isPeekingNextSection: Bool) -> Void)?
 
     init(viewModel: StorePreviewBottomSheetViewModel) {
@@ -104,22 +101,17 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         setupViews()
         bindConstraints()
         setupActions()
-        bindSectionsView()
+        bindSectionsViewToCurrentViewModel()
         bind()
         updateLoadingState()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // 노출 시점마다 조회해 가게 상세를 다녀온 뒤에도 최신 데이터로 UI 를 갱신한다.
-        // 상세 push 중에는 패널이 isHidden 으로 가려질 뿐 부착 상태가 유지되어,
-        // pop 으로 Home 이 다시 나타날 때 자식인 이 VC 의 viewWillAppear 도 함께 호출된다.
         viewModel.input.load.send(())
         loadDetail()
     }
 
-    /// 미리보기 위에 모달로 띄운 방문 인증·리뷰 작성이 성공한 뒤 호출해 최신 데이터로 갱신한다.
-    /// (모달 dismiss 는 이 VC 의 viewWillAppear 를 호출하지 않으므로 명시적으로 재조회한다.)
     func reload() {
         viewModel.input.load.send(())
         loadDetail()
@@ -139,12 +131,10 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         let wasShowingDetail = isPanelAtFull
         dismissDisplayItemModals()
         resetDetail()
-        // 새 가게로 교체되면 찜 상태도 초기화한다. 실제 값은 preview 응답의 isSubscriber 로 다시 동기화된다.
         setSaveButton(isFavorited: false)
         bind()
-        // 이미 화면에 떠 있는 경우(연속 마커 탭)엔 viewWillAppear 가 다시 호출되지 않으므로 직접 로드한다.
-        // detached 상태에서 재사용되는 경우엔 곧 addPanel → viewWillAppear 에서 로드되므로 중복 호출하지 않는다.
-        if viewIfLoaded?.window != nil {
+        let isOnScreenWithoutViewWillAppear = viewIfLoaded?.window != nil
+        if isOnScreenWithoutViewWillAppear {
             viewModel.input.load.send(())
             loadDetail()
         }
@@ -164,7 +154,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private func updateLoadingState() {
         let isShowingDetail = detailContainerView.isHidden.isNot
         skeletonView.isHidden = isLoadingPreview.isNot || isShowingDetail
-        topButtonStack.isHidden = isLoadingPreview.isNot || isShowingDetail
+        loadingOnlyTopButtonStack.isHidden = isLoadingPreview.isNot || isShowingDetail
         sectionsView.isHidden = isLoadingPreview || isShowingDetail
     }
 
@@ -180,24 +170,23 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         detailNavigationTitleLabel.text = nil
         detailNavigationTitleLabel.alpha = 0
         detailContainerView.isHidden = true
-        detailNavigationBar.alpha = 0
+        fullStateOnlyNavigationBar.alpha = 0
         updateLoadingState()
     }
 
     private func setupViews() {
-        // 상단 둥근 코너/그림자는 FloatingPanel SurfaceAppearance 가 처리한다.
         view.backgroundColor = Colors.systemWhite.color
 
-        [sectionsView, skeletonView, topButtonStack, detailContainerView, detailNavigationBar]
+        [sectionsView, skeletonView, loadingOnlyTopButtonStack, detailContainerView, fullStateOnlyNavigationBar]
             .forEach { view.addSubview($0) }
 
-        topButtonStack.addArrangedSubview(saveButton)
-        topButtonStack.addArrangedSubview(closeButton)
+        loadingOnlyTopButtonStack.addArrangedSubview(saveButton)
+        loadingOnlyTopButtonStack.addArrangedSubview(closeButton)
 
-        detailNavigationBar.backgroundColor = Colors.systemWhite.color
-        detailNavigationBar.alpha = 0
+        fullStateOnlyNavigationBar.backgroundColor = Colors.systemWhite.color
+        fullStateOnlyNavigationBar.alpha = 0
         [collapseButton, detailNavigationTitleLabel, detailSaveButton, detailCloseButton].forEach {
-            detailNavigationBar.addSubview($0)
+            fullStateOnlyNavigationBar.addSubview($0)
         }
     }
 
@@ -205,7 +194,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         saveButton.snp.makeConstraints { $0.size.equalTo(32) }
         closeButton.snp.makeConstraints { $0.size.equalTo(32) }
 
-        topButtonStack.snp.makeConstraints {
+        loadingOnlyTopButtonStack.snp.makeConstraints {
             $0.top.equalToSuperview().offset(Layout.contentTop)
             $0.trailing.equalToSuperview().offset(-Layout.horizontalMargin)
             $0.height.equalTo(32)
@@ -214,27 +203,23 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         skeletonView.snp.makeConstraints {
             $0.top.equalToSuperview().offset(Layout.contentTop)
             $0.leading.equalToSuperview().offset(Layout.horizontalMargin)
-            $0.trailing.equalTo(topButtonStack.snp.leading).offset(-8)
+            $0.trailing.equalTo(loadingOnlyTopButtonStack.snp.leading).offset(-8)
             $0.height.equalTo(StorePreviewSkeletonView.Layout.height)
         }
 
-        // 섹션 뷰의 상단 여백(16)은 레이아웃이 주므로 그래버 영역 바로 아래부터 붙인다.
         sectionsView.snp.makeConstraints {
             $0.top.equalToSuperview().offset(Layout.grabberAreaHeight)
             $0.leading.trailing.bottom.equalToSuperview()
         }
 
-        // 상세는 네비 아래에서 시작한다. 네비와 겹치면 가게명이 가려지고,
-        // 스크롤 시 상태바 영역(safe area 위)까지 컨텐츠가 비쳐 보인다.
         detailContainerView.snp.makeConstraints {
-            $0.top.equalTo(detailNavigationBar.snp.bottom)
+            $0.top.equalTo(fullStateOnlyNavigationBar.snp.bottom)
             $0.leading.trailing.bottom.equalToSuperview()
         }
 
-        detailNavigationBar.snp.makeConstraints {
-            // full anchor 는 superview 최상단까지 올라가므로 상태바 영역은 safe area 로 비워 둔다.
+        fullStateOnlyNavigationBar.snp.makeConstraints {
             $0.top.leading.trailing.equalTo(view.safeAreaLayoutGuide)
-            $0.height.equalTo(56)
+            $0.height.equalTo(Layout.detailNavigationBarHeight)
         }
 
         collapseButton.snp.makeConstraints {
@@ -251,7 +236,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
         detailCloseButton.snp.makeConstraints {
             $0.trailing.equalToSuperview().offset(-20)
-            $0.centerY.equalTo(detailNavigationBar)
+            $0.centerY.equalTo(fullStateOnlyNavigationBar)
             $0.size.equalTo(32)
         }
 
@@ -262,8 +247,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         }
     }
 
-    /// 섹션 뷰 이벤트는 교체되는 ViewModel 이 아니라 현재 viewModel 로 보낸다(`update(viewModel:)` 재사용 대비).
-    private func bindSectionsView() {
+    private func bindSectionsViewToCurrentViewModel() {
         sectionsView.onEvent = { [weak self] event in
             guard let self else { return }
             switch event {
@@ -332,7 +316,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         viewModel.output.pageViewLog
             .receive(on: DispatchQueue.main)
             .sink { log in
-                // 서버에서 내려준 screenName/extraParameters 를 그대로 GA 페이지뷰로 송신.
                 let parameters: [String: Any] = log.extraParameters
                 Environment.appModuleInterface.sendPageView(
                     screenName: log.screenName,
@@ -446,14 +429,14 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     func didReachTipState() {
         isPanelAtFull = false
         detailContainerView.isHidden = true
-        detailNavigationBar.alpha = 0
+        fullStateOnlyNavigationBar.alpha = 0
         updateLoadingState()
     }
 
     private func showDetailNavigationBar() {
-        guard detailNavigationBar.alpha < 1 else { return }
+        guard fullStateOnlyNavigationBar.alpha < 1 else { return }
         UIView.animate(withDuration: 0.2) { [weak self] in
-            self?.detailNavigationBar.alpha = 1
+            self?.fullStateOnlyNavigationBar.alpha = 1
         }
     }
 
@@ -465,8 +448,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     }
 
     private func updateDetailNavigationTitle(for contentOffset: CGFloat) {
-        // 상세 최상단의 preview 섹션이 nav 아래를 지나갈수록 가게명이 자연스럽게 드러난다.
-        detailNavigationTitleLabel.alpha = min(max(contentOffset / 48, 0), 1)
+        detailNavigationTitleLabel.alpha = min(max(contentOffset / Layout.detailTitleFullyVisibleScrollOffset, 0), 1)
     }
 
     private func embedStoreSectionsIfNeeded() {
@@ -499,7 +481,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         sectionsView.apply(sections)
     }
 
-    /// 우상단 32pt 원형 아이콘 버튼(찜·닫기 공용). 배경 gray10, 아이콘 20pt·gray100.
     private static func makeIconButton(icon: UIImage) -> UIButton {
         let button = UIButton()
         button.backgroundColor = Colors.gray10.color
@@ -514,7 +495,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         return button
     }
 
-    /// full 상태의 고정 네비게이션은 전체 화면 상세와 동일하게 배경 없는 아이콘을 사용한다.
     private static func makeDetailNavigationButton(icon: UIImage) -> UIButton {
         let button = UIButton()
         button.setImage(
@@ -524,7 +504,6 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         return button
     }
 
-    /// 찜 상태에 따라 저장 버튼 아이콘/색을 갱신한다. (StoreDetail 저장 버튼과 동일 규칙)
     private func setSaveButton(isFavorited: Bool) {
         let icon = isFavorited ? Icons.bookmarkSolid.image : Icons.bookmarkLine.image
         let color = isFavorited ? Colors.mainRed.color : Colors.gray100.color

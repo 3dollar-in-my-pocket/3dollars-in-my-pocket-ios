@@ -13,8 +13,7 @@ final class BookmarkStoreCellViewModel: BaseViewModel {
     struct Output {
         var store: StoreResponse
         let isDeleteMode: CurrentValueSubject<Bool, Never>
-        
-        // For relay
+
         let didTapDelete = PassthroughSubject<Int, Never>()
     }
     

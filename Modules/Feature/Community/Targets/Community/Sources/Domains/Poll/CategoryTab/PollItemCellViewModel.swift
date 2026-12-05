@@ -113,7 +113,6 @@ final class PollItemCellViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension PollItemCellViewModel {
     private func sendClickPollOptionLog(pollId: String, optionId: String) {
         logManager.sendEvent(event: ClickEvent(

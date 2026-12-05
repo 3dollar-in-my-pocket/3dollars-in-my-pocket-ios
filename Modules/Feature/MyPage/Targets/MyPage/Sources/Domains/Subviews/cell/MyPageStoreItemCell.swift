@@ -219,7 +219,6 @@ final private class MyPageStoreVisitDateView: BaseView {
     }
 }
 
-// MARK: - Coupon
 final private class MyPageStoreCouponView: BaseView {
     private let containerView: UIView = {
         let containerView = UIView()

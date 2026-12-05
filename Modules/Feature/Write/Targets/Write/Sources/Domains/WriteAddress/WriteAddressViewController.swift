@@ -204,7 +204,6 @@ public final class WriteAddressViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         addressButton.tapPublisher
             .throttleClick()
             .mapVoid
@@ -259,8 +258,6 @@ public final class WriteAddressViewController: BaseViewController {
     }
 }
 
-
-// MARK: Route
 extension WriteAddressViewController {
     private func presentDismissModal() {
         let viewController = WriteCloseViewController { [weak self] in
@@ -300,7 +297,6 @@ extension WriteAddressViewController: NMFMapViewCameraDelegate {
     }
 }
 
-// MARK: Route
 extension WriteAddressViewController {
     private func handleRoute(_ route: WriteAddressViewModel.Route) {
         switch route {

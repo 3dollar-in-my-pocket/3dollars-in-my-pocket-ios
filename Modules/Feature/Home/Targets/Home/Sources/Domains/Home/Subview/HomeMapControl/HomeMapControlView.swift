@@ -11,7 +11,6 @@ import SnapKit
 final class HomeMapControlView: BaseView {
     enum Layout {
         static let buttonSize: CGFloat = 48
-        /// 서버 이미지는 28pt, 폴백 아이콘은 24pt 라 버튼 48pt 를 맞추기 위한 inset 이 다르다.
         static let serverImageInset: CGFloat = 10
         static let fallbackIconInset: CGFloat = 12
         static let spacing: CGFloat = 8

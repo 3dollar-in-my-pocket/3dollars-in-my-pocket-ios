@@ -82,7 +82,6 @@ final class CommunityPopularStoreTabCell: BaseCollectionViewCell {
     func bind(viewModel: CommunityPopularStoreTabCellViewModel) {
         self.viewModel = viewModel
 
-        // Input
         tabView.didTap
             .subscribe(viewModel.input.didSelectTab)
             .store(in: &cancellables)
@@ -92,7 +91,6 @@ final class CommunityPopularStoreTabCell: BaseCollectionViewCell {
             .subscribe(viewModel.input.didTapDistrictButton)
             .store(in: &cancellables)
 
-        // Output
         viewModel.output.district
             .withUnretained(self)
             .main

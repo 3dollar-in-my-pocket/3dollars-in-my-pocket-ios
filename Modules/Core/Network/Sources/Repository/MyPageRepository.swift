@@ -3,7 +3,6 @@ import Model
 public protocol MyPageRepository {
     func fetchMyStoreVisits(input: CursorRequestInput) async -> Result<ContentsWithCursorResponse<StoreVisitWithStoreApiResponse>, Error>
     func fetchMyFavoriteStores(input: CursorRequestInput) async -> Result<StoreFavoriteFolderApiResponse, Error>
-    /// 유저가 등록한 가게들을 조회합니다.
     func fetchMyStores(input: CursorRequestInput) async -> Result<ContentsWithCursorWithTotalCountResponse<UserStoreWithVisitsResponse>, Error>
 }
 

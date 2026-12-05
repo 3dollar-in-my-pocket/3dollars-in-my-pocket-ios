@@ -93,7 +93,6 @@ final class ReportBottomSheetViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension ReportBottomSheetViewModel {
     private func sendClickReportLog(reason: ReportReason) {
         logManager.sendEvent(event: ClickEvent(

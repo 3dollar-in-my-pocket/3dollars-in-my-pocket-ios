@@ -8,14 +8,12 @@ class LeftAlignedCollectionViewFlowLayout: WidthAdaptiveFlowLayout {
             return nil
         }
 
-        // Copy to avoid modifying the original attributes
         let attributes = originalAttributes.compactMap { $0.copy() as? UICollectionViewLayoutAttributes }
 
         var leftMargin = sectionInset.left
         var maxY: CGFloat = -1.0
 
         for attribute in attributes {
-            // Skip supplementary views like headers/footers
             if attribute.representedElementCategory != .cell {
                 continue
             }

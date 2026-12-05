@@ -14,7 +14,7 @@ import Kingfisher
 
 extension HomeViewModel {
     enum Constant {
-        static let defaultLocation = CLLocation(latitude: 37.497941, longitude: 127.027616) // 강남역
+        static let gangnamStationLocation = CLLocation(latitude: 37.497941, longitude: 127.027616)
         static let pageSize = 10
     }
 
@@ -22,7 +22,6 @@ extension HomeViewModel {
         let viewDidLoad = PassthroughSubject<Void, Never>()
         let onLoadFilter = PassthroughSubject<Void, Never>()
         let onMapLoad = PassthroughSubject<Void, Never>()
-        /// 최초 카메라가 초기 줌 레벨로 이동을 마친 뒤 측정한 실제 조회 반경.
         let onInitialMapDistanceReady = PassthroughSubject<Double, Never>()
         let changeMaxDistance = PassthroughSubject<Double, Never>()
         let changeMapLocation = PassthroughSubject<CLLocation, Never>()
@@ -44,7 +43,6 @@ extension HomeViewModel {
         let applyDeepLink = PassthroughSubject<DeepLinkParams, Never>()
         let landStoreFromDeepLink = PassthroughSubject<(storeId: Int, isExpanded: Bool), Never>()
 
-        // From bottom sheet
         let bottomSheetWillLoadMore = PassthroughSubject<Void, Never>()
         let bottomSheetDidTapImage = PassthroughSubject<(imageUrls: [String], index: Int), Never>()
         let bottomSheetDidSelectCurationStore = PassthroughSubject<HomeCurationSelectedStore, Never>()
@@ -56,21 +54,17 @@ extension HomeViewModel {
         let filterDatasource = CurrentValueSubject<[HomeFilterCollectionView.CellType], Never>([])
         let isHiddenResearchButton = PassthroughSubject<Bool, Never>()
         let cameraPosition = PassthroughSubject<(CLLocation, Double?), Never>()
-        /// 최초 진입 카메라 이동. 이동 후 조회 반경을 다시 측정해야 하므로 일반 이동과 분리한다.
         let initialCameraPosition = PassthroughSubject<(CLLocation, Double?), Never>()
         let currentLocationCameraPosition = PassthroughSubject<(CLLocation, Double?), Never>()
         let focusBounds = PassthroughSubject<LocationBoundsResponse, Never>()
         let advertisementMarker = PassthroughSubject<AdvertisementResponse, Never>()
-        /// 바텀시트로 전달할 카드 목록.
         let bottomSheetCards = CurrentValueSubject<[HomeSectionItem], Never>([])
         let bottomSheetCardsReplaced = PassthroughSubject<HomeSearchArea?, Never>()
         let listSectionImpressionLog = PassthroughSubject<SDImpressionLog, Never>()
         let bottomSheetTabSection = CurrentValueSubject<HomeBottomSheetTabSection?, Never>(nil)
         let resetBottomSheetTabSelection = PassthroughSubject<Void, Never>()
         let searchArea = PassthroughSubject<HomeSearchArea, Never>()
-        /// 지도 마커로 그릴 카드(BasicCard 만 포함). 인덱스는 cards 와 일치하지 않을 수 있다.
         let markerCards = CurrentValueSubject<[HomeListBasicCardResponse], Never>([])
-        /// 마커 탭 시 바텀시트가 해당 카드로 스크롤하도록 알려준다.
         let scrollBottomSheetToIndex = PassthroughSubject<Int, Never>()
         let focusMarkerAt = PassthroughSubject<Int, Never>()
         let isShowFilterTooltip = PassthroughSubject<Bool, Never>()
@@ -184,11 +178,8 @@ final class HomeViewModel: BaseViewModel {
 
     private var state = State()
     private var dependency: Dependency
-    /// 지도 좌측 하단 컨트롤(현재 위치·저장 가게 필터) 은 서버 드리븐 섹션이라 별도 ViewModel 이 상태를 가진다.
     let mapControlViewModel: HomeMapControlViewModel
-    /// 필터 응답이 도착하기 전에 첫 카드 요청이 발사되면 dynamicParams 가 비어버리므로,
-    /// 첫 fetch 호출만 위치 + 필터 응답 두 신호가 모두 준비될 때까지 게이팅한다.
-    private let filterScreenLoaded = PassthroughSubject<Void, Never>()
+    private let firstFetchGateOpenedByFilterResponse = PassthroughSubject<Void, Never>()
     private var loadTask: Task<Void, Never>?
     private var loadMoreTask: Task<Void, Never>?
     private var landingTask: Task<Void, Never>?
@@ -232,7 +223,7 @@ final class HomeViewModel: BaseViewModel {
                         owner.output.showLoading.send(false)
                         owner.output.route.send(.showErrorAlert(error))
 
-                        return Just(Constant.defaultLocation).eraseToAnyPublisher()
+                        return Just(Constant.gangnamStationLocation).eraseToAnyPublisher()
                     }
             }
             .share()
@@ -245,10 +236,7 @@ final class HomeViewModel: BaseViewModel {
             })
             .store(in: &cancellables)
 
-        // 최초 카메라는 위치와 필터 설정 응답이 모두 준비된 뒤 한 번만 이동한다.
-        // 초기 줌 레벨은 서버가 내려주므로, 카메라 이동 전에 측정한 반경은 실제 보이는 범위와 다르다.
-        // 따라서 첫 조회는 이동이 끝난 뒤 받은 onInitialMapDistanceReady 에서 시작한다.
-        Publishers.CombineLatest(getCurrentLocation, filterScreenLoaded)
+        Publishers.CombineLatest(getCurrentLocation, firstFetchGateOpenedByFilterResponse)
             .first()
             .withUnretained(self)
             .sink(receiveValue: { (owner: HomeViewModel, values) in
@@ -434,8 +422,8 @@ final class HomeViewModel: BaseViewModel {
         input.onTapResearch
             .withUnretained(self)
             .asyncMap { owner, _ in
-                let latitude = owner.state.newCameraPosition?.coordinate.latitude ?? Constant.defaultLocation.coordinate.latitude
-                let longitude = owner.state.newCameraPosition?.coordinate.longitude ?? Constant.defaultLocation.coordinate.longitude
+                let latitude = owner.state.newCameraPosition?.coordinate.latitude ?? Constant.gangnamStationLocation.coordinate.latitude
+                let longitude = owner.state.newCameraPosition?.coordinate.longitude ?? Constant.gangnamStationLocation.coordinate.longitude
 
                 return await owner.dependency.mapRepository.getAddressFromLocation(
                     latitude: latitude,
@@ -571,22 +559,19 @@ final class HomeViewModel: BaseViewModel {
 
             switch result {
             case .success(let response):
-                appendUniqueCards(response.cards)
+                appendCardsSkippingDuplicatedIds(response.cards)
                 state.nextCursor = response.cursor?.nextCursor
                 state.hasMore = response.cursor?.hasMore ?? false
                 prefetchCardImages(response.cards)
                 emitCards()
                 sendListSectionImpressionLog(response.impressionLog)
             case .failure:
-                // 페이지네이션 실패는 silent — 사용자 흐름을 끊지 않는다.
                 break
             }
         }
     }
 
-    /// 이미 들어있는 cardId 는 제외하고 append 한다. 서버가 페이지 경계에서 카드를
-    /// 중복 반환하거나 경합으로 같은 페이지가 다시 들어오더라도 스냅샷 중복을 막는 안전망.
-    private func appendUniqueCards(_ cards: [HomeSectionItem]) {
+    private func appendCardsSkippingDuplicatedIds(_ cards: [HomeSectionItem]) {
         var existingIds = Set(state.cards.map(\.id))
         for card in cards where existingIds.insert(card.id).inserted {
             state.cards.append(card)
@@ -648,11 +633,7 @@ final class HomeViewModel: BaseViewModel {
 
     private func createFetchInput(cursor: String?) -> FetchHomeSectionListInput {
         var dynamicParams = collectDynamicParams()
-
-        // 카테고리 필터는 SDU 응답과 별개로 사용자가 직접 선택하므로 dynamicParams 에 합성한다.
-        if let category = state.categoryFilter {
-            dynamicParams["categoryIds"] = category.categoryId
-        }
+        mergeUserSelectedCategoryOutsideServerFilters(into: &dynamicParams)
 
         return FetchHomeSectionListInput(
             distanceM: state.mapMaxDistance,
@@ -672,11 +653,18 @@ final class HomeViewModel: BaseViewModel {
             params[radioBar.paramKey] = paramValue
         }
         params.merge(mapControlViewModel.output.filterParams.value) { _, mapControl in mapControl }
-        // sortType 은 서버 required 필드. SDU 응답이 비었거나 sortType 라디오바가 없는 경우 기본값으로 보강.
-        if params["sortType"] == nil {
-            params["sortType"] = state.sortType.rawValue
-        }
+        fillRequiredSortTypeIfMissing(&params)
         return params
+    }
+
+    private func mergeUserSelectedCategoryOutsideServerFilters(into params: inout [String: String]) {
+        guard let category = state.categoryFilter else { return }
+        params["categoryIds"] = category.categoryId
+    }
+
+    private func fillRequiredSortTypeIfMissing(_ params: inout [String: String]) {
+        guard params["sortType"] == nil else { return }
+        params["sortType"] = state.sortType.rawValue
     }
 
     private func currentParamValue(for paramKey: String) -> String? {
@@ -819,7 +807,6 @@ final class HomeViewModel: BaseViewModel {
 
 }
 
-// MARK: SDUI Filter
 extension HomeViewModel {
     private func updateFilterDatasource() {
         let datasource = state.hasLoadedFilterScreen
@@ -883,8 +870,7 @@ extension HomeViewModel {
                 mapControlViewModel.input.setSection.send(nil)
                 output.bottomSheetTabSection.send(nil)
             }
-            // 성공/실패와 무관하게 게이팅을 풀어 첫 fetch 가 진행되도록 한다.
-            filterScreenLoaded.send()
+            firstFetchGateOpenedByFilterResponse.send()
         }
         .store(in: taskBag)
     }
@@ -1022,7 +1008,6 @@ extension HomeViewModel {
     }
 }
 
-// MARK: Log
 extension HomeViewModel {
     private func sendClickAddressLog() {
         dependency.logManager.sendEvent(event: ClickEvent(

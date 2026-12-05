@@ -36,7 +36,6 @@ public class PaddingLabel: UILabel {
     
     public override var bounds: CGRect {
         didSet {
-            // ensures this works within stack views if multi-line
             preferredMaxLayoutWidth = bounds.width - (leftInset + rightInset)
         }
     }

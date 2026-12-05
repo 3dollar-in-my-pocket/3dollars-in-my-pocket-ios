@@ -3,8 +3,6 @@ import Foundation
 import Model
 import Networking
 
-/// StoreRepository 목. 필요한 메서드만 `xxxResult`로 스텁하고, 나머지는 `.failure(MockError.notStubbed)`를 돌려준다.
-/// 새 메서드를 스텁해야 하면 같은 패턴으로 `var xxxResult` 프로퍼티를 추가한다.
 final class MockStoreRepository: StoreRepository {
     var fetchStoreScreenV2Result: Result<StoreScreenV2Response, Error> = .failure(MockError.notStubbed())
     var reportStoreResult: Result<StoreDeleteResponse, Error> = .failure(MockError.notStubbed())

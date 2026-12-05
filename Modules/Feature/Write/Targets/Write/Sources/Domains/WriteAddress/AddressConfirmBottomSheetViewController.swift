@@ -22,10 +22,12 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
             let maxRow = 3
             let row = min(maxRow, stores.count)
             containerHeight += StoreRowView.Layout.height * CGFloat(row)
-            containerHeight += CGFloat(row - 1) * 3 // 간격
+            let rowSpacing: CGFloat = 3
+            containerHeight += CGFloat(row - 1) * rowSpacing
             
             if stores.count > maxRow {
-                containerHeight += 17 // "외 2개" 라벨 높이
+                let moreStoresLabelHeight: CGFloat = 17
+                containerHeight += moreStoresLabelHeight
             }
             
             return containerHeight
@@ -38,8 +40,7 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
     
     private let viewModel: AddressConfirmBottomSheetViewModel
     var onDismissed: (() -> Void)?
-    
-    // MARK: - UI
+
     private let closeButton: UIButton = {
         var config = UIButton.Configuration.plain()
         config.image = Assets.iconClose.image
@@ -93,8 +94,7 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
     }()
     
     private let confirmButton = Button.Normal(size: .medium, text: Strings.AddressConfirmBottomSheet.confirmButton)
-    
-    // MARK: - Init
+
     init(viewModel: AddressConfirmBottomSheetViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
@@ -164,8 +164,7 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
             $0.leading.trailing.equalToSuperview().inset(20)
             $0.height.equalTo(48)
         }
-        
-        // 데이터 바인딩
+
         titleLabel.text = Strings.AddressConfirmBottomSheet.titleFormat(viewModel.output.stores.count)
         addressLabel.text = viewModel.output.address
         setupStoreList()
@@ -215,7 +214,6 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
     }
 }
 
-// MARK: - Route
 extension AddressConfirmBottomSheetViewController {
     private func handleRoute(_ route: AddressConfirmBottomSheetViewModel.Route) {
         switch route {
@@ -227,7 +225,6 @@ extension AddressConfirmBottomSheetViewController {
     }
 }
 
-// MARK: - StoreRowView
 private final class StoreRowView: BaseView {
     enum Layout {
         static let height: CGFloat = 24
@@ -330,7 +327,6 @@ private final class StoreRowView: BaseView {
     }
 }
 
-// MARK: - PanModal
 extension AddressConfirmBottomSheetViewController: PanModalPresentable {
     var panScrollable: UIScrollView? { nil }
     

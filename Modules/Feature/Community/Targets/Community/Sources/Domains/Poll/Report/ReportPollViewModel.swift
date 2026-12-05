@@ -86,7 +86,6 @@ final class ReportPollViewModel: BaseViewModel {
                     owner.state.selectItem = item
                     owner.output.dataSource.send(items)
 
-                    // TODO: 텍스트 비교
                     owner.output.isEnabledButton.send(true)
                 }
             }

@@ -9,8 +9,7 @@ final class CommunityPopularStoreNeighborhoodsViewModel: BaseViewModel {
     struct Input {
         let firstLoad = PassthroughSubject<Void, Never>()
         let didSelectItem = PassthroughSubject<NeighborhoodProtocol, Never>()
-        
-        // headerViewModel
+
         let didTapBack = PassthroughSubject<Void, Never>()
         let didTapClose = PassthroughSubject<Void, Never>()
     }

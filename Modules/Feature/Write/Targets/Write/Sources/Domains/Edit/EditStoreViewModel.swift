@@ -323,7 +323,6 @@ final class EditStoreViewModel: BaseViewModel, EditStoreViewModelInterface {
     }
 }
 
-// MARK: Log
 extension EditStoreViewModel {
     private func sendClickLocationLog() {
         dependency.logManager.sendEvent(event: ClickEvent(

@@ -233,9 +233,10 @@ final class MainTabBarViewController: UITabBarController {
         tabBar.scrollEdgeAppearance = appearance
         tabBar.tintColor = selectedTintColor
         tabBar.unselectedItemTintColor = Colors.gray40.color
+        applyItemAppearanceForIOS26TabBarIgnoringControllerAppearance(backgroundColor: backgroundColor)
+    }
 
-        // iOS 26+ 의 새 탭바는 컨트롤러 레벨 appearance 를 일부만 반영해서
-        // 아이템별 appearance 로도 같은 값을 지정해야 비선택 색이 적용된다.
+    private func applyItemAppearanceForIOS26TabBarIgnoringControllerAppearance(backgroundColor: UIColor) {
         zip(contentViewControllers, items).forEach { viewController, item in
             let itemAppearance = Self.makeTabBarAppearance(
                 backgroundColor: backgroundColor,

@@ -87,7 +87,6 @@ final class TeamInfoViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension TeamInfoViewController {
     private func handleRoute(_ route: TeamInfoViewModel.Route) {
         switch route {

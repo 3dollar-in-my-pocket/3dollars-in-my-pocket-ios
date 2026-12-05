@@ -43,7 +43,6 @@ final class BossAppBottomSheetViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension BossAppBottomSheetViewModel {
     private func sendClickInstallButtonLog() {
         dependency.logManager.sendEvent(event: ClickEvent(

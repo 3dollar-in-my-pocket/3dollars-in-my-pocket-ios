@@ -1,11 +1,3 @@
-//
-//  StoreDetailDisappearanceInquiryModalViewModel.swift
-//  Store
-//
-//  Created by Hakyung Kim on 11/22/25.
-//  Copyright © 2025 macgongmon. All rights reserved.
-//
-
 import Foundation
 import Combine
 
@@ -159,7 +151,6 @@ final class StoreDetailDisappearanceInquiryModalViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension StoreDetailDisappearanceInquiryModalViewModel {
     private func sendImpressionLog() {
         dependency.logManager.sendEvent(event: ImpressionEvent(

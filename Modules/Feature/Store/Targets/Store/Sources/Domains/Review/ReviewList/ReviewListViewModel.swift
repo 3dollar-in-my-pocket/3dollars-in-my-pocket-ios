@@ -31,8 +31,7 @@ public final class ReviewListViewModel: BaseViewModel {
         let scrollToTop = PassthroughSubject<Void, Never>()
         let showErrorAlert = PassthroughSubject<Error, Never>()
         let route = PassthroughSubject<Route, Never>()
-        
-        // 리뷰 변경 사항을 호출한 화면에 전달하는 이벤트
+
         let onSuccessWriteReview = PassthroughSubject<StoreDetailReview, Never>()
         let onSuccessEditReview = PassthroughSubject<StoreReviewResponse, Never>()
         let onSuccessReportReview = PassthroughSubject<Int, Never>()
@@ -339,7 +338,6 @@ public final class ReviewListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension ReviewListViewModel {
     private func sendClickSortLog(sortType: SubtabStackView.SortType) {
         logManager.sendEvent(event: ClickEvent(

@@ -12,10 +12,7 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1337 TC1
-
     func test_TH1337_TC1_신고에성공하면_dismissRoute가발행된다() async throws {
-        // Given
         let repository = MockStoreRepository(reportStoreResult: .success(try makeDeleteResponse(isDeleted: false)))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "route")
@@ -25,21 +22,16 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapReason.send(0)
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         guard case .dismiss = receivedRoute else { return XCTFail("dismiss route가 아님") }
         XCTAssertEqual(repository.lastReportStoreArguments?.storeId, 1)
         XCTAssertEqual(repository.lastReportStoreArguments?.reportReason, "NOSTORE")
     }
 
-    // MARK: TH-1337 TC2
-
     func test_TH1337_TC2_신고누적으로삭제되면_onSuccessReport로_isDeleted_true가전달된다() async throws {
-        // Given
         let repository = MockStoreRepository(reportStoreResult: .success(try makeDeleteResponse(isDeleted: true)))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "onSuccessReport")
@@ -49,17 +41,14 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapReason.send(0)
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(isDeleted, true)
     }
 
     func test_TH1337_TC2_삭제되지않으면_onSuccessReport로_isDeleted_false가전달된다() async throws {
-        // Given
         let repository = MockStoreRepository(reportStoreResult: .success(try makeDeleteResponse(isDeleted: false)))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "onSuccessReport")
@@ -69,19 +58,14 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapReason.send(0)
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(isDeleted, false)
     }
 
-    // MARK: TH-1337 TC3
-
     func test_TH1337_TC3_신고에실패하면_에러가발행되고_시트는닫히지않는다() async {
-        // Given
         let expectedError = NSError(domain: "ReportStore", code: -1)
         let repository = MockStoreRepository(reportStoreResult: .failure(expectedError))
         let viewModel = makeViewModel(repository: repository)
@@ -95,34 +79,26 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
         var didRoute = false
         viewModel.output.route.sink { _ in didRoute = true }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapReason.send(0)
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual((receivedError as NSError?)?.code, -1)
         XCTAssertFalse(didRoute, "신고에 실패하면 시트를 닫지 않는다")
     }
 
     func test_TH1337_TC3_사유를고르지않고_신고하면_요청이나가지않는다() async throws {
-        // Given
         let repository = MockStoreRepository(reportStoreResult: .success(try makeDeleteResponse(isDeleted: false)))
         let viewModel = makeViewModel(repository: repository)
 
-        // When
         viewModel.input.didTapReport.send(())
         try await Task.sleep(nanoseconds: 100_000_000)
 
-        // Then
         XCTAssertEqual(repository.reportStoreCallCount, 0)
         XCTAssertFalse(viewModel.output.isEnableReport.value)
     }
 
-    // MARK: TH-1337 TC4
-
     func test_TH1337_TC4_신고요청동안_공용로딩뷰가_켜졌다_꺼진다() async throws {
-        // Given
         let repository = MockStoreRepository(reportStoreResult: .success(try makeDeleteResponse(isDeleted: false)))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "showLoading")
@@ -133,17 +109,14 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapReason.send(0)
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(loadingStates, [true, false])
     }
 
     func test_TH1337_TC4_신고에실패해도_로딩뷰는_꺼진다() async {
-        // Given
         let repository = MockStoreRepository(reportStoreResult: .failure(NSError(domain: "ReportStore", code: -1)))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "showLoading")
@@ -154,16 +127,12 @@ final class ReportBottomSheetViewModelTests: XCTestCase {
             expectation.fulfill()
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapReason.send(0)
         viewModel.input.didTapReport.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(loadingStates, [true, false])
     }
-
-    // MARK: Helpers
 
     private func makeViewModel(repository: MockStoreRepository) -> ReportBottomSheetViewModel {
         ReportBottomSheetViewModel(

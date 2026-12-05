@@ -1,11 +1,3 @@
-//
-//  StoreDetailDisappearanceInquiryModalView.swift
-//  Store
-//
-//  Created by Hakyung Kim on 11/22/25.
-//  Copyright © 2025 macgongmon. All rights reserved.
-//
-
 import UIKit
 import Combine
 

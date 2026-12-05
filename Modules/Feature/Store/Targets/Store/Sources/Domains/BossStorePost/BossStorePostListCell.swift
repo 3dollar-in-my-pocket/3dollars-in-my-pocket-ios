@@ -9,12 +9,16 @@ final class BossStorePostListCell: BaseCollectionViewCell {
         static func height(viewModel: BossStorePostListCellViewModel, width: CGFloat) -> CGFloat {
             var totalHeight: CGFloat = 0
             
-            let headerHeight: CGFloat = 16 + 40 + 12 // 상단 패딩 + 카테고리 이미지 + 하단 간격
+            let headerTopPadding: CGFloat = 16
+            let categoryImageHeight: CGFloat = 40
+            let headerBottomSpacing: CGFloat = 12
+            let headerHeight = headerTopPadding + categoryImageHeight + headerBottomSpacing
             totalHeight += headerHeight
             
             if viewModel.output.data.sections.isNotEmpty {
                 totalHeight += BossStorePostImageCell.Layout.height
-                totalHeight += 12 // 이미지 하단 패딩
+                let imageBottomPadding: CGFloat = 12
+                totalHeight += imageBottomPadding
             }
             
             let contentHeight = ceil(viewModel.output.data.body.boundingRect(
@@ -30,11 +34,13 @@ final class BossStorePostListCell: BaseCollectionViewCell {
             ).height)
             
             totalHeight += contentHeight
-            totalHeight += 12 // 컨텐츠 하단 패딩
+            let contentBottomPadding: CGFloat = 12
+            totalHeight += contentBottomPadding
             
             let likeButtonHeight: CGFloat = 16
             totalHeight += likeButtonHeight
-            totalHeight += 16 // 좋아요 버튼 하단 패딩
+            let likeButtonBottomPadding: CGFloat = 16
+            totalHeight += likeButtonBottomPadding
             
             return totalHeight
         }
@@ -266,7 +272,6 @@ extension BossStorePostListCell: UICollectionViewDelegateFlowLayout {
     }
 }
 
-// MARK: - Image Cell
 private final class BossStorePostImageCell: BaseCollectionViewCell {
     enum Layout {
         static let height: CGFloat = 208

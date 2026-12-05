@@ -14,7 +14,6 @@ public struct StoreCard {
 }
 
 public extension StoreCard {
-    /// 카테고리들 나열된 문자열 ex.) #붕어빵 #땅콩과자 #호떡
     var categoriesString: String {
         if categories.count > 3 {
             let splitedCategories = categories[..<3]

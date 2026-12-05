@@ -56,7 +56,6 @@ public extension UILabel {
     }
     
     func setSDText(_ sdText: SDText?, customFont: UIFont? = nil, lineHeight: CGFloat? = nil) {
-        // 서버가 text 자체를 내려보내지 않으면 라벨을 비워두고 끝낸다.
         guard let sdText else {
             text = nil
             attributedText = nil

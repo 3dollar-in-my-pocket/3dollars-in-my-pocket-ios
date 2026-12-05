@@ -153,14 +153,11 @@ SDU 모듈은 서버에서 전달하는 데이터 구조에 따라 동적으로 
 **사용 방법**:
 
 ```swift
-// 1. SDUCollectionView 생성
 private let sduView = SDUCollectionView()
 private lazy var dataSource = SDUDataSource(collectionView: sduView.collectionView)
 
-// 2. Layout 설정
 sduView.setLayout(createLayout())
 
-// 3. 데이터 바인딩
 viewModel.output.items
     .receive(on: DispatchQueue.main)
     .sink { [weak self] items in
@@ -276,7 +273,7 @@ final class MyViewModel: BaseViewModel {
 
 - 모든 ViewController는 BaseViewController를 상속합니다 (Common 모듈에서 `import Common` 필요)
 - ViewModel은 생성자 주입 방식으로 연결
-- Route 처리는 extension으로 분리
+- Route 처리는 `handleRoute(_:)` 를 담은 extension으로 분리
 
 ```swift
 final class MyViewController: BaseViewController {
@@ -291,7 +288,6 @@ final class MyViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension MyViewController {
     private func handleRoute(_ route: MyViewModel.Route) {
         switch route {
@@ -311,9 +307,8 @@ extension MyViewController {
 - 색상, 폰트, 아이콘, 버튼 등은 반드시 DesignSystem(Colors, Fonts, Icons 등)으로만 사용합니다
 - **신규 코드에서 `then` 라이브러리 사용 금지** - Swift 표준 문법(클로저, var/let 선언 후 속성 설정 등)을 사용합니다
 
-UI 컴포넌트 생성 예시:
+UI 컴포넌트 생성 예시 (권장):
 ```swift
-// 권장 방식
 private let label: UILabel = {
     let label = UILabel()
     label.text = "텍스트"
@@ -321,8 +316,10 @@ private let label: UILabel = {
     label.font = Fonts.semiBold.font(size: 16)
     return label
 }()
+```
 
-// 비권장(금지) 방식
+금지:
+```swift
 private let label = UILabel().then {
     $0.text = "텍스트"
     $0.textColor = .black
@@ -336,13 +333,11 @@ private let label = UILabel().then {
 - API/Repository/Model 네이밍은 서버에서 정의한 네이밍과 동일하게 정의합니다
 
 ```swift
-// 1. API enum 정의
 enum MyApi {
     case fetchData(input: FetchDataInput)
     case saveData(id: String, isDelete: Bool)
 }
 
-// 2. RequestType 확장
 extension MyApi: RequestType {
     var param: Encodable? {
         switch self {
@@ -381,13 +376,11 @@ extension MyApi: RequestType {
     }
 }
 
-// 3. Repository Protocol
 public protocol MyRepository {
     func fetchData(input: FetchDataInput) async -> Result<MyDataResponse, Error>
     func saveData(id: String, isDelete: Bool) async -> Result<String, Error>
 }
 
-// 4. Repository Impl
 public struct MyRepositoryImpl: MyRepository {
     public init() { }
 
@@ -416,7 +409,7 @@ public struct MyRepositoryImpl: MyRepository {
 - 파일 구성: Import → 선언 → Nested Types → Properties → Initializers → Public Methods → Private Methods → Extensions
 - 메서드 순서: Lifecycle → Setup → Binding → Action → Helper
 - Combine 구독은 cancellables에 저장, Task는 taskBag에 저장
-- 주석은 "왜"에 집중(코드 네이밍이 길거나 코드가 어려운 경우에 주로 사용), 문서화 주석은 Swift 표준 사용
+- **주석을 쓰지 않는다** (`//`, `///`, `/* */`, `// MARK:`, 테스트의 Given/When/Then 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다. `.swiftlint.yml` 의 `no_comment` 룰이 CI에서 막는다. 예외는 린트 지시(`// swiftlint:disable…`)뿐
 - Git-flow 브랜치 전략, 커밋 메시지 컨벤션(feat/fix/docs 등) 준수
 
 ## 빌드 설정
@@ -545,7 +538,7 @@ diff에서 설명이 필요한 결정 최대 3개를 뽑아 작성자에게 묻�
 ViewModel의 유저 플로우를 기반으로 XCTest 테스트 코드를 자동 생성합니다.
 
 **제공 내용**:
-- Given-When-Then 패턴
+- 준비·실행·검증 단계를 빈 줄로 구분 (Given/When/Then 주석은 쓰지 않음)
 - Mock Repository 생성
 - Input/Output 검증 테스트
 - async/await 테스트 패턴

@@ -16,10 +16,7 @@ final class HomeCurationEmptyStateTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1460 TC1
-
     func test_TH1460_TC1_큐레이션항목이없으면_빈상태를전달한다() async throws {
-        // Given
         let repository = MockScreenRepository()
         repository.fetchHomeCurationSectionResult = .success(
             try JSONDecoder().decode(HomeCurationSectionResponse.self, from: Data(#"{"items":[]}"#.utf8))
@@ -31,17 +28,14 @@ final class HomeCurationEmptyStateTests: XCTestCase {
             .sink { if $0 { emptied.fulfill() } }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.setTabId.send("CURATION")
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await fulfillment(of: [emptied], timeout: 5)
         XCTAssertTrue(viewModel.sectionViewModel.output.items.value.isEmpty)
     }
 
     func test_TH1460_TC1_큐레이션항목이있으면_빈상태가아니다() async throws {
-        // Given
         let repository = MockScreenRepository()
         repository.fetchHomeCurationSectionResult = .success(
             try FixtureLoader.decode(HomeCurationSectionResponse.self, from: "HomeCurationSection")
@@ -53,26 +47,19 @@ final class HomeCurationEmptyStateTests: XCTestCase {
             .sink { _ in loaded.fulfill() }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.setTabId.send("CURATION")
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await fulfillment(of: [loaded], timeout: 5)
         XCTAssertFalse(viewModel.output.isEmpty.value)
     }
 
-    // MARK: TH-1460 TC2
-
     func test_TH1460_TC2_캐러셀카드가없으면_주변가게없음문구를보여준다() throws {
-        // Given
         let carousel = try makeCarouselViewData(cards: [])
         let cell = HomeCurationCarouselCell(frame: CGRect(x: 0, y: 0, width: 393, height: 400))
 
-        // When
         cell.bind(carousel, rootViewController: UIViewController())
 
-        // Then
         let emptyLabel = try XCTUnwrap(labels(in: cell, text: Strings.HomeCuration.Empty.title).first)
         XCTAssertFalse(emptyLabel.isHidden)
         XCTAssertEqual(
@@ -85,16 +72,13 @@ final class HomeCurationEmptyStateTests: XCTestCase {
     }
 
     func test_TH1460_TC2_캐러셀카드가있으면_주변가게없음문구를숨긴다() throws {
-        // Given
         let response = try FixtureLoader.decode(HomeCurationSectionResponse.self, from: "HomeCurationSection")
         guard case .carousel(let first) = response.items.first else { return XCTFail("캐러셀이 아님") }
         let carousel = try makeCarouselViewData(cards: first.cards)
         let cell = HomeCurationCarouselCell(frame: CGRect(x: 0, y: 0, width: 393, height: 400))
 
-        // When
         cell.bind(carousel, rootViewController: UIViewController())
 
-        // Then
         let emptyLabel = try XCTUnwrap(labels(in: cell, text: Strings.HomeCuration.Empty.title).first)
         XCTAssertTrue(emptyLabel.isHidden)
     }

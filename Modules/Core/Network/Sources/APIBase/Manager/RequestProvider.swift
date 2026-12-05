@@ -107,8 +107,7 @@ final class RequestProvider {
         if let authToken = config.authToken {
             header["Authorization"] = authToken
         }
-        
-        // 실험 컨텍스트 헤더 추가
+
         if let experimentContext = experimentContext, !experimentContext.isEmpty {
             header["Experiment-Context"] = experimentContext
         }

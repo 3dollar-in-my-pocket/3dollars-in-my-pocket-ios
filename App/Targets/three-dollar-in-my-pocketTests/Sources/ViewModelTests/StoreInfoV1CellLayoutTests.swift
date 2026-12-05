@@ -7,16 +7,11 @@ import Model
 final class StoreInfoV1CellLayoutTests: XCTestCase {
     private let cellWidth: CGFloat = 393
 
-    // MARK: TH-1445 TC1
-
     func test_TH1445_TC1_메뉴명이비어있어도_가격이자기행안에있고_다른행과겹치지않는다() throws {
-        // Given
         let section = try FixtureLoader.decode(StoreInfoV1Section.self, from: "StoreInfoV1SectionWithEmptyMenuName")
 
-        // When
         let cell = layoutCell(section)
 
-        // Then
         let priceLabels = ["5개 4000원", "3개 2500원", "1000"].flatMap { labels(in: cell, text: $0) }
         XCTAssertEqual(priceLabels.count, 4)
         for label in priceLabels {
@@ -31,17 +26,12 @@ final class StoreInfoV1CellLayoutTests: XCTestCase {
         }
     }
 
-    // MARK: TH-1445 TC2
-
     func test_TH1445_TC2_메뉴명이길면_메뉴명이말줄임되고_가격은한줄로카드안에모두보인다() throws {
-        // Given
         let longName = String(repeating: "아주 긴 메뉴 이름 ", count: 6)
         let section = try makeSection(primaryText: longName, secondaryText: "3개 2500원")
 
-        // When
         let cell = layoutCell(section)
 
-        // Then
         let price = try XCTUnwrap(labels(in: cell, text: "3개 2500원").first)
         let name = try XCTUnwrap(labels(in: cell, text: longName).first)
         let card = try XCTUnwrap(price.superview?.superview?.superview?.superview)

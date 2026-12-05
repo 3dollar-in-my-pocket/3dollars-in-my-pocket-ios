@@ -16,19 +16,16 @@ public extension ScreenName {
     static let markerPopup = ScreenName(rawValue: "marker_popup")
     static let mainTabBar = ScreenName(rawValue: "main_tab_bar")
 
-    // Membership
     static let signIn = ScreenName(rawValue: "sign_in")
     static let signUp = ScreenName(rawValue: "sign_up")
     static let accountInfo = ScreenName(rawValue: "account_info")
 
-    // Home
     static let home = ScreenName(rawValue: "home")
     static let homeList = ScreenName(rawValue: "home_list")
     static let categoryFilter = ScreenName(rawValue: "category_filter")
     static let mainAdBanner = ScreenName(rawValue: "main_ad_banner")
     static let searchAddress = ScreenName(rawValue: "search_address")
 
-    /// Write
     static let writeAddress = ScreenName(rawValue: "write_address")
     static let writeAddressPopup = ScreenName(rawValue: "write_address_popup")
     static let writeAddressDetail = ScreenName(rawValue: "write_address_detail")
@@ -45,7 +42,6 @@ public extension ScreenName {
     static let editStore = ScreenName(rawValue: "edit_store")
     static let editStoreInfo = ScreenName(rawValue: "edit_store_info")
 
-    /// Store
     static let storeDetail = ScreenName(rawValue: "store_detail")
     static let uploadPhoto = ScreenName(rawValue: "upload_photo")
     static let reviewList = ScreenName(rawValue: "review_list")
@@ -58,7 +54,6 @@ public extension ScreenName {
     static let storeDetailBridge = ScreenName(rawValue: "store_detail_bridge")
     static let storeContributors = ScreenName(rawValue: "store_contributors")
 
-    /// Community
     static let community = ScreenName(rawValue: "community")
     static let pollDetail = ScreenName(rawValue: "poll_detail")
     static let pollList = ScreenName(rawValue: "poll_list")
@@ -66,7 +61,6 @@ public extension ScreenName {
     static let reportReview = ScreenName(rawValue: "report_review")
     static let createPoll = ScreenName(rawValue: "careate_poll")
 
-    // MyPage
     static let myPage = ScreenName(rawValue: "my_page")
     static let registeredStore = ScreenName(rawValue: "registered_store")
     static let visitedList = ScreenName(rawValue: "visited_list")
@@ -82,6 +76,5 @@ public extension ScreenName {
     static let faq = ScreenName(rawValue: "faq")
     static let teamInfo = ScreenName(rawValue: "team_info")
 
-    // Feed
     static let feedList = ScreenName(rawValue: "feed_list")
 }

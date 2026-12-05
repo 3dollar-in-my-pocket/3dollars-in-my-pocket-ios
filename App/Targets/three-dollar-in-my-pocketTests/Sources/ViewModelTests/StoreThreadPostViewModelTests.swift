@@ -15,16 +15,13 @@ final class StoreThreadPostViewModelTests: XCTestCase {
     }
 
     func test_TH1448_TC8_일부permalink의oEmbed가실패하면_실패한카드만빠지고나머지는노출된다() async throws {
-        // Given
         let succeededPermalink = StoreThreadPostFixture.permalinks[0]
         let threadsRepository = MockThreadsRepository(htmlsByURL: [succeededPermalink: "<blockquote>ok</blockquote>"])
         let viewModel = try makeViewModel(threadsRepository: threadsRepository)
         let resolvedSection = expectResolvedThreadPostSection(from: viewModel)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [resolvedSection.expectation], timeout: 2)
         let embeds = try XCTUnwrap(resolvedSection.value()?.embeds)
         XCTAssertEqual(embeds.map(\.permalink), [succeededPermalink])
@@ -33,21 +30,17 @@ final class StoreThreadPostViewModelTests: XCTestCase {
     }
 
     func test_TH1448_TC9_모든permalink의oEmbed가실패하면_노출할카드가없어섹션이숨겨진다() async throws {
-        // Given
         let viewModel = try makeViewModel(threadsRepository: MockThreadsRepository())
         let resolvedSection = expectResolvedThreadPostSection(from: viewModel)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [resolvedSection.expectation], timeout: 2)
         let embeds = try XCTUnwrap(resolvedSection.value()?.embeds)
         XCTAssertTrue(embeds.isEmpty)
     }
 
     func test_TH1448_TC13_카드내부탭으로외부이동하면_해당카드의clickLog가한건전송되고_외부로열린다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = try makeViewModel(threadsRepository: MockThreadsRepository(), logManager: logManager)
         let url = try XCTUnwrap(URL(string: StoreThreadPostFixture.permalinks[0]))
@@ -61,10 +54,8 @@ final class StoreThreadPostViewModelTests: XCTestCase {
             }
         }.store(in: &cancellables)
 
-        // When
         viewModel.input.didTapThreadPostLink.send((url: url, clickLog: clickLog))
 
-        // Then
         wait(for: [routeExpectation], timeout: 1)
         XCTAssertEqual(openedURL, url)
         XCTAssertEqual(logManager.sentEvents.count, 1)
@@ -73,7 +64,6 @@ final class StoreThreadPostViewModelTests: XCTestCase {
     }
 
     func test_TH1511_TC2_쓰레드와인스타카드가섞이면_인스타는oEmbed요청없이퍼가기코드로_순서대로노출된다() async throws {
-        // Given
         let threadsPermalink = StoreThreadPostFixture.permalinks[0]
         let instagramPermalink = StoreThreadPostFixture.instagramPermalink
         let threadsRepository = MockThreadsRepository(htmlsByURL: [threadsPermalink: "<blockquote>threads</blockquote>"])
@@ -84,10 +74,8 @@ final class StoreThreadPostViewModelTests: XCTestCase {
         let viewModel = try makeViewModel(threadsRepository: threadsRepository, sectionJSON: sectionJSON)
         let resolvedSection = expectResolvedThreadPostSection(from: viewModel)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [resolvedSection.expectation], timeout: 2)
         let embeds = try XCTUnwrap(resolvedSection.value()?.embeds)
         XCTAssertEqual(embeds.map(\.permalink), [instagramPermalink, threadsPermalink])
@@ -98,7 +86,6 @@ final class StoreThreadPostViewModelTests: XCTestCase {
     }
 
     func test_TH1511_TC3_platform을모르거나인스타도메인이아닌카드는_노출에서제외된다() async throws {
-        // Given
         let threadsPermalink = StoreThreadPostFixture.permalinks[0]
         let threadsRepository = MockThreadsRepository(htmlsByURL: [threadsPermalink: "<blockquote>threads</blockquote>"])
         let sectionJSON = StoreThreadPostFixture.sectionJSON(cards: [
@@ -109,10 +96,8 @@ final class StoreThreadPostViewModelTests: XCTestCase {
         let viewModel = try makeViewModel(threadsRepository: threadsRepository, sectionJSON: sectionJSON)
         let resolvedSection = expectResolvedThreadPostSection(from: viewModel)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [resolvedSection.expectation], timeout: 2)
         let embeds = try XCTUnwrap(resolvedSection.value()?.embeds)
         XCTAssertEqual(embeds.map(\.permalink), [threadsPermalink])

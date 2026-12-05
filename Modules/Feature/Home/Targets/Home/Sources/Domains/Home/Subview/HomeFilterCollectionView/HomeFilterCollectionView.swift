@@ -36,7 +36,6 @@ final class HomeFilterCollectionView: UICollectionView {
     private var cancellables = Set<AnyCancellable>()
     private var isFirstLoad = true
 
-    /// 첫 RADIO_BAR 칩의 IndexPath (없으면 nil). HomeView 의 tooltip 위치 계산용.
     var firstRadioCellIndexPath: IndexPath? {
         guard let index = datasource.firstIndex(where: { cell in
             if case .chip(_, .selectRadio) = cell { return true }

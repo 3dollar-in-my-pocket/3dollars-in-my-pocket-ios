@@ -22,8 +22,7 @@ final class PhotoDetailViewModel: BaseViewModel {
         let showErrorAlert = PassthroughSubject<Error, Never>()
         let onSuccessDeletePhoto = PassthroughSubject<Void, Never>()
         let dismiss = PassthroughSubject<Void, Never>()
-        
-        /// 상세화면에서 업데이트된 페이징 정보를 리스트 화면으로 전달
+
         let updatePhotoListState = PassthroughSubject<PhotoListViewModel.State, Never>()
     }
     

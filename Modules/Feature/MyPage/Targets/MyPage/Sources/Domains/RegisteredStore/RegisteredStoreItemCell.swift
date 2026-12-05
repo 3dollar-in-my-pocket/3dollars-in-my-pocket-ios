@@ -68,7 +68,6 @@ final class RegisteredStoreItemCell: BaseCollectionViewCell {
             for: .normal
         )
         ratingButton.imageEdgeInsets.right = 2
-//        ratingButton.titleEdgeInsets.right = 8
         ratingButton.contentEdgeInsets.right = 8
         ratingButton.setTitleColor(Colors.gray40.color, for: .normal)
         ratingButton.titleLabel?.font = Fonts.bold.font(size: 12)

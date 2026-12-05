@@ -1,53 +1,51 @@
 import UIKit
 
 enum SettingAdBannerType {
-    /// 자체 광고
-    case normal
-    
-    /// 사장님 앱 광고
-    case boss
+    case selfPromotion
+
+    case bossAppPromotion
     
     var title: String {
         switch self {
-        case .normal:
+        case .selfPromotion:
             return Strings.Setting.Ad.Normal.title
-        case .boss:
+        case .bossAppPromotion:
             return Strings.Setting.Ad.Boss.title
         }
     }
     
     var titleColor: UIColor {
         switch self {
-        case .normal:
+        case .selfPromotion:
             return Colors.mainPink.color
-        case .boss:
+        case .bossAppPromotion:
             return Colors.mainGreen.color
         }
     }
     
     var description: String {
         switch self {
-        case .normal:
+        case .selfPromotion:
             return Strings.Setting.Ad.Normal.description
-        case .boss:
+        case .bossAppPromotion:
             return Strings.Setting.Ad.Boss.description
         }
     }
     
     var bannerImage: UIImage {
         switch self {
-        case .normal:
+        case .selfPromotion:
             return Images.imageBannerNormal.image
-        case .boss:
+        case .bossAppPromotion:
             return Images.imageBannerBoss.image
         }
     }
     
     var url: String {
         switch self {
-        case .normal:
+        case .selfPromotion:
             return "https://massive-iguana-121.notion.site/3-ff344e306d0c4417973daee8792cfe4d"
-        case .boss:
+        case .bossAppPromotion:
             return "https://massive-iguana-121.notion.site/3-28c7ad52990e809caba2fb2040677a2a?pvs=74"
         }
     }

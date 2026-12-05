@@ -172,7 +172,6 @@ final class MenuPhotoSelectViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension MenuPhotoSelectViewController {
     private func handleRoute(_ route: MenuPhotoSelectViewModel.Route) {
         let action: () -> Void

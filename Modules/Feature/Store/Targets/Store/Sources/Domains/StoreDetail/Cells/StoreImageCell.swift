@@ -69,7 +69,6 @@ final class StoreImageCell: BaseCollectionViewCell {
             let cardView = StoreImageCardView(card: card) { [weak self] action in
                 self?.onAction?(action)
             }
-            // 카드 크기는 서버가 내려준 image.style 을 따른다.
             cardView.snp.makeConstraints {
                 $0.width.equalTo(card.image.style.width)
                 $0.height.equalTo(card.image.style.height)

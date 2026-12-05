@@ -141,7 +141,6 @@ final class BossStorePhotoViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         closeButton.tapPublisher
             .main
             .withUnretained(self)
@@ -157,8 +156,7 @@ final class BossStorePhotoViewController: BaseViewController {
         rightButton.tapPublisher
             .subscribe(viewModel.input.didTapRight)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.scrollToIndex
             .first()
             .main

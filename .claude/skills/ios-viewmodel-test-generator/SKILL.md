@@ -1,6 +1,6 @@
 ---
 name: ios-viewmodel-test-generator
-description: iOS ViewModel 테스트 코드 생성 템플릿. TC(테스트 케이스) 목록을 받아 Given-When-Then XCTest 코드를 이 레포 관례(@testable import Feature, Support 공용 목, test_{티켓}_TC{n}_ 네이밍)로 만든다. 보통 /test-cases 스킬이 승인된 TC 표를 넘겨 호출한다.
+description: iOS ViewModel 테스트 코드 생성 템플릿. TC(테스트 케이스) 목록을 받아 준비·실행·검증을 빈 줄로 나눈(주석 없는) XCTest 코드를 이 레포 관례(@testable import Feature, Support 공용 목, test_{티켓}_TC{n}_ 네이밍)로 만든다. 보통 /test-cases 스킬이 승인된 TC 표를 넘겨 호출한다.
 ---
 
 # iOS ViewModel 테스트 생성
@@ -11,6 +11,7 @@ description: iOS ViewModel 테스트 코드 생성 템플릿. TC(테스트 케�
 - 대상 ViewModel 이름과 모듈 (예: `StoreSectionsViewModel`, `Store`)
 - 승인된 테스트 케이스 표 (티켓 키 / 테크스펙 TC 번호 / Given / When / Then / 메서드명)
 - TC 번호는 **테크스펙의 `TC-n` 을 그대로** 쓴다. 파일이 갈라져도 1부터 다시 시작하지 않는다
+- 표의 Given / When / Then 은 코드의 세 단락(빈 줄로 구분)이 된다. `// Given` 같은 주석이나 `// MARK:` 는 쓰지 않는다 (린트 `no_comment`). `@testable import {Feature}` 는 Input/Output/Route/Dependency 가 internal 이라 필요하다
 
 ## 파일
 
@@ -23,7 +24,7 @@ import XCTest
 import Log
 import Model
 import Networking
-@testable import Store   // 대상 Feature 모듈. Input/Output/Route/Dependency 가 internal 이라 @testable 필수
+@testable import Store
 
 final class StoreSectionsViewModelTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
@@ -33,10 +34,7 @@ final class StoreSectionsViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1337 TC5
-
     func test_TH1337_TC5_로드하면_섹션이전달된다() async throws {
-        // Given
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .success(try makeResponse()))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "sections")
@@ -45,32 +43,23 @@ final class StoreSectionsViewModelTests: XCTestCase {
             .sink { received = $0; expectation.fulfill() }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(received.count, 1)
     }
 
-    // MARK: TH-1337 TC6 (동기 Input → Route)
-
     func test_TH1337_TC6_리뷰작성액션이면_리뷰작성Route가발행된다() {
-        // Given
         let viewModel = makeViewModel(repository: MockStoreRepository())
         let expectation = expectation(description: "route")
         viewModel.output.route
             .sink { if case .presentWriteReview = $0 { expectation.fulfill() } }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.didSelectAction.send(.custom(.init(actionType: .storeReviewWrite), clickLog: nil))
 
-        // Then
         wait(for: [expectation], timeout: 1)
     }
-
-    // MARK: - Helpers
 
     private func makeViewModel(repository: MockStoreRepository, logManager: MockLogManager = MockLogManager()) -> StoreSectionsViewModel {
         StoreSectionsViewModel(

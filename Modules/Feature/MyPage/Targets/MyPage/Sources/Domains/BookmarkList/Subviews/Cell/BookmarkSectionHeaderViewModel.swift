@@ -13,8 +13,7 @@ final class BookmarkSectionHeaderViewModel: BaseViewModel {
     struct Output {
         let totalCount: CurrentValueSubject<Int?, Never>
         let isDeleteMode: CurrentValueSubject<Bool, Never>
-        
-        // For Relay
+
         let didTapDeleteAll = PassthroughSubject<Void, Never>()
         let didTapFinish = PassthroughSubject<Void, Never>()
     }

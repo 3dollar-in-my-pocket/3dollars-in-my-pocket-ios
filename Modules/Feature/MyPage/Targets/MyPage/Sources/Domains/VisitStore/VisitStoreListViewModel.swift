@@ -259,7 +259,6 @@ final class VisitStoreListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension VisitStoreListViewModel {
     func sendClickStore(_ store: PlatformStore) {
         logManager.sendEvent(event: ClickEvent(

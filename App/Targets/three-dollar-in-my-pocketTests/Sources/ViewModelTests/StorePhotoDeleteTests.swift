@@ -14,10 +14,7 @@ final class StorePhotoDeleteTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1440 TC1
-
     func test_TH1440_TC1_사진상세에서사진을삭제하면_가게상세를다시불러온다() throws {
-        // Given
         let repository = MockStoreRepository()
         repository.fetchStorePhotosResult = .success(try makePhotosResponse(imageIds: [10, 11]))
         repository.deletePhotoResult = .success(nil)
@@ -47,18 +44,13 @@ final class StorePhotoDeleteTests: XCTestCase {
         viewModel.output.error.first().sink { _ in reloadExpectation.fulfill() }.store(in: &cancellables)
         let callCountBeforeDelete = repository.fetchStoreScreenV2CallCount
 
-        // When
         try XCTUnwrap(photoDetailViewModel).input.deletePhoto.send(())
 
-        // Then
         wait(for: [reloadExpectation], timeout: 1)
         XCTAssertEqual(repository.fetchStoreScreenV2CallCount, callCountBeforeDelete + 1)
     }
 
-    // MARK: TH-1440 TC2
-
     func test_TH1440_TC2_마지막사진을삭제하면_사진상세가닫힌다() throws {
-        // Given
         let repository = MockStoreRepository()
         repository.deletePhotoResult = .success(nil)
         let photos = try makePhotosResponse(imageIds: [10]).contents.map { StoreDetailPhoto(response: $0.image) }
@@ -71,16 +63,12 @@ final class StorePhotoDeleteTests: XCTestCase {
         viewModel.output.dismiss.sink { dismissExpectation.fulfill() }.store(in: &cancellables)
         viewModel.output.scrollToIndex.sink { scrolledIndexes.append($0.index) }.store(in: &cancellables)
 
-        // When
         viewModel.input.deletePhoto.send(())
 
-        // Then
         wait(for: [dismissExpectation], timeout: 1)
         XCTAssertTrue(viewModel.output.photos.value.isEmpty)
         XCTAssertTrue(scrolledIndexes.isEmpty)
     }
-
-    // MARK: - Helpers
 
     private func makePhotosResponse(imageIds: [Int]) throws -> ContentsWithCursorResponse<StoreImageWithApiResponse> {
         let contents = imageIds.map {

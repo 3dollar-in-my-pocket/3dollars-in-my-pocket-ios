@@ -221,7 +221,6 @@ struct Script {
     static let firebaseCrashlytics = "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
 }
 
-// MARK: - Project
 let project = Project(
     name: "3dollar-in-my-pocket",
     organizationName: "macgongmon",

@@ -56,7 +56,7 @@ final class HomeListStoreCell: BaseCollectionViewCell {
         }
 
         static func height(response: HomeListBasicCardResponse, cellWidth: CGFloat) -> CGFloat {
-            var height: CGFloat = 16 // top padding
+            var height: CGFloat = 16
 
             let headerRowHeight = headerRowHeight(response: response)
             let hasHeader = headerRowHeight > 0
@@ -87,7 +87,7 @@ final class HomeListStoreCell: BaseCollectionViewCell {
                 height += bodiesHeight(bodies: bodies, availableWidth: availableWidth(cellWidth: cellWidth))
             }
 
-            height += 16 // bottom padding
+            height += 16
             return height
         }
         

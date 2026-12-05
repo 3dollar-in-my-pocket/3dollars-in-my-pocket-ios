@@ -177,8 +177,7 @@ final class WriteDetailInfoViewController: BaseViewController {
                 self?.view.endEditing(true)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         nameTextField.textField.textPublisher
             .subscribe(viewModel.input.storeName)
             .store(in: &cancellables)
@@ -195,8 +194,7 @@ final class WriteDetailInfoViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapNext)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.storeName
             .main
             .sink { [weak self] name in
@@ -258,7 +256,6 @@ final class WriteDetailInfoViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension WriteDetailInfoViewController {
     private func handleRoute(_ route: WriteDetailInfoViewModel.Route) {
         switch route {

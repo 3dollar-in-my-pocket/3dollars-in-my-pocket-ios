@@ -245,7 +245,6 @@ final class UploadPhotoViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension UploadPhotoViewModel {
     private func sendClickUploadPhoto(count: Int, storeId: Int) {
         logManager.sendEvent(event: ClickEvent(

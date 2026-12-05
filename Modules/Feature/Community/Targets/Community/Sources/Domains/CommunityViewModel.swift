@@ -142,7 +142,6 @@ final class CommunityViewModel: BaseViewModel {
         output.sections.send(sections)
     }
 
-    /// 동네 인기 가게 탭
     private func bindPopularStoreTabCellViewModel() -> CommunityPopularStoreTabCellViewModel {
         let cellViewModel = CommunityPopularStoreTabCellViewModel(tab: state.currentStoreTab.value)
 
@@ -175,7 +174,6 @@ final class CommunityViewModel: BaseViewModel {
         return cellViewModel
     }
 
-    /// 동네 인기 가게 - 동네 선택
     private func bindPopularStoreNeighborhoodsViewModel() -> CommunityPopularStoreNeighborhoodsViewModel {
         let viewModel = CommunityPopularStoreNeighborhoodsViewModel()
 
@@ -190,7 +188,6 @@ final class CommunityViewModel: BaseViewModel {
         return viewModel
     }
 
-    /// 투표 목록
     private func bindPollListCellViewModel() -> CommunityPollListCellViewModel {
         let config = CommunityPollListCellViewModel.Config(screenName: output.screenName)
         let cellViewModel = CommunityPollListCellViewModel(config: config)
@@ -228,7 +225,6 @@ final class CommunityViewModel: BaseViewModel {
         return cellViewModel
     }
 
-    /// 투표 카테고리 탭 목록
     private func bindPollCategoryTabViewModel(with category: PollCategoryResponse) -> PollCategoryTabViewModel {
         let config = PollCategoryTabViewModel.Config(
             categoryId: category.categoryId,
@@ -240,7 +236,6 @@ final class CommunityViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension CommunityViewModel {
     private func sendPageView() {
         logManager.sendPageView(screen: output.screenName, type: CommunityViewController.self)

@@ -142,14 +142,12 @@ extension MyApi: RequestType {
 import Foundation
 import Model
 
-// 1. API enum 정의
 enum MyApi {
     case fetchData(input: FetchDataInput)
     case saveData(id: String, isDelete: Bool)
     case updateData(id: Int, input: UpdateDataInput)
 }
 
-// 2. RequestType 확장
 extension MyApi: RequestType {
     var param: Encodable? {
         switch self {
@@ -196,14 +194,12 @@ extension MyApi: RequestType {
     }
 }
 
-// 3. Repository Protocol
 public protocol MyRepository {
     func fetchData(input: FetchDataInput) async -> Result<MyDataResponse, Error>
     func saveData(id: String, isDelete: Bool) async -> Result<String, Error>
     func updateData(id: Int, input: UpdateDataInput) async -> Result<MyDataResponse, Error>
 }
 
-// 4. Repository Impl
 public struct MyRepositoryImpl: MyRepository {
     public init() { }
 
@@ -229,7 +225,7 @@ public struct MyRepositoryImpl: MyRepository {
 ### Input 객체 전달 (GET)
 ```swift
 case .fetchData(let input):
-    return input  // Encodable 구조체
+    return input
 ```
 
 ### nil 반환 (파라미터 없음)
@@ -279,7 +275,7 @@ case .saveData(_, let isDelete):
 ### 기본 헤더
 ```swift
 case .fetchData:
-    return .json  // 또는 .default
+    return .json
 ```
 
 ### 위치 헤더 (GPS)
@@ -322,13 +318,11 @@ case .togglePostSticker(let storeId, let postId, _):
 ### StoreRepository (참고)
 
 ```swift
-// Repository Protocol
 public protocol StoreRepository {
     func fetchStoreContributorHistories(storeId: Int, cursor: String?) async -> Result<StoreContributorHistoriesSection, Error>
     func saveStore(storeId: String, isDelete: Bool) async -> Result<String, Error>
 }
 
-// Repository Impl
 public struct StoreRepositoryImpl: StoreRepository {
     public init() { }
 
@@ -343,13 +337,11 @@ public struct StoreRepositoryImpl: StoreRepository {
     }
 }
 
-// API enum
 enum StoreApi {
     case fetchStoreContributorHistories(storeId: Int, cursor: String?)
     case saveStore(storeId: String, isDelete: Bool)
 }
 
-// RequestType 확장
 extension StoreApi: RequestType {
     var param: Encodable? {
         switch self {

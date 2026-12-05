@@ -12,7 +12,6 @@ final class HomeView: BaseView {
         static let focusBoundsPadding: CGFloat = 24
     }
 
-    /// 바텀시트 short form 의 가시 영역 높이. HomeListLayout.Layout.tipVisibleHeight 와 동일.
     private let bottomSheetShortFormHeight: CGFloat = HomeListLayout.Layout.tipVisibleHeight
 
     private let homeFilterSelectable: HomeFilterSelectable
@@ -24,8 +23,6 @@ final class HomeView: BaseView {
         return mapView
     }()
 
-    /// 바텀시트가 `.full` 상태일 때 상단 주소/필터 영역에도 시트와 동일한 배경색을 깔아 하나의 화면처럼 보이게 한다.
-    /// 평소(`.tip`) 에는 alpha 0 으로 지도를 보여주고, 시트가 끌어올려질수록 alpha 가 1 로 보간된다.
     let topBackgroundView: UIView = {
         let view = UIView()
         view.backgroundColor = Colors.systemWhite.color
@@ -169,16 +166,12 @@ final class HomeView: BaseView {
         }
     }
 
-    /// 서버 조회에 사용할 지도 반경(m).
-    /// 초기 조회와 재조회가 다른 기준을 쓰지 않도록 반경 계산은 이 프로퍼티 하나로만 한다.
     var mapMaxDistance: Double {
         let boundsLatLngs = mapView.contentBounds.boundsLatLngs
 
         return boundsLatLngs[0].distance(to: boundsLatLngs[1]) / 3
     }
 
-    /// - Parameter animated: 최초 진입처럼 이동 직후 `mapMaxDistance` 를 측정해야 하는 경우 `false` 로 넘겨
-    ///   애니메이션 없이 즉시 카메라를 적용한다. 애니메이션 중에는 `contentBounds` 가 최종 값이 아니다.
     func moveCamera(
         location: CLLocation,
         zoomLevel: Double? = nil,
@@ -256,7 +249,6 @@ final class HomeView: BaseView {
         writeButton.transform = transform
     }
 
-    /// 바텀시트의 .tip → .full 진행도(0~1) 를 상단 배경 alpha 와 주소 버튼 테두리에 함께 매핑한다.
     func updateTopBackground(progress: CGFloat) {
         let clamped = max(0, min(1, progress))
         topBackgroundView.alpha = clamped

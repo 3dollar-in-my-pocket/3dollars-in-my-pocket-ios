@@ -4,7 +4,6 @@ import Common
 import DesignSystem
 import Model
 
-/// 커뮤니티탭 카드 광고
 final class CommunityPollListAdCell: BaseCollectionViewCell {
 
     private let containerView: UIView = {
