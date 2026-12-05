@@ -27,6 +27,10 @@ final class MainTabBarViewController: UITabBarController {
         static let titleOffset: CGFloat = -2
     }
 
+    private enum Preload {
+        static let webTabDelay: DispatchTimeInterval = .milliseconds(1500)
+    }
+
     private let feedbackGenerator = UISelectionFeedbackGenerator()
     private lazy var dimView: UIView = {
         let dimView = UIView(frame: self.view.frame)
@@ -46,6 +50,7 @@ final class MainTabBarViewController: UITabBarController {
     private let myPageInterface: MyPageInterface
     private let viewModel: MainTabBarViewModel
     private var cancellables = Set<AnyCancellable>()
+    private var isWebTabPreloadScheduled = false
 
     deinit {
         self.removeKakaoLinkObserver()
@@ -104,6 +109,7 @@ final class MainTabBarViewController: UITabBarController {
 
         self.processKakaoLinkIfExisted()
         DeepLinkHandler.shared.handleReservedDeepLink()
+        scheduleWebTabPreload()
     }
 
     override func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
@@ -176,6 +182,23 @@ final class MainTabBarViewController: UITabBarController {
         guard let item = items[safe: index] else { return }
         self.selectedIndex = index
         self.setTabBarColor(item: item)
+    }
+
+    private func scheduleWebTabPreload() {
+        guard !isWebTabPreloadScheduled else { return }
+        isWebTabPreloadScheduled = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + Preload.webTabDelay) { [weak self] in
+            self?.preloadWebTabs()
+        }
+    }
+
+    private func preloadWebTabs() {
+        let frame = view.bounds
+        contentViewControllers
+            .compactMap { $0 as? WebTabViewController }
+            .filter { $0 !== selectedViewController }
+            .forEach { $0.preload(in: frame) }
     }
 
     private func presentSigninAnonymous() {
@@ -386,6 +409,12 @@ extension MainTabBarViewController: UITabBarControllerDelegate {
         let item = contentViewControllers.firstIndex(of: viewController).flatMap { items[safe: $0] }
         if let item {
             viewModel.input.didTapTab.send(item)
+        }
+
+        if viewController === tabBarController.selectedViewController,
+           let webTabViewController = viewController as? WebTabViewController {
+            webTabViewController.scrollToTopAndRefresh()
+            return false
         }
 
         if let navigationViewController = tabBarController.selectedViewController as? UINavigationController,

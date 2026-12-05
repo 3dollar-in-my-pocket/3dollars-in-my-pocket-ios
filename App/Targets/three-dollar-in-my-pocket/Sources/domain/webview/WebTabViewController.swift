@@ -1,13 +1,32 @@
 import UIKit
 
 import Common
+import DesignSystem
 
 final class WebTabViewController: BaseViewController {
+    private let topBar = Top(theme: .light)
     private let webView = WebView(isNavigationBarHidden: true)
-    private let url: URL
+    private let refreshControl = UIRefreshControl()
+    private let stackView: UIStackView = {
+        let stackView = UIStackView()
+        stackView.axis = .vertical
+        return stackView
+    }()
 
-    init(url: URL) {
+    private let url: URL
+    private let authTokenProvider: () -> String
+    private let now: () -> Date
+    private var lastLoad: WebTabLoadPolicy.LoadRecord?
+    private var isPreloadRequested = false
+
+    init(
+        url: URL,
+        authTokenProvider: @escaping () -> String = { Preference.shared.authToken },
+        now: @escaping () -> Date = Date.init
+    ) {
         self.url = url
+        self.authTokenProvider = authTokenProvider
+        self.now = now
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -15,13 +34,115 @@ final class WebTabViewController: BaseViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override func loadView() {
-        view = webView
-    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        setupUI()
+        bind()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        webView.releaseAnalytics()
+        applyLoadPolicy()
+    }
+
+    func preload(in frame: CGRect) {
+        guard !isPreloadRequested, lastLoad == nil else { return }
+        isPreloadRequested = true
+
+        Task { @MainActor [weak self] in
+            guard let ruleList = await WebPreloadAnalyticsGate.compileRuleList(),
+                  let self,
+                  self.lastLoad == nil,
+                  self.viewIfLoaded?.window == nil else { return }
+
+            self.view.frame = frame
+            self.view.layoutIfNeeded()
+            self.webView.holdAnalytics(with: ruleList)
+            self.loadInitialPage()
+        }
+    }
+
+    func scrollToTopAndRefresh() {
+        guard isViewLoaded else { return }
+        webView.scrollView.setContentOffset(
+            CGPoint(x: 0, y: -webView.scrollView.adjustedContentInset.top),
+            animated: true
+        )
+        refresh(showsLoadingIndicator: true)
+    }
+
+    private func setupUI() {
+        view.backgroundColor = Colors.systemWhite.color
+        topBar.isHidden = true
+        webView.allowsBackForwardNavigationGestures = true
+        webView.scrollView.refreshControl = refreshControl
+
+        view.addSubview(stackView)
+        stackView.addArrangedSubview(topBar)
+        stackView.addArrangedSubview(webView)
+        stackView.snp.makeConstraints {
+            $0.top.equalTo(view.safeAreaLayoutGuide)
+            $0.leading.trailing.bottom.equalToSuperview()
+        }
+    }
+
+    private func bind() {
+        topBar.backButton.addAction(UIAction { [weak self] _ in
+            self?.webView.goBack()
+        }, for: .touchUpInside)
+
+        refreshControl.addAction(UIAction { [weak self] _ in
+            self?.refresh(showsLoadingIndicator: false)
+        }, for: .valueChanged)
+
+        webView.canGoBackPublisher
+            .main
+            .withUnretained(self)
+            .sink { (owner: WebTabViewController, canGoBack: Bool) in
+                owner.topBar.isHidden = !canGoBack
+            }
+            .store(in: &cancellables)
+
+        webView.didFinishLoading
+            .main
+            .withUnretained(self)
+            .sink { (owner: WebTabViewController, _) in
+                owner.refreshControl.endRefreshing()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func applyLoadPolicy() {
+        let action = WebTabLoadPolicy.actionOnAppear(
+            lastLoad: lastLoad,
+            currentAuthToken: authTokenProvider(),
+            now: now()
+        )
+
+        switch action {
+        case .loadInitialPage:
+            loadInitialPage()
+        case .reloadCurrentPage:
+            refresh(showsLoadingIndicator: true)
+        case .keep:
+            break
+        }
+    }
+
+    private func loadInitialPage() {
+        recordLoad()
         webView.bind(url: url)
+    }
+
+    private func refresh(showsLoadingIndicator: Bool) {
+        recordLoad()
+        webView.reloadCurrentPage(showsLoadingIndicator: showsLoadingIndicator)
+    }
+
+    private func recordLoad() {
+        lastLoad = WebTabLoadPolicy.LoadRecord(authToken: authTokenProvider(), loadedAt: now())
     }
 }
