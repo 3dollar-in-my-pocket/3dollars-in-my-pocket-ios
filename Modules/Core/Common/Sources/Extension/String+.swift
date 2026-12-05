@@ -1,3 +1,4 @@
+// 린트 검증용 임시 주석
 import Foundation
 import UIKit
 
