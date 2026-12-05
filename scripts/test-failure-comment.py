@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """CI 테스트 결과로 PR 코멘트 본문을 만든다. 코멘트가 필요 없으면 아무것도 출력하지 않는다.
 
-    사용: scripts/test-failure-comment.py <xcresult 경로> <이전 코멘트 파일> <워크플로 실행 URL>
+    사용: RUN_URL=<워크플로 실행 URL> scripts/test-failure-comment.py
+
+입력 경로는 인자로 받지 않고 고정한다(build/tests.xcresult, build/prev-comments.txt — 레포 루트 기준).
+외부 값이 파일 경로·xcrun 인자로 흘러가지 않게 하기 위해서다(SonarCloud S8707·S8705).
 
 - 모두 통과하고 직전에도 실패가 없었으면 → 출력 없음 (코멘트 안 단다. 통과 증거는 CI 체크 초록)
 - 실패가 있으면 → "❌ N개 실패" + 실패한 테스트만 (이름 · 파일:줄 · 메시지 한두 줄)
@@ -9,7 +12,7 @@
 - 실패 목록이 직전과 같으면 → 출력 없음 (같은 코멘트를 푸시마다 반복하지 않는다. CI 체크는 빨강)
 
 직전 실패 목록은 이 스크립트가 단 마지막 코멘트의 숨김 마커 `<!-- test-failures {"failed": [...]} -->`에서 읽는다.
-<이전 코멘트 파일>은 github-actions[bot]이 단 마커 코멘트 본문을 한 줄에 하나씩 base64로 담는다(오래된 것 → 최신).
+build/prev-comments.txt는 github-actions[bot]이 단 마커 코멘트 본문을 한 줄에 하나씩 base64로 담는다(오래된 것 → 최신).
 빌드가 깨져 xcresult가 없으면 "빌드" 가짜 케이스를 실패로 넣고, 직전 실패는 그대로 이어 간다(결과를 모르므로).
 """
 
@@ -23,6 +26,9 @@ import sys
 MARK = "<!-- test-failures "
 BUILD_CASE = "빌드"
 RUN_CASE = "테스트 실행 (결과 Failed인데 실패 케이스 없음 — 크래시·중단 가능)"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+XCRESULT_PATH = os.path.join(ROOT, "build", "tests.xcresult")
+PREVIOUS_COMMENTS_PATH = os.path.join(ROOT, "build", "prev-comments.txt")
 LOCATION = re.compile(r"^(?P<file>[^:\n]+?\.swift):(?P<line>\d+):\s*(?P<msg>.*)$", re.S)
 
 
@@ -55,51 +61,52 @@ def xcresult(bundle, kind):
     return json.loads(out)
 
 
+def failure_messages(node):
+    out = []
+    for child in node.get("children", []):
+        if child.get("nodeType") == "Failure Message":
+            out.append(child.get("name", ""))
+        out += failure_messages(child)
+    return out
+
+
+def failed_cases(node, suite=None):
+    """[(이름, [실패 메시지])] — 이름은 `Suite.test`."""
+    node_type = node.get("nodeType")
+    if node_type == "Test Case":
+        if node.get("result") != "Failed":
+            return []
+        return [(f'{suite}.{node.get("name", "").rstrip("()")}', failure_messages(node))]
+    if node_type == "Test Suite":
+        suite = node.get("name")
+    cases = []
+    for child in node.get("children", []):
+        cases += failed_cases(child, suite)
+    return cases
+
+
+def location_and_message(msgs):
+    if not msgs:
+        return None, None
+    location, message = None, msgs[0]
+    match = LOCATION.match(msgs[0].strip())
+    if match:
+        location = f'{os.path.basename(match["file"])}:{match["line"]}'
+        message = match["msg"]
+    if len(msgs) > 1:
+        message = f"{message} (외 {len(msgs) - 1}건)"
+    return location, message
+
+
 def current_failures(bundle):
-    """[(이름, 위치 또는 None, 메시지 또는 None)] — 이름은 `Suite.test`."""
+    """[(이름, 위치 또는 None, 메시지 또는 None)]. 빌드 실패(xcresult 없음)면 None."""
     if not os.path.isdir(bundle):
-        return None  # 빌드 실패
-    summary = xcresult(bundle, "summary")
-    tests = xcresult(bundle, "tests")
-
-    def messages(node):
-        out = []
-        for child in node.get("children", []):
-            if child.get("nodeType") == "Failure Message":
-                out.append(child.get("name", ""))
-            out += messages(child)
-        return out
-
-    fails = []
-
-    def walk(node, suite=None):
-        if node.get("nodeType") == "Test Suite":
-            suite = node.get("name")
-        if node.get("nodeType") == "Test Case":
-            if node.get("result") == "Failed":
-                name = f'{suite}.{node.get("name", "").rstrip("()")}'
-                fails.append((name, messages(node)))
-            return
-        for child in node.get("children", []):
-            walk(child, suite)
-
-    for node in tests.get("testNodes", []):
-        walk(node)
-
-    result = []
-    for name, msgs in fails:
-        location, message = None, None
-        if msgs:
-            match = LOCATION.match(msgs[0].strip())
-            if match:
-                location = f'{os.path.basename(match["file"])}:{match["line"]}'
-                message = match["msg"]
-            else:
-                message = msgs[0]
-            if len(msgs) > 1:
-                message = f"{message} (외 {len(msgs) - 1}건)"
-        result.append((name, location, message))
-    if not result and summary.get("result") != "Passed":
+        return None
+    cases = []
+    for node in xcresult(bundle, "tests").get("testNodes", []):
+        cases += failed_cases(node)
+    result = [(name, *location_and_message(msgs)) for name, msgs in cases]
+    if not result and xcresult(bundle, "summary").get("result") != "Passed":
         result.append((RUN_CASE, None, None))
     return result
 
@@ -152,10 +159,8 @@ def marker(names):
 
 
 def main():
-    if len(sys.argv) != 4:
-        sys.exit(__doc__)
-    bundle, previous_path, run_url = sys.argv[1:]
-    body = comment_body(previous_failed(previous_path), current_failures(bundle), run_url)
+    run_url = os.environ.get("RUN_URL", "")
+    body = comment_body(previous_failed(PREVIOUS_COMMENTS_PATH), current_failures(XCRESULT_PATH), run_url)
     if body:
         sys.stdout.write(body)
 

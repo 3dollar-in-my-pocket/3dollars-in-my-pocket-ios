@@ -96,7 +96,7 @@ jobs:
           gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- test-failures "))) | .body | @base64' \
             > build/prev-comments.txt
-          scripts/test-failure-comment.py build/tests.xcresult build/prev-comments.txt "$RUN_URL" > build/comment.md
+          scripts/test-failure-comment.py > build/comment.md
           if [ -s build/comment.md ]; then
             gh pr comment "$PR" --body-file build/comment.md
           else
