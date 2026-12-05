@@ -14,7 +14,7 @@ struct SearchAddressSection: Hashable {
 }
 
 enum SearchAddressSectionItem: Hashable {
-    case address(PlaceDocument)
+    case address(SearchedPlace)
     case recentSearch(RecentSearchAddressCellViewModel)
     case banner
 }
@@ -29,10 +29,10 @@ final class SearchAddressDatasource: UICollectionViewDiffableDataSource<SearchAd
         
         super.init(collectionView: collectionView) { [weak containerVC] collectionView, indexPath, itemIdentifier in
             switch itemIdentifier {
-            case .address(let document):
+            case .address(let place):
                 let cell: AddressCell = collectionView.dequeueReusableCell(indexPath: indexPath)
                 
-                cell.bind(document: document)
+                cell.bind(place: place)
                 return cell
             case .recentSearch(let viewModel):
                 let cell: RecentSearchAddressCell = collectionView.dequeueReusableCell(indexPath: indexPath)
@@ -100,6 +100,8 @@ extension SearchAddressDatasource: UICollectionViewDelegate {
     
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         switch sectionIdentifier(section: indexPath.section)?.type {
+        case .address:
+            viewModel.input.willDisplayAddressCell.send(indexPath.item)
         case .recentSearch:
             viewModel.input.willDisplayRecentSearchCell.send(indexPath.item)
         default:

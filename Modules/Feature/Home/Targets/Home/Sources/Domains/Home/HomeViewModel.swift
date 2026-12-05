@@ -34,7 +34,7 @@ extension HomeViewModel {
         let onTapActionLink = PassthroughSubject<SDLink, Never>()
         let onTapCloseSelectedCategory = PassthroughSubject<Void, Never>()
         let onTapSearchAddress = PassthroughSubject<Void, Never>()
-        let searchByAddress = PassthroughSubject<PlaceDocument, Never>()
+        let searchByAddress = PassthroughSubject<SearchedPlace, Never>()
         let onTapResearch = PassthroughSubject<Void, Never>()
         let onTapListView = PassthroughSubject<Void, Never>()
         let onTapMarker = PassthroughSubject<Int, Never>()
@@ -392,13 +392,11 @@ final class HomeViewModel: BaseViewModel {
 
         input.searchByAddress
             .withUnretained(self)
-            .sink(receiveValue: { (owner: HomeViewModel, placeDocument: PlaceDocument) in
-                owner.state.address = placeDocument.placeName
-                owner.output.address.send(placeDocument.placeName)
+            .sink(receiveValue: { (owner: HomeViewModel, place: SearchedPlace) in
+                owner.state.address = place.placeName
+                owner.output.address.send(place.placeName)
 
-                let latitude = Double(placeDocument.y) ?? 0
-                let longitude = Double(placeDocument.x) ?? 0
-                let location = CLLocation(latitude: latitude, longitude: longitude)
+                let location = place.location.toCLLocation
                 owner.state.newCameraPosition = location
                 owner.state.resultCameraPosition = location
                 owner.output.isHiddenResearchButton.send(true)

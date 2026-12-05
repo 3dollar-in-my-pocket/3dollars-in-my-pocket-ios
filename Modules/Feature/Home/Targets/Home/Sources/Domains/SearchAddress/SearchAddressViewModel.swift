@@ -10,6 +10,7 @@ final class SearchAddressViewModel: BaseViewModel {
     struct Input {
         let inputKeyword = PassthroughSubject<String, Never>()
         let didTapAddress = PassthroughSubject<Int, Never>()
+        let willDisplayAddressCell = PassthroughSubject<Int, Never>()
         let didScroll = PassthroughSubject<Void, Never>()
         let firstLoad = PassthroughSubject<Void, Never>()
         let willDisplayRecentSearchCell = PassthroughSubject<Int, Never>()
@@ -22,13 +23,17 @@ final class SearchAddressViewModel: BaseViewModel {
         let sections = PassthroughSubject<[SearchAddressSection], Never>()
         let isHiddenClear = PassthroughSubject<Bool, Never>()
         let hideKeyboard = PassthroughSubject<Void, Never>()
-        let selectAddress = PassthroughSubject<PlaceDocument, Never>()
+        let selectAddress = PassthroughSubject<SearchedPlace, Never>()
         let route = PassthroughSubject<Route, Never>()
         let showErrorAlert = PassthroughSubject<Error, Never>()
     }
     
     struct State {
-        var address: [PlaceDocument] = []
+        var keyword: String = ""
+        var address: [SearchedPlace] = []
+        var addressNextCursor: String?
+        var addressHasMore: Bool = false
+        var isSearchingAddress: Bool = false
         var recentSearchAddress: [PlaceResponse] = []
         var recentSearchNextCursor: String?
         var recentSearchHasMore: Bool = false
@@ -39,9 +44,12 @@ final class SearchAddressViewModel: BaseViewModel {
         case dismiss
     }
     
+    static let addressPageSize = 10
+    
     let input = Input()
     let output = Output()
     private var state = State()
+    private var searchAddressTask: Task<Void, Never>?
     private let mapRepository: MapRepository
     private let userRepository: UserRepository
     private let logManager: LogManagerProtocol
@@ -75,14 +83,24 @@ final class SearchAddressViewModel: BaseViewModel {
             .subscribe(output.isHiddenClear)
             .store(in: &cancellables)
         
+        input.willDisplayAddressCell
+            .withUnretained(self)
+            .filter { owner, row in
+                owner.canLoadMoreAddress(willDisplayRow: row)
+            }
+            .sink { owner, _ in
+                owner.searchNextAddressPage()
+            }
+            .store(in: &cancellables)
+        
         input.didTapAddress
             .withUnretained(self)
             .sink(receiveValue: { (owner: SearchAddressViewModel, index: Int) in
                 guard let selectedAddress = owner.state.address[safe: index] else { return }
                 
-                owner.selectAddress(document: selectedAddress)
-                owner.saveAddress(document: selectedAddress)
-                owner.sendClickLog(placeDocument: selectedAddress, type: "SEARCH")
+                owner.selectAddress(selectedAddress)
+                owner.saveAddress(selectedAddress)
+                owner.sendClickLog(type: "SEARCH")
             })
             .store(in: &cancellables)
         
@@ -141,16 +159,10 @@ final class SearchAddressViewModel: BaseViewModel {
             .sink(receiveValue: { (owner: SearchAddressViewModel, index: Int) in
                 guard let selectedAddress = owner.state.recentSearchAddress[safe: index] else { return }
                 
-                let document = PlaceDocument(
-                    addressName: selectedAddress.addressName ?? "",
-                    y: String(selectedAddress.location.latitude),
-                    x: String(selectedAddress.location.longitude),
-                    roadAddressName: selectedAddress.roadAddressName ?? "",
-                    placeName: selectedAddress.placeName
-                )
-                owner.selectAddress(document: document)
-                owner.saveAddress(document: document)
-                owner.sendClickLog(placeDocument: document, type: "RECENT")
+                let place = SearchedPlace(recentSearch: selectedAddress)
+                owner.selectAddress(place)
+                owner.saveAddress(place)
+                owner.sendClickLog(type: "RECENT")
             })
             .store(in: &cancellables)
         
@@ -160,32 +172,96 @@ final class SearchAddressViewModel: BaseViewModel {
             .merge(with: input.didTapClearButton.mapVoid)
             .withUnretained(self)
             .sink { owner, _ in
+                owner.cancelSearchAddress()
                 owner.reloadRecentSearchDataSource()
             }
             .store(in: &cancellables)
     }
     
     private func searchAddress(keyword: String) {
-        Task {
-            let result = await mapRepository.searchAddress(keyword: keyword)
-
-            switch result {
-            case .success(let response):
-                state.address = response.documents
-                let sectionItems: [SearchAddressSectionItem] = response.documents.map { .address($0) }
-                output.sections.send([
-                    .init(type: .banner, items: [.banner]),
-                    .init(type: .address, items: sectionItems)
-                ])
-            case .failure(let error):
-                output.showErrorAlert.send(error)
-            }
-        }
-        .store(in: taskBag)
+        cancelSearchAddress()
+        state.keyword = keyword
+        requestAddressPage(keyword: keyword, cursor: nil)
     }
     
-    private func selectAddress(document: PlaceDocument) {
-        output.selectAddress.send(document)
+    private func searchNextAddressPage() {
+        requestAddressPage(keyword: state.keyword, cursor: state.addressNextCursor)
+    }
+    
+    private func cancelSearchAddress() {
+        searchAddressTask?.cancel()
+        searchAddressTask = nil
+        state.keyword = ""
+        state.address = []
+        state.addressNextCursor = nil
+        state.addressHasMore = false
+        state.isSearchingAddress = false
+    }
+    
+    private func canLoadMoreAddress(willDisplayRow: Int) -> Bool {
+        return willDisplayRow == state.address.count - 1
+            && state.addressHasMore
+            && state.isSearchingAddress.isNot
+    }
+    
+    private func requestAddressPage(keyword: String, cursor: String?) {
+        state.isSearchingAddress = true
+        let input = AddressKeywordSearchInput(
+            query: keyword,
+            cursor: cursor,
+            size: Self.addressPageSize
+        )
+        let task = Task { [weak self] in
+            guard let result = await self?.mapRepository.searchAddressesByKeyword(input: input) else { return }
+            
+            await self?.handleAddressPageResult(result, keyword: keyword, isFirstPage: cursor == nil)
+        }
+        searchAddressTask = task
+        task.store(in: taskBag)
+    }
+    
+    @MainActor
+    private func handleAddressPageResult(
+        _ result: Result<ContentsWithCursorResponse<AddressKeywordSearchResponse>, Error>,
+        keyword: String,
+        isFirstPage: Bool
+    ) {
+        guard Task.isCancelled.isNot, state.keyword == keyword else { return }
+        
+        state.isSearchingAddress = false
+
+        switch result {
+        case .success(let response):
+            let places = response.contents.compactMap(SearchedPlace.init(keywordSearchResponse:))
+            let previousPlaces = isFirstPage ? [] : state.address
+            
+            state.address = appendingUniquePlaces(places, to: previousPlaces)
+            state.addressNextCursor = response.cursor.nextCursor
+            state.addressHasMore = response.cursor.hasMore
+            reloadAddressDataSource()
+        case .failure(let error):
+            output.showErrorAlert.send(error)
+        }
+    }
+    
+    private func appendingUniquePlaces(_ places: [SearchedPlace], to previousPlaces: [SearchedPlace]) -> [SearchedPlace] {
+        return places.reduce(into: previousPlaces) { result, place in
+            guard result.contains(place).isNot else { return }
+            
+            result.append(place)
+        }
+    }
+    
+    private func reloadAddressDataSource() {
+        let sectionItems: [SearchAddressSectionItem] = state.address.map { .address($0) }
+        output.sections.send([
+            .init(type: .banner, items: [.banner]),
+            .init(type: .address, items: sectionItems)
+        ])
+    }
+    
+    private func selectAddress(_ place: SearchedPlace) {
+        output.selectAddress.send(place)
         output.route.send(.dismiss)
     }
     
@@ -201,18 +277,11 @@ final class SearchAddressViewModel: BaseViewModel {
         reloadRecentSearchDataSource()
     }
     
-    private func saveAddress(document: PlaceDocument) {
+    private func saveAddress(_ place: SearchedPlace) {
         Task {
-            let input = SaveMyPlaceInput(
-                location: .init(latitude: document.y, longitude: document.x),
-                placeName: document.placeName,
-                addressName: document.addressName,
-                roadAddressName: document.roadAddressName
-            )
-
             _ = await userRepository.saveMyPlace(
                 placeType: .recentSearch,
-                input: input
+                input: place.saveMyPlaceInput
             )
         }
         .store(in: taskBag)
@@ -248,7 +317,7 @@ final class SearchAddressViewModel: BaseViewModel {
         ])
     }
     
-    private func sendClickLog(placeDocument: PlaceDocument, type: String) {
+    private func sendClickLog(type: String) {
         logManager.sendEvent(event: ClickEvent(
             screen: output.screenName,
             objectType: .menu,
