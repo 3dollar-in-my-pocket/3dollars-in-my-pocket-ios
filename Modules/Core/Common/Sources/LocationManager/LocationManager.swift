@@ -11,10 +11,16 @@ public protocol LocationManagerProtocol {
 public class LocationManager: NSObject, LocationManagerProtocol {
     public static let shared = LocationManager()
     
-    private let locationManager = CLLocationManager()
-    private var locationContinuation: CheckedContinuation<CLLocation, Error>?
+    private let locationManager: CLLocationManager
+    private let lock = NSLock()
+    private var pendingContinuations: [CheckedContinuation<CLLocation, Error>] = []
     
-    public override init() {
+    public override convenience init() {
+        self.init(locationManager: CLLocationManager())
+    }
+    
+    init(locationManager: CLLocationManager) {
+        self.locationManager = locationManager
         super.init()
         locationManager.delegate = self
     }
@@ -24,48 +30,60 @@ public class LocationManager: NSObject, LocationManagerProtocol {
     }
     
     public func getCurrentLocation() async throws -> CLLocation {
-        return try await withCheckedThrowingContinuation { [weak self] continuation in
-            self?.locationContinuation = continuation
-            if CLLocationManager.locationServicesEnabled() {
-                if self?.locationManager.authorizationStatus == .notDetermined {
-                    self?.locationManager.requestWhenInUseAuthorization()
-                } else {
-                    self?.locationManager.startUpdatingLocation()
-                }
+        return try await withCheckedThrowingContinuation { continuation in
+            guard type(of: locationManager).locationServicesEnabled() else {
+                continuation.resume(throwing: LocationError.disableLocationService)
+                return
+            }
+            
+            lock.withLock { pendingContinuations.append(continuation) }
+            if locationManager.authorizationStatus == .notDetermined {
+                locationManager.requestWhenInUseAuthorization()
             } else {
-                self?.locationContinuation?.resume(throwing: LocationError.disableLocationService)
+                locationManager.startUpdatingLocation()
             }
         }
+    }
+    
+    private var hasPendingRequest: Bool {
+        lock.withLock { pendingContinuations.isNotEmpty }
+    }
+    
+    private func resumePendingRequests(with result: Result<CLLocation, Error>) {
+        let continuations = lock.withLock {
+            let continuations = pendingContinuations
+            pendingContinuations.removeAll()
+            return continuations
+        }
+        continuations.forEach { $0.resume(with: result) }
     }
 }
 
 extension LocationManager: CLLocationManagerDelegate {
     public func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         if let location = locations.first {
-            locationContinuation?.resume(returning: location)
             locationManager.stopUpdatingLocation()
-            locationContinuation = nil
+            resumePendingRequests(with: .success(location))
         }
     }
     
     public func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        locationContinuation?.resume(throwing: error)
         locationManager.stopUpdatingLocation()
-        locationContinuation = nil
+        resumePendingRequests(with: .failure(error))
     }
     
     public func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
         case .denied, .restricted:
-            locationContinuation?.resume(throwing: LocationError.denied)
-            locationContinuation = nil
+            resumePendingRequests(with: .failure(LocationError.denied))
         case .authorizedAlways, .authorizedWhenInUse:
-            locationManager.startUpdatingHeading()
+            if hasPendingRequest {
+                locationManager.startUpdatingLocation()
+            }
         case .notDetermined:
             locationManager.requestWhenInUseAuthorization()
         default:
-            locationContinuation?.resume(throwing: LocationError.unknown)
-            locationContinuation = nil
+            resumePendingRequests(with: .failure(LocationError.unknown))
         }
     }
 }
