@@ -85,8 +85,7 @@ App/Targets/three-dollar-in-my-pocketTests/
   - 한 TC를 ViewModel·Decoding 등 여러 클래스에서 검증해도 번호는 하나다. 클래스는 커버리지 표에서 구분된다.
   - 테크스펙에 없는 케이스를 테스트로 만들고 싶으면 **테크스펙에 TC를 먼저 추가**하고 그 번호를 쓴다. 코드가 스펙보다 앞서가지 않는다.
   - 테크스펙이 없는 티켓(버그·태스크)은 티켓 안에서 1부터 순서대로 붙인다. 이때 번호의 원본은 PR 본문이다.
-- `// MARK: {티켓} TC{n}` 으로 묶는다 (`// MARK: TH-1337 TC5`).
-- Given / When / Then 주석 3개를 반드시 쓴다.
+- 주석을 쓰지 않는다 (`// MARK: TH-1337 TC5` 묶음, Given / When / Then 표시 포함). 티켓·TC는 메서드명이 담고, 준비·실행·검증 단계는 빈 줄로 나눈다. 준비가 길면 `makeViewModel()`·`attachImages()` 같은 이름 있는 헬퍼로 뺀다. 린트 `no_comment`가 막는다.
 
 ### 실행
 
@@ -123,7 +122,7 @@ import XCTest
 import Log
 import Model
 import Networking
-@testable import Store          // Input/Output/Route/Dependency 가 internal 이라 @testable
+@testable import Store
 
 final class StoreSectionsViewModelTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
@@ -133,20 +132,15 @@ final class StoreSectionsViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1337 TC5
-
     func test_TH1337_TC5_로드하면_섹션이전달된다() async throws {
-        // Given
         let repository = MockStoreRepository(fetchStoreScreenV2Result: .success(try makeResponse()))
         let viewModel = makeViewModel(repository: repository)
         let expectation = expectation(description: "sections")
         var received: [any StoreSectionComponent] = []
         viewModel.output.sections.sink { received = $0; expectation.fulfill() }.store(in: &cancellables)
 
-        // When
         viewModel.input.load.send(())
 
-        // Then
         await fulfillment(of: [expectation], timeout: 1)
         XCTAssertEqual(received.count, 1)
     }
@@ -200,7 +194,6 @@ final class StoreSectionsViewModelTests: XCTestCase {
 - **언제**: PR 올리기 전, **이번 티켓의 자동화 TC만** 돌린다. 과거 TC 회귀는 기본으로 돌리지 않는다.
 - **판정**: 스킬이 케이스마다 `PASS` / `FAIL` / `UNCLEAR` / `BLOCKED` 를 매긴다. **UNCLEAR·BLOCKED 는 통과가 아니다** — 재현 경로를 고치거나 수동 TC로 내린다.
 - **증거**: 스크린샷·영상을 PR 본문 "증거" 섹션에 TC 번호와 함께 붙인다 (`/3dollars:pr-body` 가 레포의 `verification-assets` prerelease 에 올려 다운로드 URL 로 건다. git 브랜치에 커밋하지 않는다).
-
 ```
 | TC | 시나리오 | 결과 | 증거 |
 |---|---|---|---|

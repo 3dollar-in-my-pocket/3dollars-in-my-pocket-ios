@@ -24,7 +24,7 @@ AI가 코드를 많이 쓰는 환경에서 사람은 diff 전체가 아니라 **
 | R6 | ViewController/Cell은 Base 클래스를 상속 | 린트 `vc_inherits_base`, `cell_inherits_base`, `no_register_id` | 5건 동결 |
 | R7 | UI 표현은 DesignSystem·leading/trailing·클로저 초기화 | 린트 `no_uicolor_literal`, `snapkit_leading_trailing`, `no_then` | 736건 동결 |
 | R8 | 타입은 책임 하나만 진다 (타입 500·파일 800줄 초과는 사유 필수) | 린트 기본 룰 `type_body_length`·`file_length` + `length_disable_reason` | 5건 동결 |
-| R9 | 로그는 Log 모듈로, `print`·`as!`·`try!` 금지 | 린트 `no_print` + 기본 룰 error 승격 | 6건 동결 |
+| R9 | 로그는 Log 모듈로, `print`·`as!`·`try!`·주석 금지 | 린트 `no_print`, `no_comment` + 기본 룰 error 승격 | 6건 동결 (`no_comment` 0건) |
 | R10 | ViewModel 구조·Route 분리·서버 네이밍 통일 | 문서 + AI 리뷰 | — |
 
 ---
@@ -290,11 +290,11 @@ final class XxxCell: BaseCollectionViewCell {
 
 ---
 
-## R9. 로그는 Log 모듈로 남기고 `print`·`as!`·`try!`는 쓰지 않는다
+## R9. 로그는 Log 모듈로 남기고 `print`·`as!`·`try!`·주석은 쓰지 않는다
 
-**규칙** — 앱 로그·이벤트는 `Log` 모듈(`LogManager`)로 남긴다. `print`, 강제 캐스팅 `as!`, 강제 시도 `try!`는 쓰지 않는다.
+**규칙** — 앱 로그·이벤트는 `Log` 모듈(`LogManager`)로 남긴다. `print`, 강제 캐스팅 `as!`, 강제 시도 `try!`는 쓰지 않는다. 코드에 주석(`//`, `///`, `/* */`, `// MARK:`, 테스트 Given/When/Then)을 쓰지 않는다. 설명이 필요하면 이름 바꾸기·함수 추출·타입으로 코드가 스스로 설명되게 고친다.
 
-**이유** — `print`는 릴리즈에서 유실되고 Crashlytics에 남지 않는다. `as!`/`try!`는 서버 응답이 바뀌는 순간 크래시로 직결된다. 실패는 `Result`/옵셔널로 흘려 `output.error`로 보낸다.
+**이유** — `print`는 릴리즈에서 유실되고 Crashlytics에 남지 않는다. `as!`/`try!`는 서버 응답이 바뀌는 순간 크래시로 직결된다. 실패는 `Result`/옵셔널로 흘려 `output.error`로 보낸다. 주석은 코드가 바뀌어도 같이 고쳐지지 않아 금방 틀린 설명이 된다(실제로 `HomeListLayout.fullTopInset` 주석은 108pt라 적혀 있었지만 값은 95였다). 이름·함수·타입은 컴파일러가 같이 따라오게 만든다.
 
 **좋은 예**
 ```swift
@@ -310,19 +310,19 @@ let cell = cell as! MenuCell            // ❌
 let data = try! JSONDecoder().decode(...)  // ❌
 ```
 
-**강제 수단** — SwiftLint custom_rule `no_print` + 기본 룰 `force_cast`, `force_try`를 `error`로 승격.
+**강제 수단** — SwiftLint custom_rule `no_print`, `no_comment`(정규식 + `match_kinds: comment·doccomment` 라 문자열 속 `//`는 잡지 않는다) + 기본 룰 `force_cast`, `force_try`를 `error`로 승격.
 
-**예외(베이스라인)** — `print` 4건, `as!` 2건 동결. `Modules/Core/Network/.../Logger/NetworkLogger.swift`와 `ResponseProvider.swift`의 디버그 출력은 네트워크 로거 자체라 규칙 대상에서 제외한다. App 익스텐션 타깃(`service-extension`)은 Log 모듈을 못 쓰므로 제외.
+**예외(베이스라인)** — `print` 4건, `as!` 2건 동결. `Modules/Core/Network/.../Logger/NetworkLogger.swift`와 `ResponseProvider.swift`의 디버그 출력은 네트워크 로거 자체라 규칙 대상에서 제외한다. App 익스텐션 타깃(`service-extension`)은 Log 모듈을 못 쓰므로 제외. `no_comment`는 린트 지시(`// swiftlint:disable…`)를 허용하고, 외부에서 가져온 `Combine+WithLatestFrom.swift`(저작권 헤더 포함)만 제외한다. `Tuist/`는 SwiftLint 전체 제외라 `Package.swift` 의 `// swift-tools-version` 지시는 그대로 둔다.
 
 ---
 
 ## R10. ViewModel 구조·Route 분리·서버 네이밍을 통일한다
 
-**규칙** — 모든 ViewModel은 `Input / Output / Route / Config / Dependency / State`의 중첩 타입 구조를 따른다. `Route` 처리는 ViewController의 `extension`(`// MARK: Route`)으로 분리한다. API·Repository·Model 이름은 서버(OpenAPI)에서 정의한 이름과 동일하게 짓는다.
+**규칙** — 모든 ViewModel은 `Input / Output / Route / Config / Dependency / State`의 중첩 타입 구조를 따른다. `Route` 처리는 ViewController의 `extension`(`handleRoute(_:)`)으로 분리한다. API·Repository·Model 이름은 서버(OpenAPI)에서 정의한 이름과 동일하게 짓는다.
 
 **이유** — 화면 98개가 같은 모양이어야 AI가 새 화면을 만들 때도, 사람이 리뷰할 때도 "어디를 보면 되는지"를 안다. 서버 네이밍을 그대로 쓰면 API 문서와 코드 사이 번역 비용이 사라진다.
 
-**좋은 예** — 루트 `CLAUDE.md`의 "ViewModel 구조 규칙" 템플릿, `StoreSectionsViewController.swift`의 `// MARK: Route` extension.
+**좋은 예** — 루트 `CLAUDE.md`의 "ViewModel 구조 규칙" 템플릿, `StoreSectionsViewController.swift`의 `handleRoute(_:)` extension.
 
 **나쁜 예**
 ```swift

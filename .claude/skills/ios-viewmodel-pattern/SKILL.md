@@ -199,7 +199,6 @@ public final class MyViewModel: BaseViewModel {
     }
 
     public override func bind() {
-        // Input → Output 바인딩
         input.load
             .withUnretained(self)
             .sink { (owner, _) in
@@ -246,7 +245,6 @@ public final class MyViewModel: BaseViewModel {
 input.load
     .withUnretained(self)
     .sink { (owner, _) in
-        // 작업 수행
     }
     .store(in: &cancellables)
 ```
@@ -292,11 +290,9 @@ private func pushEditStore() {
 ```swift
 @MainActor
 private func fetchData() async {
-    // 중복 요청 방지
     guard !state.isLoading else { return }
     state.isLoading = true
 
-    // 네트워크 호출
     let result = await dependency.repository.fetchData(
         id: config.id,
         cursor: state.cursor
@@ -304,7 +300,6 @@ private func fetchData() async {
 
     state.isLoading = false
 
-    // 결과 처리
     switch result {
     case .success(let response):
         state.cursor = response.cursor
@@ -378,18 +373,14 @@ extension ContributorsViewModel {
 ViewController에서 ViewModel을 사용할 때:
 
 ```swift
-// 1. ViewModel 생성
 let config = MyViewModel.Config(id: 123, initialData: nil)
 let viewModel = MyViewModel(config: config)
 
-// 2. Input 이벤트 전달
 viewModel.input.load.send(())
 
-// 3. Output 구독
 viewModel.output.items
     .receive(on: DispatchQueue.main)
     .sink { items in
-        // UI 업데이트
     }
     .store(in: &cancellables)
 ```
