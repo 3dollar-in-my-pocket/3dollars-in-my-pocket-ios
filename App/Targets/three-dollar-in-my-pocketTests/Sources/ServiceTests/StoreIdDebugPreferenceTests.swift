@@ -22,7 +22,7 @@ final class StoreIdDebugPreferenceTests: XCTestCase {
     // MARK: TH-1336 TC12
 
     func test_TH1336_TC12_한번도켠적없으면_기본값은꺼짐이다() {
-        XCTAssertTrue(preference.isShowStoreIdDebugView)
+        XCTAssertFalse(preference.isShowStoreIdDebugView)
     }
 
     func test_TH1336_TC12_토글을켜면_값이유지된다() {
