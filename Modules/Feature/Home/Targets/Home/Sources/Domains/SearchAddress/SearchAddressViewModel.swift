@@ -29,6 +29,7 @@ final class SearchAddressViewModel: BaseViewModel {
     }
     
     struct State {
+        var latestInputKeyword: String = ""
         var keyword: String = ""
         var address: [SearchedPlace] = []
         var addressNextCursor: String?
@@ -45,6 +46,7 @@ final class SearchAddressViewModel: BaseViewModel {
     }
     
     static let addressPageSize = 10
+    static let maxQueryLength = 80
     
     let input = Input()
     let output = Output()
@@ -67,6 +69,13 @@ final class SearchAddressViewModel: BaseViewModel {
     }
     
     override func bind() {
+        input.inputKeyword
+            .withUnretained(self)
+            .sink { owner, keyword in
+                owner.state.latestInputKeyword = keyword
+            }
+            .store(in: &cancellables)
+        
         bindRecentSearch()
         
         input.inputKeyword
@@ -172,42 +181,55 @@ final class SearchAddressViewModel: BaseViewModel {
             .merge(with: input.didTapClearButton.mapVoid)
             .withUnretained(self)
             .sink { owner, _ in
-                owner.cancelSearchAddress()
+                owner.state.latestInputKeyword = ""
+                owner.clearSearchAddress()
                 owner.reloadRecentSearchDataSource()
             }
             .store(in: &cancellables)
     }
     
     private func searchAddress(keyword: String) {
-        cancelSearchAddress()
+        guard keyword == state.latestInputKeyword else { return }
+        
+        cancelAddressRequest()
         state.keyword = keyword
         requestAddressPage(keyword: keyword, cursor: nil)
     }
     
     private func searchNextAddressPage() {
-        requestAddressPage(keyword: state.keyword, cursor: state.addressNextCursor)
+        guard let nextCursor = state.addressNextCursor else { return }
+        
+        requestAddressPage(keyword: state.keyword, cursor: nextCursor)
     }
     
-    private func cancelSearchAddress() {
+    private func cancelAddressRequest() {
         searchAddressTask?.cancel()
         searchAddressTask = nil
-        state.keyword = ""
-        state.address = []
         state.addressNextCursor = nil
         state.addressHasMore = false
         state.isSearchingAddress = false
     }
     
-    private func canLoadMoreAddress(willDisplayRow: Int) -> Bool {
-        return willDisplayRow == state.address.count - 1
-            && state.addressHasMore
+    private func clearSearchAddress() {
+        cancelAddressRequest()
+        state.keyword = ""
+        state.address = []
+    }
+    
+    private var canRequestNextAddressPage: Bool {
+        return state.addressHasMore
+            && state.addressNextCursor != nil
             && state.isSearchingAddress.isNot
+    }
+    
+    private func canLoadMoreAddress(willDisplayRow: Int) -> Bool {
+        return willDisplayRow == state.address.count - 1 && canRequestNextAddressPage
     }
     
     private func requestAddressPage(keyword: String, cursor: String?) {
         state.isSearchingAddress = true
         let input = AddressKeywordSearchInput(
-            query: keyword,
+            query: String(keyword.prefix(Self.maxQueryLength)),
             cursor: cursor,
             size: Self.addressPageSize
         )
@@ -239,6 +261,10 @@ final class SearchAddressViewModel: BaseViewModel {
             state.addressNextCursor = response.cursor.nextCursor
             state.addressHasMore = response.cursor.hasMore
             reloadAddressDataSource()
+            
+            if state.address.count == previousPlaces.count, canRequestNextAddressPage {
+                searchNextAddressPage()
+            }
         case .failure(let error):
             output.showErrorAlert.send(error)
         }

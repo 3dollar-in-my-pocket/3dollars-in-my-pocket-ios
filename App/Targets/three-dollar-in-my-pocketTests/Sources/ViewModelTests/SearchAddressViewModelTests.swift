@@ -23,6 +23,22 @@ final class SearchAddressViewModelTests: XCTestCase {
         XCTAssertEqual(places.map(\.placeName), ["구글페이먼트코리아"])
     }
 
+    func test_TH1685_TC4_첫페이지가모두location없이와도_hasMore면_다음페이지를이어서부른다() throws {
+        let mapRepository = MockMapRepository()
+        let emptyPage = try page("AddressKeywordSearchFirstPageWithoutLocation")
+        mapRepository.searchAddressesByKeywordResults = [
+            .success(emptyPage),
+            .success(try page("AddressKeywordSearchSecondPage"))
+        ]
+        let viewModel = SearchAddressViewModel(mapRepository: mapRepository, userRepository: MockUserRepository(), logManager: MockLogManager())
+        let loaded = expectAddressItems(viewModel) { $0.isEmpty == false }
+
+        viewModel.input.inputKeyword.send("강남역")
+
+        wait(for: [loaded], timeout: 2)
+        XCTAssertEqual(mapRepository.searchAddressesByKeywordInputs.map(\.cursor), [nil, emptyPage.cursor.nextCursor])
+    }
+
     func test_TH1685_TC5_도로명이없으면_지번을부제목으로쓴다() throws {
         let mapRepository = MockMapRepository()
         mapRepository.searchAddressesByKeywordResults = [.success(try page("AddressKeywordSearchFirstPage"))]
@@ -86,6 +102,48 @@ final class SearchAddressViewModelTests: XCTestCase {
 
         XCTAssertEqual(mapRepository.searchAddressesByKeywordInputs.last, AddressKeywordSearchInput(query: "구글코리아", cursor: nil, size: 10))
         XCTAssertEqual(places.map(\.placeName), ["구글코리아", "구글페이먼트코리아"])
+    }
+
+    func test_TH1685_TC7_새키워드검색이실패해도_보이는이전결과를선택할수있다() throws {
+        let mapRepository = MockMapRepository()
+        mapRepository.searchAddressesByKeywordResults = [
+            .success(try page("AddressKeywordSearchLastPage")),
+            .failure(MockError.notStubbed())
+        ]
+        let viewModel = SearchAddressViewModel(mapRepository: mapRepository, userRepository: MockUserRepository(), logManager: MockLogManager())
+        _ = search(viewModel, keyword: "구글코리아")
+        let failed = expectation(description: "error")
+        viewModel.output.showErrorAlert
+            .sink { _ in failed.fulfill() }
+            .store(in: &cancellables)
+        var selectedPlace: SearchedPlace?
+        viewModel.output.selectAddress
+            .sink { selectedPlace = $0 }
+            .store(in: &cancellables)
+        viewModel.input.inputKeyword.send("구글")
+        wait(for: [failed], timeout: 2)
+
+        viewModel.input.didTapAddress.send(0)
+
+        XCTAssertEqual(selectedPlace?.placeName, "구글코리아")
+    }
+
+    func test_TH1685_TC11_검색어를지우면_대기중이거나진행중인검색결과가_최근검색목록을덮지않는다() throws {
+        let mapRepository = MockMapRepository()
+        mapRepository.searchAddressesByKeywordResults = [
+            .success(try page("AddressKeywordSearchFirstPage")),
+            .success(try page("AddressKeywordSearchLastPage"))
+        ]
+        let viewModel = SearchAddressViewModel(mapRepository: mapRepository, userRepository: MockUserRepository(), logManager: MockLogManager())
+        let addressShown = expectAddressItems(viewModel) { _ in true }
+        addressShown.isInverted = true
+
+        viewModel.input.inputKeyword.send("강남역")
+        viewModel.input.inputKeyword.send("구글코리아")
+        viewModel.input.inputKeyword.send("")
+
+        wait(for: [addressShown], timeout: 1)
+        XCTAssertLessThanOrEqual(mapRepository.searchAddressesByKeywordInputs.count, 1)
     }
 
     func test_TH1685_TC8_결과를선택하면_장소를전달하고_최근검색에저장한다() throws {
