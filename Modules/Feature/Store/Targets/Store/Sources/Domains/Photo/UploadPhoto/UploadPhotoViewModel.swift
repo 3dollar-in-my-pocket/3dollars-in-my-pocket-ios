@@ -23,7 +23,7 @@ final class UploadPhotoViewModel: BaseViewModel {
         
         var limitOfPhoto: Int {
             switch self {
-            case .storeImage: 3
+            case .storeImage: 5
             case .reviewImage(let limitOfPhoto): limitOfPhoto
             }
         }

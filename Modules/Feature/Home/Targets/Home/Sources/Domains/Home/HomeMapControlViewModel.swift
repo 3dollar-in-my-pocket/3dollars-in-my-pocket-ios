@@ -6,6 +6,11 @@ import Common
 import Model
 import Log
 
+enum HomeMapFilterChange: Equatable {
+    case turnedOn
+    case turnedOff
+}
+
 enum HomeMapControlButton: Equatable {
     case serverDriven(SDButton)
     case fallbackCurrentLocation
@@ -26,7 +31,7 @@ extension HomeMapControlViewModel {
         let buttons = CurrentValueSubject<[HomeMapControlButton], Never>([.fallbackCurrentLocation])
         let moveToCurrentLocation = PassthroughSubject<(location: CLLocation, zoomLevel: Double?), Never>()
         let filterParams = CurrentValueSubject<[String: String], Never>([:])
-        let didChangeFilter = PassthroughSubject<Void, Never>()
+        let didChangeFilter = PassthroughSubject<HomeMapFilterChange, Never>()
         let route = PassthroughSubject<Route, Never>()
     }
 
@@ -180,7 +185,7 @@ final class HomeMapControlViewModel: BaseViewModel {
         state.filterValues[filter.paramKey] = option.paramValue
         emitButtons()
         emitFilterParams()
-        output.didChangeFilter.send(())
+        output.didChangeFilter.send(option.paramValue ? .turnedOn : .turnedOff)
     }
 
     private func applyPendingFilter() {

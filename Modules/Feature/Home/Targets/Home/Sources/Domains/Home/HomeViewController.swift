@@ -325,7 +325,13 @@ public final class HomeViewController: BaseViewController {
             .receive(on: DispatchQueue.main)
             .withUnretained(self)
             .sink { (owner: HomeViewController, bounds: LocationBoundsResponse) in
-                owner.homeView.moveCamera(bounds: bounds)
+                owner.homeView.moveCamera(bounds: bounds) { [weak owner] in
+                    guard let owner else { return }
+                    owner.viewModel.input.didFitFocusBounds.send((
+                        location: owner.homeView.cameraTargetLocation,
+                        maxDistance: owner.homeView.mapMaxDistance
+                    ))
+                }
             }
             .store(in: &cancellables)
 
@@ -717,6 +723,9 @@ extension HomeViewController: FloatingPanelControllerDelegate {
             } else if fpc.state == .tip {
                 updateStorePreviewSurfaceAppearance(fpc, isFullScreen: false)
                 storePreviewBottomSheet?.didReachTipState()
+            } else if fpc.state == .collapsed {
+                updateStorePreviewSurfaceAppearance(fpc, isFullScreen: false)
+                storePreviewBottomSheet?.didReachCollapsedState()
             }
             return
         }
@@ -738,8 +747,15 @@ extension HomeViewController: FloatingPanelControllerDelegate {
         withVelocity velocity: CGPoint,
         targetState: UnsafeMutablePointer<FloatingPanelState>
     ) {
-        guard fpc === storePreviewBottomSheetController, targetState.pointee == .tip else { return }
-        storePreviewBottomSheet?.didReachTipState()
+        guard fpc === storePreviewBottomSheetController else { return }
+        switch targetState.pointee {
+        case .tip:
+            storePreviewBottomSheet?.didReachTipState()
+        case .collapsed:
+            storePreviewBottomSheet?.didReachCollapsedState()
+        default:
+            break
+        }
     }
 
     public func floatingPanelDidEndAttracting(_ fpc: FloatingPanelController) {
@@ -749,6 +765,8 @@ extension HomeViewController: FloatingPanelControllerDelegate {
             storePreviewBottomSheet?.didReachFullState()
         case .tip:
             storePreviewBottomSheet?.didReachTipState()
+        case .collapsed:
+            storePreviewBottomSheet?.didReachCollapsedState()
         default:
             break
         }
@@ -856,6 +874,7 @@ extension HomeViewController {
         if let existing = storePreviewBottomSheet,
            storePreviewBottomSheetController?.parent != nil {
             existing.update(viewModel: newViewModel)
+            restoreStorePreviewFromCollapsed()
             completion?()
             return
         }
@@ -996,6 +1015,9 @@ extension HomeViewController {
         viewController.onRequestCollapsePanel = { [weak self] in
             self?.storePreviewBottomSheetController?.move(to: .tip, animated: true)
         }
+        viewController.onRequestRestoreFromCollapsed = { [weak self] in
+            self?.restoreStorePreviewFromCollapsed()
+        }
         viewController.onRequestTrackDetailScroll = { [weak self] scrollView in
             self?.storePreviewBottomSheetController?.track(scrollView: scrollView)
         }
@@ -1029,8 +1051,12 @@ extension HomeViewController {
             guard self?.isStorePreviewPresented == true else { return }
             self?.showStorePreviewMarkers(markers)
         }
-        viewController.onContentHeightChanged = { [weak self] height, isPeekingNextSection in
-            self?.updateStorePreviewPanelHeight(height, isPeekingNextSection: isPeekingNextSection)
+        viewController.onContentHeightChanged = { [weak self] height, isPeekingNextSection, collapsedHeight in
+            self?.updateStorePreviewPanelHeight(
+                height,
+                isPeekingNextSection: isPeekingNextSection,
+                collapsedHeight: collapsedHeight
+            )
         }
     }
 
@@ -1048,12 +1074,31 @@ extension HomeViewController {
             expandStorePreviewToFull()
         } else if storePreviewBottomSheetController?.state == .full {
             storePreviewBottomSheetController?.move(to: .tip, animated: true)
+        } else {
+            restoreStorePreviewFromCollapsed()
         }
     }
 
-    private func updateStorePreviewPanelHeight(_ height: CGFloat, isPeekingNextSection: Bool) {
+    private func restoreStorePreviewFromCollapsed() {
+        guard let fpc = storePreviewBottomSheetController, fpc.state == .collapsed else { return }
+        fpc.move(to: .tip, animated: true) { [weak self] in
+            self?.storePreviewBottomSheet?.didReachTipState()
+        }
+    }
+
+    private func updateStorePreviewPanelHeight(_ height: CGFloat, isPeekingNextSection: Bool, collapsedHeight: CGFloat?) {
         guard let fpc = storePreviewBottomSheetController else { return }
-        fpc.layout = StorePreviewLayout(visibleHeight: height, isPeekingNextSection: isPeekingNextSection)
+        let layout = StorePreviewLayout(
+            visibleHeight: height,
+            isPeekingNextSection: isPeekingNextSection,
+            collapsedVisibleHeight: collapsedHeight
+        )
+        let mustLeaveCollapsed = fpc.state == .collapsed && layout.hasCollapsedState.isNot
+        if mustLeaveCollapsed {
+            fpc.move(to: .tip, animated: false)
+            storePreviewBottomSheet?.didReachTipState()
+        }
+        fpc.layout = layout
         fpc.invalidateLayout()
     }
 

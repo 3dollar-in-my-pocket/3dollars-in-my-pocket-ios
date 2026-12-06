@@ -115,6 +115,12 @@ final class WebView: BaseView {
         load(URLRequest(url: url))
     }
 
+    func goBackIfPossible() -> Bool {
+        guard webView.canGoBack else { return false }
+        webView.goBack()
+        return true
+    }
+
     private func load(_ request: URLRequest) {
         loadingIndicator.startAnimating()
         webView.customUserAgent = requestBuilder.customUserAgent(for: request.url)

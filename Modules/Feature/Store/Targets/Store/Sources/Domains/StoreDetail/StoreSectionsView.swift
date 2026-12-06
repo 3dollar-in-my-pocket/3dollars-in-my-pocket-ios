@@ -45,6 +45,7 @@ final class StoreSectionsView: UIView {
     private var threadPostHeights: [[String]: CGFloat] = [:]
     private var isFavorited = false
     private var lastReportedContentHeight: CGFloat?
+    private var lastReportedCollapsedHeight: CGFloat?
     private var contentSizeObservation: NSKeyValueObservation?
     private lazy var dataSource = makeDataSource()
 
@@ -211,9 +212,24 @@ final class StoreSectionsView: UIView {
         let height = itemIdentifiers.isEmpty
             ? 0
             : previewMorePeekContentHeight(itemIdentifiers: itemIdentifiers) ?? collectionView.contentSize.height
-        if let lastReportedContentHeight, abs(lastReportedContentHeight - height) <= 0.5 { return }
+        let collapsedHeight = collapsedContentHeight
+        let isSameHeight = lastReportedContentHeight.map { abs($0 - height) <= 0.5 } ?? false
+        let isSameCollapsedHeight = Self.isSameHeight(lastReportedCollapsedHeight, collapsedHeight)
+        if isSameHeight, isSameCollapsedHeight { return }
         lastReportedContentHeight = height
+        lastReportedCollapsedHeight = collapsedHeight
         onContentHeightChanged?(height)
+    }
+
+    private static func isSameHeight(_ lhs: CGFloat?, _ rhs: CGFloat?) -> Bool {
+        switch (lhs, rhs) {
+        case (nil, nil):
+            return true
+        case let (lhs?, rhs?):
+            return abs(lhs - rhs) <= 0.5
+        default:
+            return false
+        }
     }
 
     private func previewMorePeekContentHeight(itemIdentifiers: [String]) -> CGFloat? {
@@ -459,6 +475,15 @@ final class StoreSectionsView: UIView {
 }
 
 extension StoreSectionsView: StorePreviewSectionsViewProtocol {
+    var collapsedContentHeight: CGFloat? {
+        guard style == .preview else { return nil }
+        let previewSheetCell = collectionView.visibleCells
+            .compactMap { $0 as? StorePreviewSheetCell }
+            .first
+        guard let previewSheetCell else { return nil }
+        return previewSheetCell.frame.minY + previewSheetCell.collapsedVisibleHeight
+    }
+
     var isPeekingNextSection: Bool {
         guard let lastIdentifier = dataSource.snapshot().itemIdentifiers.last else { return false }
         return sectionsByIdentifier[lastIdentifier] is StorePreviewMoreSection
@@ -485,5 +510,10 @@ extension StoreSectionsView: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         (collectionView.collectionViewLayout as? StickySectionLayout)?.registerIfNeeded(cell: cell, indexPath: indexPath)
         sendImpressionLogIfNeeded(at: indexPath)
+        if style == .preview, cell is StorePreviewSheetCell {
+            DispatchQueue.main.async { [weak self] in
+                self?.reportContentHeightIfNeeded()
+            }
+        }
     }
 }

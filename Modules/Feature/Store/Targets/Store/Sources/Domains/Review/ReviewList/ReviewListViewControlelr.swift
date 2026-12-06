@@ -45,7 +45,7 @@ public final class ReviewListViewControlelr: BaseViewController {
             .controlPublisher(for: .touchUpInside)
             .withUnretained(self)
             .sink { (owner: ReviewListViewControlelr, _) in
-                owner.navigationController?.popViewController(animated: true)
+                owner.popOrDismiss()
             }
             .store(in: &cancellables)
     }

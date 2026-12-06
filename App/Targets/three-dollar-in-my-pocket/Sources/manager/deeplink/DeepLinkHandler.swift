@@ -104,7 +104,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         var path: String?
 
         if isUniversalLinkHost(url: url) {
-            path = url.relativePath.replacingOccurrences(of: "/", with: "")
+            path = DeeplinkPath.universalLinkPath(of: url)
         }
 
         if isAppScheme(url: url) {
@@ -167,7 +167,8 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
             guard let urlString = params["url"] else { return }
             let title = params["title"]
 
-            let webViewController = WebViewController(title: title, url: urlString)
+            let onClose: (() -> Void)? = source == .external ? { [weak self] in self?.landOnHome() } : nil
+            let webViewController = WebViewController(title: title, url: urlString, onClose: onClose)
             route(webViewController)
         case .accountInfo:
             let config = AccountInfoViewModelConfig(shouldPush: false)
@@ -285,20 +286,29 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         let params = url.queryParameters
         guard let storeId = intParam(params, key: "storeId") else { return }
 
-        if source == .external {
+        let viewParam = params["view"]
+
+        switch StoreLinkDestination(isExternal: source == .external, viewParam: viewParam) {
+        case .homePreview:
             let rootNavigationController = SceneDelegate.shared?.window?.rootViewController as? UINavigationController
             guard rootNavigationController?.viewControllers.first is MainTabBarViewController else {
                 reservedDeepLink = (url.absoluteString, source)
                 return
             }
-            let sheet = StoreLandingSheet(param: params["view"])
+            let sheet = StoreLandingSheet(param: viewParam)
             landStoreOnHome(storeId: storeId, isExpanded: sheet == .expanded)
-        } else {
+        case .storeDetail:
             route(Environment.storeInterface.getStoreDetailFullScreenViewController(storeId: storeId))
         }
     }
 
     private func landStoreOnHome(storeId: Int, isExpanded: Bool) {
+        landOnHome { mainTabBarViewController in
+            mainTabBarViewController?.landStoreOnHome(storeId: storeId, isExpanded: isExpanded)
+        }
+    }
+
+    private func landOnHome(then afterLanding: ((MainTabBarViewController?) -> Void)? = nil) {
         guard let navigationController = SceneDelegate.shared?.window?.rootViewController as? UINavigationController else { return }
 
         navigationController.popToRootViewController(animated: false)
@@ -307,7 +317,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
 
         let land = {
             mainTabBarViewController?.selectTab(tab: .home)
-            mainTabBarViewController?.landStoreOnHome(storeId: storeId, isExpanded: isExpanded)
+            afterLanding?(mainTabBarViewController)
         }
 
         let presentingViewController = [navigationController, mainTabBarViewController]

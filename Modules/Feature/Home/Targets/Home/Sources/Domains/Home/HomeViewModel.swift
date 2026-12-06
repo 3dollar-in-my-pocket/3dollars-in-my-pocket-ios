@@ -25,6 +25,7 @@ extension HomeViewModel {
         let onInitialMapDistanceReady = PassthroughSubject<Double, Never>()
         let changeMaxDistance = PassthroughSubject<Double, Never>()
         let changeMapLocation = PassthroughSubject<CLLocation, Never>()
+        let didFitFocusBounds = PassthroughSubject<(location: CLLocation, maxDistance: Double), Never>()
         let onTapCategoryFilter = PassthroughSubject<Void, Never>()
         let selectCategory = PassthroughSubject<StoreFoodCategoryResponse?, Never>()
         let onTapOnlyRecentActivity = PassthroughSubject<Void, Never>()
@@ -97,6 +98,7 @@ extension HomeViewModel {
         var user: UserDetailResponse?
         var hasMovedInitialCamera = false
         var pendingLandingStore: LandingStore?
+        var shouldFitFocusBounds = false
     }
 
     struct DeepLinkParams {
@@ -299,6 +301,16 @@ final class HomeViewModel: BaseViewModel {
             .sink { [weak self] location in
                 self?.state.newCameraPosition = location
                 self?.output.isHiddenResearchButton.send(false)
+            }
+            .store(in: &cancellables)
+
+        input.didFitFocusBounds
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, fitted) in
+                owner.state.newCameraPosition = fitted.location
+                owner.state.resultCameraPosition = fitted.location
+                owner.state.newMapMaxDistance = fitted.maxDistance
+                owner.state.mapMaxDistance = fitted.maxDistance
             }
             .store(in: &cancellables)
 
@@ -535,9 +547,10 @@ final class HomeViewModel: BaseViewModel {
                 output.bottomSheetCardsReplaced.send(searchArea)
                 sendListSectionImpressionLog(response.impressionLog)
 
-                if let focusBounds = response.focusBounds {
+                if let focusBounds = response.focusBounds, state.shouldFitFocusBounds {
                     output.focusBounds.send(focusBounds)
                 }
+                state.shouldFitFocusBounds = false
             case .failure(let error):
                 output.route.send(.showErrorAlert(error))
             }
@@ -1091,7 +1104,8 @@ extension HomeViewModel {
 
         mapControlViewModel.output.didChangeFilter
             .withUnretained(self)
-            .sink { (owner: HomeViewModel, _) in
+            .sink { (owner: HomeViewModel, change: HomeMapFilterChange) in
+                owner.state.shouldFitFocusBounds = change == .turnedOn
                 owner.fetchInitialCards()
             }
             .store(in: &cancellables)

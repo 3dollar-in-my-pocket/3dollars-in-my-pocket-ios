@@ -16,6 +16,7 @@ final class StorePreviewSheetCell: BaseCollectionViewCell {
         static let imageSpacing: CGFloat = 8
         static let defaultImageSize = CGSize(width: 158, height: 158)
         static let bodySize = CGSize(width: 300, height: 58)
+        static let collapsedBottomPadding: CGFloat = 12
     }
 
     var onEvent: ((StorePreviewSectionsEvent) -> Void)?
@@ -216,6 +217,11 @@ final class StorePreviewSheetCell: BaseCollectionViewCell {
             $0.leading.equalToSuperview().offset(Layout.horizontalMargin)
             $0.trailing.equalToSuperview().offset(-Layout.horizontalMargin)
         }
+    }
+
+    var collapsedVisibleHeight: CGFloat {
+        layoutIfNeeded()
+        return actionBarScrollView.frame.maxY + Layout.collapsedBottomPadding
     }
 
     func bind(_ section: StoreScreenPreviewSection, isFavorited: Bool) {

@@ -151,7 +151,7 @@ final class CouponTabViewController: BaseViewController {
             .main
             .withUnretained(self)
             .sink { owner, _ in
-                owner.navigationController?.popViewController(animated: true)
+                owner.popOrDismiss()
             }
             .store(in: &cancellables)
 
