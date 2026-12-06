@@ -213,14 +213,13 @@ final class HomeView: BaseView {
     func setAdvertisementMarker(_ advertisement: AdvertisementResponse) {
         guard let imageResponse = advertisement.image,
               let url = URL(string: imageResponse.url) else { return }
-        let serverSize = imageResponse.width.flatMap { width in
-            imageResponse.height.map { height in CGSize(width: width, height: height) }
-        }
+        let serverWidth = imageResponse.width.map { CGFloat($0) }
+        let serverHeight = imageResponse.height.map { CGFloat($0) }
 
         DispatchQueue.global().async { [weak self] in
             guard let data = try? Data(contentsOf: url),
                   let image = UIImage(data: data) else { return }
-            let icon = LocationAdvertisementIcon(image: image, serverSize: serverSize)
+            let icon = LocationAdvertisementIcon(image: image, serverWidth: serverWidth, serverHeight: serverHeight)
 
             DispatchQueue.main.async {
                 self?.mapView.locationOverlay.applyAdvertisementSubIcon(icon)

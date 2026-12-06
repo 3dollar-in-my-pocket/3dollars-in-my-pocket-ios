@@ -9,31 +9,33 @@ struct LocationAdvertisementIconLayout: Equatable {
     let size: CGSize
     let anchor: CGPoint
 
-    init(pixelSize: CGSize, opaqueBounds: CGRect?, serverSize: CGSize?) {
+    init(pixelSize: CGSize, opaqueBounds: CGRect?, serverWidth: CGFloat?, serverHeight: CGFloat?) {
         guard let opaqueBounds,
               !opaqueBounds.isEmpty,
               pixelSize.width > 0,
               pixelSize.height > 0 else {
             self.cropRect = nil
-            self.size = serverSize ?? .zero
+            self.size = CGSize(width: serverWidth ?? 0, height: serverHeight ?? 0)
             self.anchor = Self.untrimmedAnchor
             return
         }
 
-        let widthRatio = opaqueBounds.width / pixelSize.width
-        let heightRatio = opaqueBounds.height / pixelSize.height
-        let originalAnchorPoint = CGPoint(
+        let anchorPoint = CGPoint(
             x: pixelSize.width * Self.untrimmedAnchor.x,
             y: pixelSize.height * Self.untrimmedAnchor.y
         )
+        let anchorPixel = CGRect(x: floor(anchorPoint.x), y: floor(anchorPoint.y), width: 1, height: 1)
+        let imageBounds = CGRect(origin: .zero, size: pixelSize)
+        let cropRect = opaqueBounds.union(anchorPixel).intersection(imageBounds)
 
-        self.cropRect = opaqueBounds
-        self.size = serverSize.map {
-            CGSize(width: $0.width * widthRatio, height: $0.height * heightRatio)
-        } ?? .zero
+        self.cropRect = cropRect
+        self.size = CGSize(
+            width: serverWidth.map { $0 * cropRect.width / pixelSize.width } ?? 0,
+            height: serverHeight.map { $0 * cropRect.height / pixelSize.height } ?? 0
+        )
         self.anchor = CGPoint(
-            x: (originalAnchorPoint.x - opaqueBounds.minX) / opaqueBounds.width,
-            y: (originalAnchorPoint.y - opaqueBounds.minY) / opaqueBounds.height
+            x: (anchorPoint.x - cropRect.minX) / cropRect.width,
+            y: (anchorPoint.y - cropRect.minY) / cropRect.height
         )
     }
 }
@@ -42,26 +44,34 @@ struct LocationAdvertisementIcon {
     let image: UIImage
     let layout: LocationAdvertisementIconLayout
 
-    init(image: UIImage, serverSize: CGSize?) {
-        guard let cgImage = image.cgImage else {
+    init(image: UIImage, serverWidth: CGFloat?, serverHeight: CGFloat?) {
+        let untrimmedLayout = LocationAdvertisementIconLayout(
+            pixelSize: .zero,
+            opaqueBounds: nil,
+            serverWidth: serverWidth,
+            serverHeight: serverHeight
+        )
+        guard image.imageOrientation == .up,
+              let cgImage = image.cgImage else {
             self.image = image
-            self.layout = LocationAdvertisementIconLayout(pixelSize: .zero, opaqueBounds: nil, serverSize: serverSize)
+            self.layout = untrimmedLayout
             return
         }
 
         let layout = LocationAdvertisementIconLayout(
             pixelSize: CGSize(width: cgImage.width, height: cgImage.height),
             opaqueBounds: Self.opaqueBounds(of: cgImage),
-            serverSize: serverSize
+            serverWidth: serverWidth,
+            serverHeight: serverHeight
         )
 
         if let cropRect = layout.cropRect,
            let cropped = cgImage.cropping(to: cropRect) {
-            self.image = UIImage(cgImage: cropped, scale: image.scale, orientation: image.imageOrientation)
+            self.image = UIImage(cgImage: cropped, scale: image.scale, orientation: .up)
             self.layout = layout
         } else {
             self.image = image
-            self.layout = LocationAdvertisementIconLayout(pixelSize: .zero, opaqueBounds: nil, serverSize: serverSize)
+            self.layout = untrimmedLayout
         }
     }
 
