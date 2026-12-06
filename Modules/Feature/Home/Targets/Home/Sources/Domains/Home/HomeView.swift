@@ -73,7 +73,9 @@ final class HomeView: BaseView {
     }()
     
     private var homeFilterTooltip: HomeFilterTooltip?
-    
+    private let mapTouchPointRecorder = MapTouchPointRecorder()
+    private var locationAdvertisementLayout: LocationAdvertisementMarkerLayout?
+
     init(homeFilterSelectable: HomeFilterSelectable) {
         self.homeFilterSelectable = homeFilterSelectable
         super.init(frame: .zero)
@@ -99,6 +101,7 @@ final class HomeView: BaseView {
             mapControlView,
             writeButton
         ])
+        mapTouchPointRecorder.attach(to: mapView)
     }
     
     override func bindConstraints() {
@@ -218,20 +221,50 @@ final class HomeView: BaseView {
     }
 
     func setAdvertisementMarker(_ advertisement: AdvertisementResponse) {
-        guard let urlString = advertisement.image?.url,
-              let url = URL(string: urlString) else { return }
-        
-        
+        guard let imageResponse = advertisement.image,
+              let url = URL(string: imageResponse.url) else { return }
+        let serverWidth = imageResponse.width.map { CGFloat($0) }
+        let serverHeight = imageResponse.height.map { CGFloat($0) }
+        let locationDot = NMFLocationOverlay.defaultIconImage().image
+
         DispatchQueue.global().async { [weak self] in
             guard let data = try? Data(contentsOf: url),
                   let image = UIImage(data: data) else { return }
-            
+            let advertisement = TrimmedOverlayImage(
+                image: image,
+                serverWidth: serverWidth,
+                serverHeight: serverHeight
+            )
+            let marker = LocationAdvertisementMarker(
+                advertisement: advertisement,
+                locationDot: TrimmedOverlayImage(image: locationDot)
+            )
+
             DispatchQueue.main.async {
-                self?.mapView.locationOverlay.icon = NMFOverlayImage(image: image)
-                self?.mapView.locationOverlay.iconWidth = CGFloat(advertisement.image?.width ?? 0)
-                self?.mapView.locationOverlay.iconHeight = CGFloat(advertisement.image?.height ?? 0)
-            }
+                self?.locationAdvertisementLayout = marker.layout
+                self?.mapView.locationOverlay.applyAdvertisementMarker(marker)            }
         }
+    }
+
+    func isLastTapOnVisibleLocationAdvertisement() -> Bool {
+        guard let layout = locationAdvertisementLayout else { return false }
+        guard let point = mapTouchPointRecorder.lastTouchPoint else { return true }
+        let locationOverlay = mapView.locationOverlay
+        return layout.containsVisiblePart(
+            point,
+            locationPoint: mapView.projection.point(from: locationOverlay.location),
+            iconRotationDegrees: locationOverlay.heading - mapView.cameraPosition.heading,
+            tolerance: CGFloat(mapView.pickTolerance)
+        )
+    }
+
+    func forwardLastTapToOverlayBelowLocationAdvertisement() -> Bool {
+        guard let point = mapTouchPointRecorder.lastTouchPoint else { return false }
+        let overlayBelow = mapView.pickAll(point, withTolerance: mapView.pickTolerance)
+            .compactMap { $0 as? NMFOverlay }
+            .first { !($0 is NMFLocationOverlay) && $0.touchHandler != nil }
+        guard let overlayBelow, let touchHandler = overlayBelow.touchHandler else { return false }
+        return touchHandler(overlayBelow)
     }
     
     func showFilterTooltiop(isShow: Bool) {
