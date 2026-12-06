@@ -126,7 +126,7 @@ AI 에이전트와 개발자가 UI 코드를 작성할 때 읽는 문서입니�
 | TextField | 박스 H44 r8 gray/10, Focused main/pink · Error main/red | `TextField` — 가게 제보·정보 수정 가게 이름, 메뉴 이름·개수·가격(단위 개·원) |
 | SearchField | 높이 50, radius 12, 테두리 gray/30 | `SearchField` — 주소 검색(`SearchAddressView`) |
 | Bottom (하단 탭) | 탭 항목 규칙: 홈 · 가게 제보 · 커뮤니티 · 마이페이지, 아이콘 24 + 라벨 12 medium, 선택 `mainRed` · 미선택 `gray40`, My 탭 배경 `gray100` | 시스템 탭바(`MainTabBarViewController`)에 색·아이콘만 적용. 탭바 모양은 OS가 그림 |
-| Tabs | Width 속성: Fill = 같은 폭, Hug = 글자 길이에 맞춤(넘치면 가로 스크롤). 선택 밑줄 2 | Fill: `CouponTabView` · `CommunityTabView` · `MyPageTabView` / Hug: `StoreTabCell`(가게 상세) · `MenuCategoryTabView`(가게 제보 메뉴) |
+| Tabs | Width 속성: Fill = 같은 폭, Hug = 글자 길이에 맞춤(넘치면 가로 스크롤). 선택 밑줄 2 | Fill: `CouponTabView` · `CommunityTabView` / Hug: `StoreTabCell`(가게 상세) · `MenuCategoryTabView`(가게 제보 메뉴) |
 | Top | 높이 56, Theme Light · Dark | `Top`. 아직 직접 그리는 곳: 설정 · FAQ · 문의 · 팀 소개 · 닉네임 수정 · 즐겨찾기 목록·편집(마이페이지), 리뷰 목록 · 사진 목록 · 사장님 소식 목록(가게), 닉네임 설정(회원가입) |
 | HandleBar | 40×5 gray/20, 위 7 | `HandleBar` |
 | ProgressBar | 4단계, 두께 2 | `ProgressBar` |
