@@ -7,6 +7,11 @@ import DesignSystem
 import Model
 
 final class WebView: BaseView {
+    private enum NavigationError {
+        static let webKitErrorDomain = "WebKitErrorDomain"
+        static let frameLoadInterruptedByPolicyChange = 102
+    }
+
     let backButton: UIButton = {
         let button = UIButton()
         
@@ -152,10 +157,11 @@ final class WebView: BaseView {
         analyticsRuleList = ruleList
     }
 
-    func releaseAnalytics() {
+    func releaseAnalytics(sendsHeldPageView: Bool) {
         guard let ruleList = analyticsRuleList else { return }
         analyticsRuleList = nil
         webView.configuration.userContentController.remove(ruleList)
+        guard sendsHeldPageView else { return }
         webView.evaluateJavaScript(WebPreloadAnalyticsGate.releaseSource)
     }
 
@@ -211,11 +217,21 @@ extension WebView: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        guard !Self.isReplacedByAnotherNavigation(error) else { return }
         finishLoading()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        guard !Self.isReplacedByAnotherNavigation(error) else { return }
         finishLoading()
+    }
+
+    private static func isReplacedByAnotherNavigation(_ error: Error) -> Bool {
+        let error = error as NSError
+        let isCancelled = error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled
+        let isInterruptedByPolicy = error.domain == NavigationError.webKitErrorDomain
+            && error.code == NavigationError.frameLoadInterruptedByPolicyChange
+        return isCancelled || isInterruptedByPolicy
     }
 
     private func finishLoading() {

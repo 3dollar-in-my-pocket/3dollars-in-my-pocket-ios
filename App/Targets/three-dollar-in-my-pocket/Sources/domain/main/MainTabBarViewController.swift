@@ -195,10 +195,16 @@ final class MainTabBarViewController: UITabBarController {
 
     private func preloadWebTabs() {
         let frame = view.bounds
+        let contentSafeAreaInsets = UIEdgeInsets(
+            top: view.safeAreaInsets.top,
+            left: view.safeAreaInsets.left,
+            bottom: max(view.bounds.height - tabBar.frame.minY, view.safeAreaInsets.bottom),
+            right: view.safeAreaInsets.right
+        )
         contentViewControllers
             .compactMap { $0 as? WebTabViewController }
             .filter { $0 !== selectedViewController }
-            .forEach { $0.preload(in: frame) }
+            .forEach { $0.preload(in: frame, safeAreaInsets: contentSafeAreaInsets) }
     }
 
     private func presentSigninAnonymous() {

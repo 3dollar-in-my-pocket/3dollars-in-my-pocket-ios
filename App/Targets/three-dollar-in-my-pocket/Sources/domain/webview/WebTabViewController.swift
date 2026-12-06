@@ -1,17 +1,18 @@
 import UIKit
+import Combine
 
 import Common
 import DesignSystem
 
 final class WebTabViewController: BaseViewController {
     private let topBar = Top(theme: .light)
-    private let webView = WebView(isNavigationBarHidden: true)
-    private let refreshControl = UIRefreshControl()
     private let stackView: UIStackView = {
         let stackView = UIStackView()
         stackView.axis = .vertical
         return stackView
     }()
+    private var webView = WebView(isNavigationBarHidden: true)
+    private var webViewCancellables = Set<AnyCancellable>()
 
     private let url: URL
     private let authTokenProvider: () -> String
@@ -38,17 +39,18 @@ final class WebTabViewController: BaseViewController {
         super.viewDidLoad()
 
         setupUI()
-        bind()
+        bindTopBar()
+        attach(webView)
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        webView.releaseAnalytics()
+        additionalSafeAreaInsets = .zero
         applyLoadPolicy()
     }
 
-    func preload(in frame: CGRect) {
+    func preload(in frame: CGRect, safeAreaInsets: UIEdgeInsets) {
         guard !isPreloadRequested, lastLoad == nil else { return }
         isPreloadRequested = true
 
@@ -59,6 +61,7 @@ final class WebTabViewController: BaseViewController {
                   self.viewIfLoaded?.window == nil else { return }
 
             self.view.frame = frame
+            self.additionalSafeAreaInsets = safeAreaInsets
             self.view.layoutIfNeeded()
             self.webView.holdAnalytics(with: ruleList)
             self.loadInitialPage()
@@ -77,26 +80,29 @@ final class WebTabViewController: BaseViewController {
     private func setupUI() {
         view.backgroundColor = Colors.systemWhite.color
         topBar.isHidden = true
-        webView.allowsBackForwardNavigationGestures = true
-        webView.scrollView.refreshControl = refreshControl
 
         view.addSubview(stackView)
         stackView.addArrangedSubview(topBar)
-        stackView.addArrangedSubview(webView)
         stackView.snp.makeConstraints {
             $0.top.equalTo(view.safeAreaLayoutGuide)
             $0.leading.trailing.bottom.equalToSuperview()
         }
     }
 
-    private func bind() {
+    private func bindTopBar() {
         topBar.backButton.addAction(UIAction { [weak self] _ in
             self?.webView.goBack()
         }, for: .touchUpInside)
+    }
 
+    private func attach(_ webView: WebView) {
+        let refreshControl = UIRefreshControl()
         refreshControl.addAction(UIAction { [weak self] _ in
             self?.refresh(showsLoadingIndicator: false)
         }, for: .valueChanged)
+        webView.allowsBackForwardNavigationGestures = true
+        webView.scrollView.refreshControl = refreshControl
+        stackView.addArrangedSubview(webView)
 
         webView.canGoBackPublisher
             .main
@@ -104,15 +110,21 @@ final class WebTabViewController: BaseViewController {
             .sink { (owner: WebTabViewController, canGoBack: Bool) in
                 owner.topBar.isHidden = !canGoBack
             }
-            .store(in: &cancellables)
+            .store(in: &webViewCancellables)
 
         webView.didFinishLoading
             .main
-            .withUnretained(self)
-            .sink { (owner: WebTabViewController, _) in
-                owner.refreshControl.endRefreshing()
+            .sink { [weak refreshControl] _ in
+                refreshControl?.endRefreshing()
             }
-            .store(in: &cancellables)
+            .store(in: &webViewCancellables)
+    }
+
+    private func replaceWebView() {
+        webViewCancellables.removeAll()
+        webView.removeFromSuperview()
+        webView = WebView(isNavigationBarHidden: true)
+        attach(webView)
     }
 
     private func applyLoadPolicy() {
@@ -121,9 +133,13 @@ final class WebTabViewController: BaseViewController {
             currentAuthToken: authTokenProvider(),
             now: now()
         )
+        webView.releaseAnalytics(sendsHeldPageView: action == .keep)
 
         switch action {
         case .loadInitialPage:
+            if lastLoad != nil {
+                replaceWebView()
+            }
             loadInitialPage()
         case .reloadCurrentPage:
             refresh(showsLoadingIndicator: true)
