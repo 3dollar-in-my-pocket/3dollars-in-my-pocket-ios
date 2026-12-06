@@ -14,9 +14,7 @@ write_placeholder() {
 API_URL = https:/\$()/localhost
 UNIVERSIAL_LINK_HOST = https:/\$()/localhost
 KAKAO_APP_KEY = placeholder
-KAKAO_REST_API_KEY = placeholder
 NCP_CLIENT_ID = placeholder
-NCP_CLIENT_SECRET = placeholder
 ADMOB_APP_ID = ca-app-pub-3940256099942544~1458002511
 ADMOB_UNIT_ID_POLL_DETAIL = ca-app-pub-3940256099942544/2435281174
 ADMOB_UNIT_ID_HOME_LIST = ca-app-pub-3940256099942544/2435281174
