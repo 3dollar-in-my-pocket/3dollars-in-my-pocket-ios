@@ -1,11 +1,17 @@
 import UIKit
 import WebKit
+import Combine
 
 import Common
 import DesignSystem
 import Model
 
 final class WebView: BaseView {
+    private enum NavigationError {
+        static let webKitErrorDomain = "WebKitErrorDomain"
+        static let frameLoadInterruptedByPolicyChange = 102
+    }
+
     let backButton: UIButton = {
         let button = UIButton()
         
@@ -29,6 +35,26 @@ final class WebView: BaseView {
     }()
     
     private let webView = WKWebView()
+    private var lastRequestedURL: URL?
+    private var showsLoadingIndicator = true
+    private var analyticsRuleList: WKContentRuleList?
+
+    let didFinishLoading = PassthroughSubject<Void, Never>()
+
+    var scrollView: UIScrollView {
+        webView.scrollView
+    }
+
+    var canGoBackPublisher: AnyPublisher<Bool, Never> {
+        webView.publisher(for: \.canGoBack)
+            .removeDuplicates()
+            .eraseToAnyPublisher()
+    }
+
+    var allowsBackForwardNavigationGestures: Bool {
+        get { webView.allowsBackForwardNavigationGestures }
+        set { webView.allowsBackForwardNavigationGestures = newValue }
+    }
 
     private var requestBuilder: WebViewRequestBuilder {
         WebViewRequestBuilder()
@@ -121,8 +147,36 @@ final class WebView: BaseView {
         return true
     }
 
-    private func load(_ request: URLRequest) {
-        loadingIndicator.startAnimating()
+    func goBack() {
+        webView.goBack()
+    }
+
+    func reloadCurrentPage(showsLoadingIndicator: Bool) {
+        guard let url = webView.url ?? lastRequestedURL else { return }
+        load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData), showsLoadingIndicator: showsLoadingIndicator)
+    }
+
+    func holdAnalytics(with ruleList: WKContentRuleList) {
+        let userContentController = webView.configuration.userContentController
+        userContentController.addUserScript(WebPreloadAnalyticsGate.blockedScriptRecorder)
+        userContentController.add(ruleList)
+        analyticsRuleList = ruleList
+    }
+
+    func releaseAnalytics(sendsHeldPageView: Bool) {
+        guard let ruleList = analyticsRuleList else { return }
+        analyticsRuleList = nil
+        webView.configuration.userContentController.remove(ruleList)
+        guard sendsHeldPageView else { return }
+        webView.evaluateJavaScript(WebPreloadAnalyticsGate.releaseSource)
+    }
+
+    private func load(_ request: URLRequest, showsLoadingIndicator: Bool = true) {
+        self.showsLoadingIndicator = showsLoadingIndicator
+        lastRequestedURL = request.url
+        if showsLoadingIndicator {
+            loadingIndicator.startAnimating()
+        }
         webView.customUserAgent = requestBuilder.customUserAgent(for: request.url)
         webView.load(requestBuilder.build(request: request))
     }
@@ -156,23 +210,40 @@ extension WebView: WKNavigationDelegate {
         }
 
         decisionHandler(.cancel)
-        load(request)
+        load(request, showsLoadingIndicator: showsLoadingIndicator)
     }
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        guard showsLoadingIndicator else { return }
         loadingIndicator.startAnimating()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        loadingIndicator.stopAnimating()
+        finishLoading()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        loadingIndicator.stopAnimating()
+        guard !Self.isReplacedByAnotherNavigation(error) else { return }
+        finishLoading()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        guard !Self.isReplacedByAnotherNavigation(error) else { return }
+        finishLoading()
+    }
+
+    private static func isReplacedByAnotherNavigation(_ error: Error) -> Bool {
+        let error = error as NSError
+        let isCancelled = error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled
+        let isInterruptedByPolicy = error.domain == NavigationError.webKitErrorDomain
+            && error.code == NavigationError.frameLoadInterruptedByPolicyChange
+        return isCancelled || isInterruptedByPolicy
+    }
+
+    private func finishLoading() {
         loadingIndicator.stopAnimating()
+        showsLoadingIndicator = true
+        didFinishLoading.send(())
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
