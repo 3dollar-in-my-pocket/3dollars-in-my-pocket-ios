@@ -1,7 +1,5 @@
 import UIKit
 
-import NMapsMap
-
 struct LocationAdvertisementIconLayout: Equatable {
     static let untrimmedAnchor = CGPoint(x: 0.5, y: 0.5)
 
@@ -113,14 +111,5 @@ struct LocationAdvertisementIcon {
         guard maxX >= minX, maxY >= minY else { return nil }
 
         return CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1)
-    }
-}
-
-extension NMFLocationOverlay {
-    func applyAdvertisementSubIcon(_ icon: LocationAdvertisementIcon) {
-        subIcon = NMFOverlayImage(image: icon.image)
-        subIconWidth = icon.layout.size.width
-        subIconHeight = icon.layout.size.height
-        subAnchor = icon.layout.anchor
     }
 }
