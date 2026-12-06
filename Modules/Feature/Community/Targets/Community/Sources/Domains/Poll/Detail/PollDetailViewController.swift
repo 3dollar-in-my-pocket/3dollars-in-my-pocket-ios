@@ -95,7 +95,7 @@ final class PollDetailViewController: BaseViewController {
             .main
             .withUnretained(self)
             .sink { owner, _ in
-                owner.navigationController?.popViewController(animated: true)
+                owner.popOrDismiss()
             }
             .store(in: &cancellables)
 

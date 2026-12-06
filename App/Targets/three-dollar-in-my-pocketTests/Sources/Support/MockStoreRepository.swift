@@ -70,7 +70,6 @@ final class MockStoreRepository: StoreRepository {
     func deletePhoto(photoId: Int) async -> Result<String?, Error> { deletePhotoResult }
     func fetchNewPosts(storeId: String, cursor: CursorRequestInput) async -> Result<ContentsWithCursorResponse<PostWithStoreResponse>, Error> { .failure(MockError.notStubbed()) }
     func togglePostSticker(storeId: String, postId: String, input: StoreNewsPostStickersReplaceRequest) async -> Result<String, Error> { .failure(MockError.notStubbed()) }
-    func existsFeedbackOnDateByAccount(storeId: Int) async -> Result<FeedbackExistsResponse, Error> { .failure(MockError.notStubbed()) }
     func fetchStore(input: FetchStoreInput) async -> Result<StoreDetailResponse, Error> {
         fetchStoreInputs.append(input)
         return fetchStoreResult

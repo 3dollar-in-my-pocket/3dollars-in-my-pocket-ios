@@ -8,7 +8,6 @@ enum UserApi {
     case signupWithRandomName(input: SignupInput)
     case signinAnonymous
     case fetchUser
-    case changeMarketingConsent(input: ChangeMarketingConsentInput)
     case connectAccount(input: SigninRequestInput)
     case signinDemo(code: String)
     case editUserSetting(input: UserAccountSettingPatchApiRequestInput)
@@ -34,8 +33,6 @@ extension UserApi: RequestType {
             return nil
         case .fetchUser:
             return ["includeActivities": true]
-        case .changeMarketingConsent(let input):
-            return input
         case .connectAccount(let input):
             return input
         case .signinDemo(let code):
@@ -69,8 +66,6 @@ extension UserApi: RequestType {
             return .post
         case .fetchUser:
             return .get
-        case .changeMarketingConsent:
-            return .put
         case .connectAccount:
             return .put
         case .signinDemo:
@@ -103,8 +98,6 @@ extension UserApi: RequestType {
         case .signinAnonymous:
             return .json
         case .fetchUser:
-            return .json
-        case .changeMarketingConsent:
             return .json
         case .connectAccount:
             return .json
@@ -141,8 +134,6 @@ extension UserApi: RequestType {
             return "/api/v1/signup/anonymous"
         case .fetchUser:
             return "/api/v4/my/user"
-        case .changeMarketingConsent:
-            return "/api/v1/user/me/marketing-consent"
         case .connectAccount:
             return "/api/v1/connect/account"
         case .signinDemo:

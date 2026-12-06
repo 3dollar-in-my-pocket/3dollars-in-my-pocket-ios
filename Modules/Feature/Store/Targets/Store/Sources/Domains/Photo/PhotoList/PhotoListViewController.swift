@@ -39,7 +39,7 @@ final class PhotoListViewController: BaseViewController {
             .controlPublisher(for: .touchUpInside)
             .withUnretained(self)
             .sink { (owner: PhotoListViewController, _) in
-                owner.navigationController?.popViewController(animated: true)
+                owner.popOrDismiss()
             }
             .store(in: &cancellables)
     }

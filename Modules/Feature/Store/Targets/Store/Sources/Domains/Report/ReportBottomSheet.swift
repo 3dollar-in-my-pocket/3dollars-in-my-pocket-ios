@@ -35,11 +35,7 @@ final class ReportBottomSheet: BaseView {
         let label = UILabel()
         label.textColor = Colors.gray50.color
         label.font = Fonts.medium.font(size: 12)
-        let text = Strings.ReportModal.description
-        let range = (text as NSString).range(of: Strings.ReportModal.descriptionBold)
-        let attributedString = NSMutableAttributedString(string: text)
-        attributedString.addAttributes([.foregroundColor: Colors.gray80.color], range: range)
-        label.attributedText = attributedString
+        label.text = Strings.ReportModal.description
         
         return label
     }()

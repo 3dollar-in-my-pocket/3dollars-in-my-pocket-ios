@@ -329,7 +329,7 @@ extension AccountInfoViewController {
     private func handleRoute(_ route: AccountInfoViewModel.Route) {
         switch route {
         case .back:
-            navigationController?.popViewController(animated: true)
+            popOrDismiss()
         case .dismiss:
             dismiss(animated: true)
         case .showYearPicker(let viewModel):

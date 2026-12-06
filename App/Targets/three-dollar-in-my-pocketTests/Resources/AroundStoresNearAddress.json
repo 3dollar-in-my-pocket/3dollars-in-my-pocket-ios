@@ -1,0 +1,650 @@
+{
+  "contents": [
+    {
+      "store": {
+        "storeType": "USER_STORE",
+        "storeId": "12806244",
+        "isOwner": false,
+        "account": {
+          "accountId": "12504918",
+          "accountType": "USER_ACCOUNT"
+        },
+        "storeName": "TH1485 test store",
+        "rating": 0.0,
+        "address": {
+          "fullAddress": "서울특별시 서초구 서초동 1373"
+        },
+        "location": {
+          "latitude": 37.4979,
+          "longitude": 127.0276
+        },
+        "categories": [
+          {
+            "category": "ETC",
+            "categoryId": "ETC",
+            "name": "기타",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-etc.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/etc%403x.png?version=1",
+            "description": "식사는 없어 배고파도 음료도 없어 목말라도",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "KKOCHI",
+            "categoryId": "KKOCHI",
+            "name": "꼬치",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_dalgkkochi.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_dalgkkochi_3x.png?version=1",
+            "description": "꼬치꼬치 캐묻지마 ♥",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "BUNGEOPPANG",
+            "categoryId": "BUNGEOPPANG",
+            "name": "붕어빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_bungeoppang.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_bungeoppang_3x.png?version=1",
+            "description": "붕어빵 만나기 30초 전",
+            "classification": {
+              "type": "TREND_SNACKS",
+              "description": "✨트렌드 간식",
+              "priority": 1
+            },
+            "isNew": false
+          },
+          {
+            "category": "KOREAN_FAST_FOOD",
+            "categoryId": "KOREAN_FAST_FOOD",
+            "name": "분식",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_3x_tteogbokki.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_tteogbokki_3x.png?version=1",
+            "description": "커플 지옥 김밥 천국",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "HOTTEOK",
+            "categoryId": "HOTTEOK",
+            "name": "호떡",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_hodduck.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_hodduck_3x.png?version=1",
+            "description": "호떡아 기다려",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          }
+        ],
+        "representativeImages": [],
+        "isDeleted": false,
+        "activitiesStatus": "RECENT_ACTIVITY",
+        "createdAt": "2026-10-18T00:13:59",
+        "updatedAt": "2026-10-18T00:16:08"
+      },
+      "marker": {
+        "selected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_fire_focused_27.png",
+          "width": 38,
+          "height": 48
+        },
+        "unselected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_fire_unfocused_27.png",
+          "width": 38,
+          "height": 48
+        }
+      },
+      "openStatus": {
+        "status": "UNKNOWN",
+        "isOpening": false,
+        "operatingStatus": "UNKNOWN"
+      },
+      "distanceM": 0,
+      "extra": {
+        "reviewsCount": 0,
+        "rating": 0.0,
+        "visitCounts": {
+          "existsCounts": 0,
+          "notExistsCounts": 0,
+          "isCertified": false
+        },
+        "tags": {
+          "isNew": false,
+          "hasIssuableCoupon": false,
+          "isVerifiedStore": false
+        }
+      }
+    },
+    {
+      "store": {
+        "storeType": "USER_STORE",
+        "storeId": "12804902",
+        "isOwner": false,
+        "account": {
+          "accountId": "623",
+          "accountType": "USER_ACCOUNT"
+        },
+        "storeName": "1061-3",
+        "rating": 0.0,
+        "address": {
+          "fullAddress": "서울특별시 서초구 서초동 1373"
+        },
+        "location": {
+          "latitude": 37.4979,
+          "longitude": 127.0276
+        },
+        "categories": [
+          {
+            "category": "BUTTER_RICE_CAKE",
+            "categoryId": "BUTTER_RICE_CAKE",
+            "name": "버터떡",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dbutter.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dbutter.png",
+            "description": "상하이 버터떡~",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "DUBAI_CHEWY_COOKIE",
+            "categoryId": "DUBAI_CHEWY_COOKIE",
+            "name": "두쫀쿠",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-duzzonku.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/app/marker/icon_menu_24pt%3Ddubai.png",
+            "description": "두바이 쫀득 쿠키~",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "SALT_BREAD",
+            "categoryId": "SALT_BREAD",
+            "name": "소금빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-saltbread.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dsaltbread.png",
+            "description": "소금빵",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "FROZEN_YOGURT",
+            "categoryId": "FROZEN_YOGURT",
+            "name": "요거트아이스크림",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-yoguarticecream.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dyogurt.png",
+            "description": "요거트아이스크림",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "BUNGEOPPANG",
+            "categoryId": "BUNGEOPPANG",
+            "name": "붕어빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_bungeoppang.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_bungeoppang_3x.png?version=1",
+            "description": "붕어빵 만나기 30초 전",
+            "classification": {
+              "type": "TREND_SNACKS",
+              "description": "✨트렌드 간식",
+              "priority": 1
+            },
+            "isNew": false
+          },
+          {
+            "category": "HOTTEOK",
+            "categoryId": "HOTTEOK",
+            "name": "호떡",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_hodduck.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_hodduck_3x.png?version=1",
+            "description": "호떡아 기다려",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "TAKOYAKI",
+            "categoryId": "TAKOYAKI",
+            "name": "문어빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_takoyaki.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_takoyaki_3x.png?version=1",
+            "description": "문어빵 다 내꺼야",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "GYERANPPANG",
+            "categoryId": "GYERANPPANG",
+            "name": "계란빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_gyeranppang.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_gyeranppang_3x.png?version=1",
+            "description": "계란빵, 내 입으로",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "GUNGOGUMA",
+            "categoryId": "GUNGOGUMA",
+            "name": "군고구마",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_gungoguma.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_gungoguma_3x.png?version=1",
+            "description": "널 생각하면 목이막혀,\n군고구마",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "CAFE",
+            "categoryId": "CAFE",
+            "name": "카페/디저트",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_3x_cake.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_cake_3x.png?version=1",
+            "description": "현대인의 필수 영양소 카페인",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          }
+        ],
+        "representativeImages": [],
+        "isDeleted": false,
+        "activitiesStatus": "NO_RECENT_ACTIVITY",
+        "createdAt": "2026-07-05T14:46:15",
+        "updatedAt": "2026-07-05T14:46:15"
+      },
+      "marker": {
+        "selected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_focused_31.png",
+          "width": 32,
+          "height": 40
+        },
+        "unselected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_unfocused_31.png",
+          "width": 28,
+          "height": 28
+        }
+      },
+      "openStatus": {
+        "status": "UNKNOWN",
+        "isOpening": false,
+        "operatingStatus": "UNKNOWN"
+      },
+      "distanceM": 0,
+      "extra": {
+        "reviewsCount": 0,
+        "rating": 0.0,
+        "visitCounts": {
+          "existsCounts": 0,
+          "notExistsCounts": 0,
+          "isCertified": false
+        },
+        "tags": {
+          "isNew": false,
+          "hasIssuableCoupon": false,
+          "isVerifiedStore": false
+        }
+      }
+    },
+    {
+      "store": {
+        "storeType": "USER_STORE",
+        "storeId": "12804901",
+        "isOwner": false,
+        "account": {
+          "accountId": "623",
+          "accountType": "USER_ACCOUNT"
+        },
+        "storeName": "1061-2",
+        "rating": 0.0,
+        "address": {
+          "fullAddress": "서울특별시 서초구 서초동 1373"
+        },
+        "location": {
+          "latitude": 37.4979,
+          "longitude": 127.0276
+        },
+        "categories": [
+          {
+            "category": "BUTTER_RICE_CAKE",
+            "categoryId": "BUTTER_RICE_CAKE",
+            "name": "버터떡",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dbutter.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dbutter.png",
+            "description": "상하이 버터떡~",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "DUBAI_CHEWY_COOKIE",
+            "categoryId": "DUBAI_CHEWY_COOKIE",
+            "name": "두쫀쿠",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-duzzonku.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/app/marker/icon_menu_24pt%3Ddubai.png",
+            "description": "두바이 쫀득 쿠키~",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "SALT_BREAD",
+            "categoryId": "SALT_BREAD",
+            "name": "소금빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-saltbread.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dsaltbread.png",
+            "description": "소금빵",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "FROZEN_YOGURT",
+            "categoryId": "FROZEN_YOGURT",
+            "name": "요거트아이스크림",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-yoguarticecream.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dyogurt.png",
+            "description": "요거트아이스크림",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "BUNGEOPPANG",
+            "categoryId": "BUNGEOPPANG",
+            "name": "붕어빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_bungeoppang.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_bungeoppang_3x.png?version=1",
+            "description": "붕어빵 만나기 30초 전",
+            "classification": {
+              "type": "TREND_SNACKS",
+              "description": "✨트렌드 간식",
+              "priority": 1
+            },
+            "isNew": false
+          },
+          {
+            "category": "HOTTEOK",
+            "categoryId": "HOTTEOK",
+            "name": "호떡",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_hodduck.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_hodduck_3x.png?version=1",
+            "description": "호떡아 기다려",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "TAKOYAKI",
+            "categoryId": "TAKOYAKI",
+            "name": "문어빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_takoyaki.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_takoyaki_3x.png?version=1",
+            "description": "문어빵 다 내꺼야",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "GYERANPPANG",
+            "categoryId": "GYERANPPANG",
+            "name": "계란빵",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_gyeranppang.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_gyeranppang_3x.png?version=1",
+            "description": "계란빵, 내 입으로",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "GUNGOGUMA",
+            "categoryId": "GUNGOGUMA",
+            "name": "군고구마",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1_gungoguma.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_gungoguma_3x.png?version=1",
+            "description": "널 생각하면 목이막혀,\n군고구마",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "CAFE",
+            "categoryId": "CAFE",
+            "name": "카페/디저트",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_3x_cake.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_cake_3x.png?version=1",
+            "description": "현대인의 필수 영양소 카페인",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          }
+        ],
+        "representativeImages": [],
+        "isDeleted": false,
+        "activitiesStatus": "NO_RECENT_ACTIVITY",
+        "createdAt": "2026-07-05T13:38:31",
+        "updatedAt": "2026-07-05T13:38:31"
+      },
+      "marker": {
+        "selected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_focused_31.png",
+          "width": 32,
+          "height": 40
+        },
+        "unselected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_unfocused_31.png",
+          "width": 28,
+          "height": 28
+        }
+      },
+      "openStatus": {
+        "status": "UNKNOWN",
+        "isOpening": false,
+        "operatingStatus": "UNKNOWN"
+      },
+      "distanceM": 0,
+      "extra": {
+        "reviewsCount": 0,
+        "rating": 0.0,
+        "visitCounts": {
+          "existsCounts": 0,
+          "notExistsCounts": 0,
+          "isCertified": false
+        },
+        "tags": {
+          "isNew": false,
+          "hasIssuableCoupon": false,
+          "isVerifiedStore": false
+        }
+      }
+    },
+    {
+      "store": {
+        "storeType": "USER_STORE",
+        "storeId": "12804900",
+        "isOwner": false,
+        "account": {
+          "accountId": "623",
+          "accountType": "USER_ACCOUNT"
+        },
+        "storeName": "쏘1061-ㅆㄸㄴㅆ-ㄴ썎ㄸ-ㅇ딛ㅅㄷ-ㅡㄷ",
+        "rating": 0.0,
+        "address": {
+          "fullAddress": "서울특별시 서초구 서초동 1373"
+        },
+        "location": {
+          "latitude": 37.4979,
+          "longitude": 127.0276
+        },
+        "categories": [
+          {
+            "category": "FROZEN_YOGURT",
+            "categoryId": "FROZEN_YOGURT",
+            "name": "요거트아이스크림",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-yoguarticecream.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_24pt%3Dyogurt.png",
+            "description": "요거트아이스크림",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "DUBAI_CHEWY_COOKIE",
+            "categoryId": "DUBAI_CHEWY_COOKIE",
+            "name": "두쫀쿠",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-duzzonku.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/app/marker/icon_menu_24pt%3Ddubai.png",
+            "description": "두바이 쫀득 쿠키~",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "CAFE",
+            "categoryId": "CAFE",
+            "name": "카페/디저트",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/icon_menu_3x_cake.png?version=1",
+            "disableImageUrl": "https://storage.threedollars.co.kr/menu/v4/disable_cake_3x.png?version=1",
+            "description": "현대인의 필수 영양소 카페인",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          },
+          {
+            "category": "CHICKEN",
+            "categoryId": "CHICKEN",
+            "name": "전기통닭",
+            "imageUrl": "https://storage.threedollars.co.kr/menu/v1-chicken.png",
+            "disableImageUrl": "https://storage.threedollars.co.kr/boss/store-menu/v1/v1-e4da86e3-b045-49fb-89c8-9c962a2b55c5.png",
+            "description": "한 입에 찌릿찌릿",
+            "classification": {
+              "type": "SNACKS",
+              "description": "간식",
+              "priority": 2
+            },
+            "isNew": false
+          }
+        ],
+        "representativeImages": [],
+        "isDeleted": false,
+        "activitiesStatus": "NO_RECENT_ACTIVITY",
+        "createdAt": "2026-07-05T13:35:39",
+        "updatedAt": "2026-07-05T13:35:39"
+      },
+      "marker": {
+        "selected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_focused_30.png",
+          "width": 32,
+          "height": 40
+        },
+        "unselected": {
+          "imageUrl": "https://storage.threedollars.co.kr/app/marker/boss_mappin_unfocused_30.png",
+          "width": 28,
+          "height": 28
+        }
+      },
+      "openStatus": {
+        "status": "UNKNOWN",
+        "isOpening": false,
+        "operatingStatus": "UNKNOWN"
+      },
+      "distanceM": 0,
+      "extra": {
+        "reviewsCount": 0,
+        "rating": 0.0,
+        "visitCounts": {
+          "existsCounts": 0,
+          "notExistsCounts": 0,
+          "isCertified": false
+        },
+        "tags": {
+          "isNew": false,
+          "hasIssuableCoupon": false,
+          "isVerifiedStore": false
+        }
+      }
+    }
+  ],
+  "cursor": {
+    "nextCursor": "GM3S4NBZG44TUORRGI3S4MBSG43DUORQFYZTUORQFYYDUORRGI4DANBZGAYA====",
+    "hasMore": true
+  }
+}
