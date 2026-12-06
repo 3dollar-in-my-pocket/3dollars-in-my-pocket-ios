@@ -220,12 +220,15 @@ final class HomeView: BaseView {
         DispatchQueue.global().async { [weak self] in
             guard let data = try? Data(contentsOf: url),
                   let image = UIImage(data: data) else { return }
-            let advertisement = LocationAdvertisementIcon(
+            let advertisement = TrimmedOverlayImage(
                 image: image,
                 serverWidth: serverWidth,
                 serverHeight: serverHeight
             )
-            let marker = LocationAdvertisementMarker(advertisement: advertisement, locationDot: locationDot)
+            let marker = LocationAdvertisementMarker(
+                advertisement: advertisement,
+                locationDot: TrimmedOverlayImage(image: locationDot)
+            )
 
             DispatchQueue.main.async {
                 self?.mapView.locationOverlay.applyAdvertisementMarker(marker)

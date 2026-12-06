@@ -8,15 +8,20 @@ struct LocationAdvertisementMarkerLayout: Equatable {
     let locationDotFrame: CGRect
     let anchor: CGPoint
 
-    init(advertisementSize: CGSize, advertisementAnchor: CGPoint, locationDotSize: CGSize) {
+    init(
+        advertisementSize: CGSize,
+        advertisementAnchor: CGPoint,
+        locationDotSize: CGSize,
+        locationDotAnchor: CGPoint
+    ) {
         let locationPoint = CGPoint(
             x: advertisementSize.width * advertisementAnchor.x,
             y: advertisementSize.height * advertisementAnchor.y
         )
         let advertisementRect = CGRect(origin: .zero, size: advertisementSize)
         let locationDotRect = CGRect(
-            x: locationPoint.x - locationDotSize.width / 2,
-            y: locationPoint.y - locationDotSize.height / 2,
+            x: locationPoint.x - locationDotSize.width * locationDotAnchor.x,
+            y: locationPoint.y - locationDotSize.height * locationDotAnchor.y,
             width: locationDotSize.width,
             height: locationDotSize.height
         )
@@ -36,15 +41,12 @@ struct LocationAdvertisementMarker {
     let image: UIImage
     let layout: LocationAdvertisementMarkerLayout
 
-    init(advertisement: LocationAdvertisementIcon, locationDot: UIImage) {
-        let advertisementSize = CGSize(
-            width: advertisement.layout.size.width > 0 ? advertisement.layout.size.width : advertisement.image.size.width,
-            height: advertisement.layout.size.height > 0 ? advertisement.layout.size.height : advertisement.image.size.height
-        )
+    init(advertisement: TrimmedOverlayImage, locationDot: TrimmedOverlayImage) {
         let layout = LocationAdvertisementMarkerLayout(
-            advertisementSize: advertisementSize,
+            advertisementSize: advertisement.displaySize,
             advertisementAnchor: advertisement.layout.anchor,
-            locationDotSize: locationDot.size
+            locationDotSize: locationDot.displaySize,
+            locationDotAnchor: locationDot.layout.anchor
         )
         let format = UIGraphicsImageRendererFormat.preferred()
         format.opaque = false
@@ -52,7 +54,7 @@ struct LocationAdvertisementMarker {
         self.layout = layout
         self.image = UIGraphicsImageRenderer(size: layout.canvasSize, format: format).image { _ in
             advertisement.image.draw(in: layout.advertisementFrame)
-            locationDot.draw(in: layout.locationDotFrame)
+            locationDot.image.draw(in: layout.locationDotFrame)
         }
     }
 }

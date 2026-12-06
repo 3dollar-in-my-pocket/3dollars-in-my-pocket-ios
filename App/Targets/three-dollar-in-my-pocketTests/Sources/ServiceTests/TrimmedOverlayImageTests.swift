@@ -3,7 +3,7 @@ import XCTest
 
 @testable import Home
 
-final class LocationAdvertisementIconTests: XCTestCase {
+final class TrimmedOverlayImageTests: XCTestCase {
     private let pixelSize = CGSize(width: 500, height: 545)
     private let speechBubbleBounds = CGRect(x: 10, y: 32, width: 480, height: 244)
     private let serverWidth: CGFloat = 90
@@ -45,7 +45,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
     func test_TH1662_TC6_아이콘을만들면_이미지가불투명영역크기로잘리고_서버크기비율로줄어든다() {
         let image = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: CGRect(x: 2, y: 3, width: 4, height: 8))
 
-        let icon = LocationAdvertisementIcon(image: image, serverWidth: 5, serverHeight: 10)
+        let icon = TrimmedOverlayImage(image: image, serverWidth: 5, serverHeight: 10)
 
         XCTAssertEqual(icon.image.cgImage?.width, 4)
         XCTAssertEqual(icon.image.cgImage?.height, 8)
@@ -57,7 +57,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
         let image = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: CGRect(x: 2, y: 3, width: 4, height: 5))
         let cgImage = try XCTUnwrap(image.cgImage)
 
-        let bounds = LocationAdvertisementIcon.opaqueBounds(of: cgImage)
+        let bounds = TrimmedOverlayImage.opaqueBounds(of: cgImage)
 
         XCTAssertEqual(bounds, CGRect(x: 2, y: 3, width: 4, height: 5))
     }
@@ -65,7 +65,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
     func test_TH1662_TC8_완전히투명한이미지는_자르지않고원본중앙을기준점으로쓴다() {
         let image = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: nil)
 
-        let icon = LocationAdvertisementIcon(image: image, serverWidth: 30, serverHeight: 60)
+        let icon = TrimmedOverlayImage(image: image, serverWidth: 30, serverHeight: 60)
 
         XCTAssertNil(icon.layout.cropRect)
         XCTAssertEqual(icon.image.cgImage?.width, 10)
@@ -79,7 +79,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
         let cgImage = try XCTUnwrap(upright.cgImage)
         let rotated = UIImage(cgImage: cgImage, scale: 1, orientation: .right)
 
-        let icon = LocationAdvertisementIcon(image: rotated, serverWidth: 30, serverHeight: 60)
+        let icon = TrimmedOverlayImage(image: rotated, serverWidth: 30, serverHeight: 60)
 
         XCTAssertNil(icon.layout.cropRect)
         XCTAssertTrue(icon.image === rotated)
@@ -88,7 +88,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
     }
 
     func test_TH1662_TC8_서버크기가없으면_표시크기를0으로두어_이미지크기를쓴다() {
-        let layout = LocationAdvertisementIconLayout(
+        let layout = TrimmedOverlayImageLayout(
             pixelSize: pixelSize,
             opaqueBounds: speechBubbleBounds,
             serverWidth: nil,
@@ -100,7 +100,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
     }
 
     func test_TH1662_TC8_서버크기가한쪽만있으면_있는축만비율로줄이고없는축은0이다() {
-        let layout = LocationAdvertisementIconLayout(
+        let layout = TrimmedOverlayImageLayout(
             pixelSize: pixelSize,
             opaqueBounds: speechBubbleBounds,
             serverWidth: serverWidth,
@@ -111,8 +111,8 @@ final class LocationAdvertisementIconTests: XCTestCase {
         XCTAssertEqual(layout.size.height, 0)
     }
 
-    private func makeLayout(opaqueBounds: CGRect) -> LocationAdvertisementIconLayout {
-        LocationAdvertisementIconLayout(
+    private func makeLayout(opaqueBounds: CGRect) -> TrimmedOverlayImageLayout {
+        TrimmedOverlayImageLayout(
             pixelSize: pixelSize,
             opaqueBounds: opaqueBounds,
             serverWidth: serverWidth,
@@ -121,7 +121,7 @@ final class LocationAdvertisementIconTests: XCTestCase {
     }
 
     private func assertSameScreenPosition(
-        _ layout: LocationAdvertisementIconLayout,
+        _ layout: TrimmedOverlayImageLayout,
         visibleBounds: CGRect,
         file: StaticString = #filePath,
         line: UInt = #line

@@ -8,7 +8,8 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
         let layout = LocationAdvertisementMarkerLayout(
             advertisementSize: CGSize(width: 80, height: 40),
             advertisementAnchor: CGPoint(x: 0.5, y: 1),
-            locationDotSize: CGSize(width: 20, height: 20)
+            locationDotSize: CGSize(width: 20, height: 20),
+            locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
         )
 
         XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 50))
@@ -21,7 +22,8 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
         let layout = LocationAdvertisementMarkerLayout(
             advertisementSize: CGSize(width: 40, height: 40),
             advertisementAnchor: CGPoint(x: 0, y: 0.5),
-            locationDotSize: CGSize(width: 20, height: 20)
+            locationDotSize: CGSize(width: 20, height: 20),
+            locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
         )
 
         XCTAssertEqual(layout.canvasSize, CGSize(width: 50, height: 40))
@@ -31,7 +33,7 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
     }
 
     func test_TH1662_TC9_합친마커의광고위치는_점기준으로자르기전광고와같다() {
-        let advertisementLayout = LocationAdvertisementIconLayout(
+        let advertisementLayout = TrimmedOverlayImageLayout(
             pixelSize: CGSize(width: 500, height: 545),
             opaqueBounds: CGRect(x: 10, y: 32, width: 480, height: 244),
             serverWidth: 90,
@@ -40,7 +42,8 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
         let layout = LocationAdvertisementMarkerLayout(
             advertisementSize: advertisementLayout.size,
             advertisementAnchor: advertisementLayout.anchor,
-            locationDotSize: CGSize(width: 22, height: 22)
+            locationDotSize: CGSize(width: 22, height: 22),
+            locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
         )
         let locationPoint = CGPoint(
             x: layout.anchor.x * layout.canvasSize.width,
@@ -58,17 +61,46 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
         XCTAssertEqual(layout.locationDotFrame.midY, locationPoint.y, accuracy: 0.0001)
     }
 
+    func test_TH1662_TC9_점의기준점이중앙이아니면_점중심이아니라기준점을위치에맞춘다() {
+        let layout = LocationAdvertisementMarkerLayout(
+            advertisementSize: CGSize(width: 80, height: 40),
+            advertisementAnchor: CGPoint(x: 0.5, y: 1),
+            locationDotSize: CGSize(width: 20, height: 30),
+            locationDotAnchor: CGPoint(x: 0.5, y: 0.25)
+        )
+
+        XCTAssertEqual(layout.locationDotFrame, CGRect(x: 30, y: 32.5, width: 20, height: 30))
+        XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 62.5))
+        XCTAssertEqual(layout.anchor.y, 40 / 62.5, accuracy: 0.0001)
+    }
+
     func test_TH1662_TC9_서버크기가없으면_자른광고이미지크기로합친다() {
         let advertisementImage = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: CGRect(x: 0, y: 0, width: 10, height: 20))
-        let advertisement = LocationAdvertisementIcon(image: advertisementImage, serverWidth: nil, serverHeight: nil)
+        let advertisement = TrimmedOverlayImage(image: advertisementImage)
         let locationDot = makeImage(size: CGSize(width: 4, height: 4), opaqueRect: CGRect(x: 0, y: 0, width: 4, height: 4))
 
-        let marker = LocationAdvertisementMarker(advertisement: advertisement, locationDot: locationDot)
+        let marker = LocationAdvertisementMarker(
+            advertisement: advertisement,
+            locationDot: TrimmedOverlayImage(image: locationDot)
+        )
 
         XCTAssertEqual(marker.layout.advertisementFrame.size, CGSize(width: 10, height: 20))
         XCTAssertEqual(marker.layout.canvasSize, CGSize(width: 10, height: 20))
         XCTAssertEqual(marker.image.size, CGSize(width: 10, height: 20))
         XCTAssertEqual(marker.layout.anchor, CGPoint(x: 0.5, y: 0.5))
+    }
+
+    func test_TH1662_TC5_점이미지의투명여백은_잘라서합쳐_광고아래로터치영역이늘어나지않는다() {
+        let advertisementImage = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: CGRect(x: 0, y: 0, width: 10, height: 20))
+        let paddedLocationDot = makeImage(size: CGSize(width: 40, height: 40), opaqueRect: CGRect(x: 18, y: 18, width: 4, height: 4))
+
+        let marker = LocationAdvertisementMarker(
+            advertisement: TrimmedOverlayImage(image: advertisementImage),
+            locationDot: TrimmedOverlayImage(image: paddedLocationDot)
+        )
+
+        XCTAssertEqual(marker.layout.locationDotFrame, CGRect(x: 3, y: 8, width: 4, height: 4))
+        XCTAssertEqual(marker.layout.canvasSize, CGSize(width: 10, height: 20))
     }
 
     private func makeImage(size: CGSize, opaqueRect: CGRect) -> UIImage {

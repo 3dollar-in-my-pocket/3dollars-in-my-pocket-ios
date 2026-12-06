@@ -1,6 +1,6 @@
 import UIKit
 
-struct LocationAdvertisementIconLayout: Equatable {
+struct TrimmedOverlayImageLayout: Equatable {
     static let untrimmedAnchor = CGPoint(x: 0.5, y: 0.5)
 
     let cropRect: CGRect?
@@ -38,12 +38,19 @@ struct LocationAdvertisementIconLayout: Equatable {
     }
 }
 
-struct LocationAdvertisementIcon {
+struct TrimmedOverlayImage {
     let image: UIImage
-    let layout: LocationAdvertisementIconLayout
+    let layout: TrimmedOverlayImageLayout
 
-    init(image: UIImage, serverWidth: CGFloat?, serverHeight: CGFloat?) {
-        let untrimmedLayout = LocationAdvertisementIconLayout(
+    var displaySize: CGSize {
+        CGSize(
+            width: layout.size.width > 0 ? layout.size.width : image.size.width,
+            height: layout.size.height > 0 ? layout.size.height : image.size.height
+        )
+    }
+
+    init(image: UIImage, serverWidth: CGFloat? = nil, serverHeight: CGFloat? = nil) {
+        let untrimmedLayout = TrimmedOverlayImageLayout(
             pixelSize: .zero,
             opaqueBounds: nil,
             serverWidth: serverWidth,
@@ -56,7 +63,7 @@ struct LocationAdvertisementIcon {
             return
         }
 
-        let layout = LocationAdvertisementIconLayout(
+        let layout = TrimmedOverlayImageLayout(
             pixelSize: CGSize(width: cgImage.width, height: cgImage.height),
             opaqueBounds: Self.opaqueBounds(of: cgImage),
             serverWidth: serverWidth,
