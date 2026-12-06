@@ -15,7 +15,6 @@ enum StoreApi {
     case fetchStorePhotos(storeId: Int, cursor: String?)
     case editReview(reviewId: Int, input: EditReviewRequestInput)
     case deletePhoto(photoId: Int)
-    case existsFeedbackOnDateByAccount(storeId: Int)
     case fetchStore(input: FetchStoreInput)
     case patchStore(storeId: String, input: UserStorePatchRequestV3)
     case fetchDisplayItems(storeId: Int, itemTypes: [StoreDisplayItemType])
@@ -55,8 +54,6 @@ extension StoreApi: RequestType {
         case .editReview(_, let input):
             return input
         case .deletePhoto:
-            return nil
-        case .existsFeedbackOnDateByAccount:
             return nil
         case .fetchStore(let input):
             return ["includes": input.includes]
@@ -103,8 +100,6 @@ extension StoreApi: RequestType {
             return .put
         case .deletePhoto:
             return .delete
-        case .existsFeedbackOnDateByAccount:
-            return .get
         case .fetchStore:
             return .get
         case .patchStore:
@@ -145,8 +140,6 @@ extension StoreApi: RequestType {
         case .editReview(_, let input):
             return .custom(["X-Nonce-Token": input.nonceToken])
         case .deletePhoto:
-            return .json
-        case .existsFeedbackOnDateByAccount:
             return .json
         case .fetchStore:
             return .location
@@ -195,8 +188,6 @@ extension StoreApi: RequestType {
             return "/api/v2/store/review/\(reviewId)"
         case .deletePhoto(let photoId):
             return "/api/v2/store/image/\(photoId)"
-        case .existsFeedbackOnDateByAccount(let storeId):
-            return "/api/v1/feedback/STORE/target/\(storeId)/exists"
         case .fetchStore(let input):
             return "/api/v5/store/\(input.storeId)"
         case .patchStore(let storeId, _):
