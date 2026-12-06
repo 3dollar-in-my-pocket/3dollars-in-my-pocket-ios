@@ -75,8 +75,27 @@ public struct HomeFilterCategoryBar: HomeFilterBar {
 
 public struct HomeFilterCurrentCategory: Decodable, Hashable {
     public let fontColor: String
+    public let fontSize: Double?
+    public let fontWeight: Int?
     public let style: SDSurfaceStyle
     public let clickLog: SDClickLog
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.fontColor = try container.decode(String.self, forKey: .fontColor)
+        self.fontSize = try? container.decodeIfPresent(Double.self, forKey: .fontSize)
+        self.fontWeight = try? container.decodeIfPresent(Int.self, forKey: .fontWeight)
+        self.style = try container.decode(SDSurfaceStyle.self, forKey: .style)
+        self.clickLog = try container.decode(SDClickLog.self, forKey: .clickLog)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case fontColor
+        case fontSize
+        case fontWeight
+        case style
+        case clickLog
+    }
 }
 
 public struct HomeFilterRadioBar: HomeFilterBar {
