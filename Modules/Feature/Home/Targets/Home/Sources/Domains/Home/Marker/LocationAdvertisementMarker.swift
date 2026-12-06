@@ -41,7 +41,13 @@ struct LocationAdvertisementMarkerLayout: Equatable {
         self.locationDotFrame = locationDotRect.offsetBy(dx: -canvas.minX, dy: -canvas.minY)
     }
 
-    func containsVisiblePart(_ point: CGPoint, locationPoint: CGPoint, tolerance: CGFloat) -> Bool {
+    func containsVisiblePart(
+        _ point: CGPoint,
+        locationPoint: CGPoint,
+        iconRotationDegrees: CGFloat,
+        tolerance: CGFloat
+    ) -> Bool {
+        let unrotatedPoint = Self.rotate(point, around: locationPoint, degrees: -iconRotationDegrees)
         let canvasOrigin = CGPoint(
             x: locationPoint.x - canvasSize.width * Self.anchor.x,
             y: locationPoint.y - canvasSize.height * Self.anchor.y
@@ -50,8 +56,17 @@ struct LocationAdvertisementMarkerLayout: Equatable {
             frame
                 .offsetBy(dx: canvasOrigin.x, dy: canvasOrigin.y)
                 .insetBy(dx: -tolerance, dy: -tolerance)
-                .contains(point)
+                .contains(unrotatedPoint)
         }
+    }
+
+    private static func rotate(_ point: CGPoint, around center: CGPoint, degrees: CGFloat) -> CGPoint {
+        let radians = degrees * .pi / 180
+        let offset = CGPoint(x: point.x - center.x, y: point.y - center.y)
+        return CGPoint(
+            x: center.x + offset.x * cos(radians) - offset.y * sin(radians),
+            y: center.y + offset.x * sin(radians) + offset.y * cos(radians)
+        )
     }
 }
 

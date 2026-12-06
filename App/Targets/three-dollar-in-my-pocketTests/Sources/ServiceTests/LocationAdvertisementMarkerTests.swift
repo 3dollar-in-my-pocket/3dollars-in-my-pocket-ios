@@ -101,25 +101,56 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
     func test_TH1662_TC4_말풍선이나점을누르면_보이는영역으로판정한다() {
         let locationPoint = CGPoint(x: 200, y: 300)
 
-        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 270), locationPoint: locationPoint, tolerance: 0))
-        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 165, y: 262), locationPoint: locationPoint, tolerance: 0))
-        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 308), locationPoint: locationPoint, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 270), locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 165, y: 262), locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 308), locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
     }
 
     func test_TH1662_TC5_점아래나점옆의투명영역을누르면_보이는영역이아니다() {
         let locationPoint = CGPoint(x: 200, y: 300)
 
-        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 330), locationPoint: locationPoint, tolerance: 0))
-        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 170, y: 305), locationPoint: locationPoint, tolerance: 0))
-        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 255), locationPoint: locationPoint, tolerance: 0))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 330), locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 170, y: 305), locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 255), locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
     }
 
     func test_TH1662_TC5_터치허용반경만큼은_보이는영역바깥도보이는영역으로판정한다() {
         let locationPoint = CGPoint(x: 200, y: 300)
         let justBelowDot = CGPoint(x: 200, y: 311)
 
-        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(justBelowDot, locationPoint: locationPoint, tolerance: 0))
-        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(justBelowDot, locationPoint: locationPoint, tolerance: 2))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(justBelowDot, locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(justBelowDot, locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 2))
+    }
+
+    func test_TH1662_TC4_지도가돌아아이콘이반시계로90도돌면_왼쪽으로돌아간말풍선을눌러야광고로판정한다() {
+        let locationPoint = CGPoint(x: 200, y: 300)
+        let rotatedBubble = CGPoint(x: 170, y: 300)
+        let whereBubbleWasBeforeRotation = CGPoint(x: 200, y: 265)
+
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(rotatedBubble, locationPoint: locationPoint, iconRotationDegrees: -90, tolerance: 0))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(whereBubbleWasBeforeRotation, locationPoint: locationPoint, iconRotationDegrees: -90, tolerance: 0))
+    }
+
+    func test_TH1662_TC5_실제소재크기에서점아래30pt는_SDK터치범위안이지만_보이는영역이아니다() {
+        let advertisementLayout = TrimmedOverlayImageLayout(
+            pixelSize: CGSize(width: 500, height: 545),
+            opaqueBounds: CGRect(x: 10, y: 32, width: 480, height: 244),
+            serverWidth: 90,
+            serverHeight: 98
+        )
+        let layout = LocationAdvertisementMarkerLayout(
+            advertisementSize: advertisementLayout.size,
+            advertisementAnchor: advertisementLayout.anchor,
+            locationDotSize: CGSize(width: 36, height: 36),
+            locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
+        )
+        let locationPoint = CGPoint(x: 200, y: 300)
+        let belowDot = CGPoint(x: 200, y: 330)
+        let bubbleTop = CGPoint(x: 200, y: 262)
+
+        XCTAssertGreaterThan(layout.canvasSize.height / 2, 30)
+        XCTAssertFalse(layout.containsVisiblePart(belowDot, locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 2))
+        XCTAssertTrue(layout.containsVisiblePart(bubbleTop, locationPoint: locationPoint, iconRotationDegrees: 0, tolerance: 2))
     }
 
     private func makeImage(size: CGSize, opaqueRect: CGRect) -> UIImage {

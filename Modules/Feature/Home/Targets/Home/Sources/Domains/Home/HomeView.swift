@@ -235,18 +235,18 @@ final class HomeView: BaseView {
 
             DispatchQueue.main.async {
                 self?.locationAdvertisementLayout = marker.layout
-                self?.mapView.locationOverlay.applyAdvertisementMarker(marker)
-            }
+                self?.mapView.locationOverlay.applyAdvertisementMarker(marker)            }
         }
     }
 
     func isLastTapOnVisibleLocationAdvertisement() -> Bool {
-        guard let layout = locationAdvertisementLayout,
-              let point = mapTouchPointRecorder.lastTouchPoint else { return true }
-        let locationPoint = mapView.projection.point(from: mapView.locationOverlay.location)
+        guard let layout = locationAdvertisementLayout else { return false }
+        guard let point = mapTouchPointRecorder.lastTouchPoint else { return true }
+        let locationOverlay = mapView.locationOverlay
         return layout.containsVisiblePart(
             point,
-            locationPoint: locationPoint,
+            locationPoint: mapView.projection.point(from: locationOverlay.location),
+            iconRotationDegrees: locationOverlay.heading - mapView.cameraPosition.heading,
             tolerance: CGFloat(mapView.pickTolerance)
         )
     }
