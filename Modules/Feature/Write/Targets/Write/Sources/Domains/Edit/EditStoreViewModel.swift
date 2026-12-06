@@ -311,7 +311,7 @@ final class EditStoreViewModel: BaseViewModel, EditStoreViewModelInterface {
         }
         
         if let editedMenus = state.editedMenus,
-           editedMenus.count != state.originalStore.menusV3.count {
+           editedMenus != state.originalStore.menusV3.map({ UserStoreMenuRequestV3(response: $0) }) {
             editedCount += 1
         }
 

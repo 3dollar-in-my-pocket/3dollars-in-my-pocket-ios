@@ -54,6 +54,13 @@ final class MenuFormEditor {
         reloadMenus()
     }
 
+    func moveMenu(_ move: MenuMove) {
+        guard let categoryId = currentCategoryId else { return }
+
+        form.moveMenu(categoryId: categoryId, move: move)
+        reloadMenus()
+    }
+
     func replaceCategories(_ newCategories: [StoreFoodCategoryResponse]) {
         form.replaceCategories(newCategories)
         categories.send(form.categories)
