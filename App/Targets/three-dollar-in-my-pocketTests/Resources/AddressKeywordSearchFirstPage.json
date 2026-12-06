@@ -1,0 +1,97 @@
+{
+  "contents": [
+    {
+      "placeName": "강남역 2호선",
+      "roadAddress": "서울 강남구 강남대로 지하 396",
+      "jibunAddress": "서울 강남구 역삼동 858",
+      "location": {
+        "latitude": 37.49808633653005,
+        "longitude": 127.02800140627488
+      }
+    },
+    {
+      "placeName": "강남역 신분당선",
+      "roadAddress": "서울 강남구 강남대로 지하 396",
+      "jibunAddress": "서울 강남구 역삼동 858",
+      "location": {
+        "latitude": 37.4967771303817,
+        "longitude": 127.028185245594
+      }
+    },
+    {
+      "placeName": "놀숲 강남역점",
+      "roadAddress": "서울 강남구 강남대로98길 17",
+      "jibunAddress": "서울 강남구 역삼동 620-9",
+      "location": {
+        "latitude": 37.50098127819602,
+        "longitude": 127.02796403633766
+      }
+    },
+    {
+      "placeName": "강남역사거리",
+      "jibunAddress": "서울 강남구 역삼동",
+      "location": {
+        "latitude": 37.4979521720737,
+        "longitude": 127.027638348418
+      }
+    },
+    {
+      "placeName": "강남역센트럴푸르지오시티오피스텔",
+      "roadAddress": "서울 강남구 테헤란로4길 6",
+      "jibunAddress": "서울 강남구 역삼동 825-20",
+      "location": {
+        "latitude": 37.49773012417759,
+        "longitude": 127.02929950278187
+      }
+    },
+    {
+      "placeName": "해피니언 강남역 이도점",
+      "roadAddress": "서울 강남구 테헤란로4길 40",
+      "jibunAddress": "서울 강남구 역삼동 826-36",
+      "location": {
+        "latitude": 37.4958178800566,
+        "longitude": 127.03051666296
+      }
+    },
+    {
+      "placeName": "교보문고 강남점",
+      "roadAddress": "서울 서초구 강남대로 465",
+      "jibunAddress": "서울 서초구 서초동 1303-22",
+      "location": {
+        "latitude": 37.503718471783074,
+        "longitude": 127.02416053377571
+      }
+    },
+    {
+      "placeName": "픽닷 강남역점",
+      "roadAddress": "서울 강남구 테헤란로1길 32",
+      "jibunAddress": "서울 강남구 역삼동 817-6",
+      "location": {
+        "latitude": 37.5003948408836,
+        "longitude": 127.027462827992
+      }
+    },
+    {
+      "placeName": "ZARA 강남 플래그십 스토어",
+      "roadAddress": "서울 서초구 강남대로 459",
+      "jibunAddress": "서울 서초구 서초동 1303-34",
+      "location": {
+        "latitude": 37.50310931700049,
+        "longitude": 127.02452450115518
+      }
+    },
+    {
+      "placeName": "다이소 강남역2호점",
+      "roadAddress": "서울 강남구 테헤란로 109",
+      "jibunAddress": "서울 강남구 역삼동 822-4",
+      "location": {
+        "latitude": 37.49879250087535,
+        "longitude": 127.02893351340299
+      }
+    }
+  ],
+  "cursor": {
+    "nextCursor": "R0k1RFVNSlE=",
+    "hasMore": true
+  }
+}

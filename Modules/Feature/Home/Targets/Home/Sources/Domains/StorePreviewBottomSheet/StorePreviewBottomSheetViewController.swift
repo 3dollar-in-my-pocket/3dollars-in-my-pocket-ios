@@ -45,6 +45,10 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
     private let fullStateOnlyNavigationBar = UIView()
 
+    private let belowChipsCoverWhenCollapsed = StorePreviewCollapsedCoverView()
+
+    private var belowChipsCoverTopConstraint: Constraint?
+
     private let detailNavigationTitleLabel: UILabel = {
         let label = UILabel()
         label.font = Fonts.semiBold.font(size: 16)
@@ -75,9 +79,12 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private var displayItemModalViews: [UIView] = []
     private let skeletonView = StorePreviewSkeletonView()
     private var isLoadingPreview = true
+    private var isCollapsed = false
+    private let edgeSwipeCloseGesture = LeftEdgeSwipeCloseGesture()
 
     var onRequestExpandPanel: (() -> Void)?
     var onRequestCollapsePanel: (() -> Void)?
+    var onRequestRestoreFromCollapsed: (() -> Void)?
     var onRequestTrackDetailScroll: ((UIScrollView) -> Void)?
     var onRequestPresentVisit: ((Int) -> Void)?
     var onRequestPresentReviewWrite: ((Int, String?) -> Void)?
@@ -87,7 +94,7 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     var onRequestAddPhoto: ((Int) -> Void)?
     var onRequestClose: (() -> Void)?
     var onMarkersLoaded: (([HomeListCardMarker]) -> Void)?
-    var onContentHeightChanged: ((_ height: CGFloat, _ isPeekingNextSection: Bool) -> Void)?
+    var onContentHeightChanged: ((_ height: CGFloat, _ isPeekingNextSection: Bool, _ collapsedHeight: CGFloat?) -> Void)?
 
     init(viewModel: StorePreviewBottomSheetViewModel) {
         self.viewModel = viewModel
@@ -177,8 +184,25 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private func setupViews() {
         view.backgroundColor = Colors.systemWhite.color
 
-        [sectionsView, skeletonView, loadingOnlyTopButtonStack, detailContainerView, fullStateOnlyNavigationBar]
-            .forEach { view.addSubview($0) }
+        [
+            sectionsView,
+            belowChipsCoverWhenCollapsed,
+            skeletonView,
+            loadingOnlyTopButtonStack,
+            detailContainerView,
+            fullStateOnlyNavigationBar
+        ].forEach { view.addSubview($0) }
+        belowChipsCoverWhenCollapsed.onTap = { [weak self] in
+            self?.onRequestRestoreFromCollapsed?()
+        }
+
+        edgeSwipeCloseGesture.canBegin = { [weak self] in
+            self?.isPanelAtFull.isNot ?? false
+        }
+        edgeSwipeCloseGesture.onClose = { [weak self] in
+            self?.viewModel.input.didTapClose.send(())
+        }
+        view.addGestureRecognizer(edgeSwipeCloseGesture)
 
         loadingOnlyTopButtonStack.addArrangedSubview(saveButton)
         loadingOnlyTopButtonStack.addArrangedSubview(closeButton)
@@ -209,6 +233,11 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
 
         sectionsView.snp.makeConstraints {
             $0.top.equalToSuperview().offset(Layout.grabberAreaHeight)
+            $0.leading.trailing.bottom.equalToSuperview()
+        }
+
+        belowChipsCoverWhenCollapsed.snp.makeConstraints {
+            belowChipsCoverTopConstraint = $0.top.equalToSuperview().constraint
             $0.leading.trailing.bottom.equalToSuperview()
         }
 
@@ -250,6 +279,10 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     private func bindSectionsViewToCurrentViewModel() {
         sectionsView.onEvent = { [weak self] event in
             guard let self else { return }
+            if self.isCollapsed, Self.restoresFromCollapsed(event) {
+                self.onRequestRestoreFromCollapsed?()
+                return
+            }
             switch event {
             case .tapActionBar(let index):
                 self.viewModel.input.didTapActionBar.send(index)
@@ -271,7 +304,15 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         }
         sectionsView.onContentHeightChanged = { [weak self] height in
             guard let self, height > 0 else { return }
-            self.onContentHeightChanged?(Layout.grabberAreaHeight + height, self.sectionsView.isPeekingNextSection)
+            let collapsedHeight = self.sectionsView.collapsedContentHeight.map { Layout.grabberAreaHeight + $0 }
+            if let collapsedHeight {
+                self.belowChipsCoverTopConstraint?.update(offset: collapsedHeight)
+            }
+            self.onContentHeightChanged?(
+                Layout.grabberAreaHeight + height,
+                self.sectionsView.isPeekingNextSection,
+                collapsedHeight
+            )
         }
     }
 
@@ -415,6 +456,8 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
     }
 
     func didReachFullState() {
+        isCollapsed = false
+        belowChipsCoverWhenCollapsed.setVisible(false)
         isPanelAtFull = true
         beginExpandingToFull()
         trackDetailScrollIfNeeded()
@@ -426,7 +469,15 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         displayItemModalViews.removeAll()
     }
 
+    func didReachCollapsedState() {
+        didReachTipState()
+        isCollapsed = true
+        belowChipsCoverWhenCollapsed.setVisible(true)
+    }
+
     func didReachTipState() {
+        isCollapsed = false
+        belowChipsCoverWhenCollapsed.setVisible(false)
         isPanelAtFull = false
         detailContainerView.isHidden = true
         fullStateOnlyNavigationBar.alpha = 0
@@ -479,6 +530,15 @@ final class StorePreviewBottomSheetViewController: BaseViewController {
         isLoadingPreview = false
         updateLoadingState()
         sectionsView.apply(sections)
+    }
+
+    private static func restoresFromCollapsed(_ event: StorePreviewSectionsEvent) -> Bool {
+        switch event {
+        case .tapActionBar, .tapImage, .tapAddPhoto, .tapBody:
+            return true
+        case .tapSave, .tapClose, .clickAd, .impression:
+            return false
+        }
     }
 
     private static func makeIconButton(icon: UIImage) -> UIButton {

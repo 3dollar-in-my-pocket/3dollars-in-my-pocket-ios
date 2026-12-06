@@ -7,6 +7,7 @@ import Log
 extension AddressConfirmBottomSheetViewModel {
     struct Input {
         let didTapConfirm = PassthroughSubject<Void, Never>()
+        let didTapStore = PassthroughSubject<Int, Never>()
     }
     
     struct Output {
@@ -16,8 +17,9 @@ extension AddressConfirmBottomSheetViewModel {
         let route = PassthroughSubject<Route, Never>()
     }
     
-    enum Route {
+    enum Route: Equatable {
         case dismiss
+        case presentStoreDetail(storeId: Int)
     }
     
     struct Config {
@@ -51,6 +53,15 @@ final class AddressConfirmBottomSheetViewModel: BaseViewModel {
             .sink { [weak self] in
                 self?.sendClickConfirmButtonLog()
                 self?.output.route.send(.dismiss)
+            }
+            .store(in: &cancellables)
+
+        input.didTapStore
+            .withUnretained(self)
+            .sink { (owner: AddressConfirmBottomSheetViewModel, index: Int) in
+                guard let store = owner.output.stores[safe: index],
+                      let storeId = Int(store.store.storeId) else { return }
+                owner.output.route.send(.presentStoreDetail(storeId: storeId))
             }
             .store(in: &cancellables)
     }

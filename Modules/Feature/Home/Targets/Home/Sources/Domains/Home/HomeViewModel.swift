@@ -25,6 +25,7 @@ extension HomeViewModel {
         let onInitialMapDistanceReady = PassthroughSubject<Double, Never>()
         let changeMaxDistance = PassthroughSubject<Double, Never>()
         let changeMapLocation = PassthroughSubject<CLLocation, Never>()
+        let didFitFocusBounds = PassthroughSubject<(location: CLLocation, maxDistance: Double), Never>()
         let onTapCategoryFilter = PassthroughSubject<Void, Never>()
         let selectCategory = PassthroughSubject<StoreFoodCategoryResponse?, Never>()
         let onTapOnlyRecentActivity = PassthroughSubject<Void, Never>()
@@ -34,7 +35,7 @@ extension HomeViewModel {
         let onTapActionLink = PassthroughSubject<SDLink, Never>()
         let onTapCloseSelectedCategory = PassthroughSubject<Void, Never>()
         let onTapSearchAddress = PassthroughSubject<Void, Never>()
-        let searchByAddress = PassthroughSubject<PlaceDocument, Never>()
+        let searchByAddress = PassthroughSubject<SearchedPlace, Never>()
         let onTapResearch = PassthroughSubject<Void, Never>()
         let onTapListView = PassthroughSubject<Void, Never>()
         let onTapMarker = PassthroughSubject<Int, Never>()
@@ -97,6 +98,7 @@ extension HomeViewModel {
         var user: UserDetailResponse?
         var hasMovedInitialCamera = false
         var pendingLandingStore: LandingStore?
+        var shouldFitFocusBounds = false
     }
 
     struct DeepLinkParams {
@@ -302,6 +304,16 @@ final class HomeViewModel: BaseViewModel {
             }
             .store(in: &cancellables)
 
+        input.didFitFocusBounds
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, fitted) in
+                owner.state.newCameraPosition = fitted.location
+                owner.state.resultCameraPosition = fitted.location
+                owner.state.newMapMaxDistance = fitted.maxDistance
+                owner.state.mapMaxDistance = fitted.maxDistance
+            }
+            .store(in: &cancellables)
+
         input.onTapCategoryFilter
             .sink(receiveValue: { [weak self] _ in
                 self?.hiddenTooltip()
@@ -392,13 +404,11 @@ final class HomeViewModel: BaseViewModel {
 
         input.searchByAddress
             .withUnretained(self)
-            .sink(receiveValue: { (owner: HomeViewModel, placeDocument: PlaceDocument) in
-                owner.state.address = placeDocument.placeName
-                owner.output.address.send(placeDocument.placeName)
+            .sink(receiveValue: { (owner: HomeViewModel, place: SearchedPlace) in
+                owner.state.address = place.placeName
+                owner.output.address.send(place.placeName)
 
-                let latitude = Double(placeDocument.y) ?? 0
-                let longitude = Double(placeDocument.x) ?? 0
-                let location = CLLocation(latitude: latitude, longitude: longitude)
+                let location = place.location.toCLLocation
                 owner.state.newCameraPosition = location
                 owner.state.resultCameraPosition = location
                 owner.output.isHiddenResearchButton.send(true)
@@ -535,9 +545,10 @@ final class HomeViewModel: BaseViewModel {
                 output.bottomSheetCardsReplaced.send(searchArea)
                 sendListSectionImpressionLog(response.impressionLog)
 
-                if let focusBounds = response.focusBounds {
+                if let focusBounds = response.focusBounds, state.shouldFitFocusBounds {
                     output.focusBounds.send(focusBounds)
                 }
+                state.shouldFitFocusBounds = false
             case .failure(let error):
                 output.route.send(.showErrorAlert(error))
             }
@@ -1091,7 +1102,8 @@ extension HomeViewModel {
 
         mapControlViewModel.output.didChangeFilter
             .withUnretained(self)
-            .sink { (owner: HomeViewModel, _) in
+            .sink { (owner: HomeViewModel, change: HomeMapFilterChange) in
+                owner.state.shouldFitFocusBounds = change == .turnedOn
                 owner.fetchInitialCards()
             }
             .store(in: &cancellables)

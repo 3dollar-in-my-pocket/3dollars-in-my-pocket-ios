@@ -10,6 +10,7 @@ extension MenuExtractionResultViewModel {
         let viewDidLoad = PassthroughSubject<Void, Never>()
         let selectCategory = PassthroughSubject<Int, Never>()
         let didTapAddMenu = PassthroughSubject<Void, Never>()
+        let moveMenu = PassthroughSubject<MenuMove, Never>()
         let didTapRegister = PassthroughSubject<Void, Never>()
     }
 
@@ -79,6 +80,12 @@ final class MenuExtractionResultViewModel: BaseViewModel {
         input.didTapAddMenu
             .sink { [weak self] in
                 self?.editor.addMenu()
+            }
+            .store(in: &cancellables)
+
+        input.moveMenu
+            .sink { [weak self] move in
+                self?.editor.moveMenu(move)
             }
             .store(in: &cancellables)
 

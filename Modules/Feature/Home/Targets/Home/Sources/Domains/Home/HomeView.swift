@@ -172,6 +172,11 @@ final class HomeView: BaseView {
         return boundsLatLngs[0].distance(to: boundsLatLngs[1]) / 3
     }
 
+    var cameraTargetLocation: CLLocation {
+        let target = mapView.cameraPosition.target
+        return CLLocation(latitude: target.lat, longitude: target.lng)
+    }
+
     func moveCamera(
         location: CLLocation,
         zoomLevel: Double? = nil,
@@ -194,7 +199,7 @@ final class HomeView: BaseView {
         }
     }
 
-    func moveCamera(bounds: LocationBoundsResponse) {
+    func moveCamera(bounds: LocationBoundsResponse, completion: (() -> Void)? = nil) {
         let southWest = NMGLatLng(lat: bounds.southWest.latitude, lng: bounds.southWest.longitude)
         let northEast = NMGLatLng(lat: bounds.northEast.latitude, lng: bounds.northEast.longitude)
         let latLngBounds = NMGLatLngBounds(southWest: southWest, northEast: northEast)
@@ -207,7 +212,9 @@ final class HomeView: BaseView {
         let cameraUpdate = NMFCameraUpdate(fit: latLngBounds, paddingInsets: paddingInsets)
 
         cameraUpdate.animation = .easeIn
-        mapView.moveCamera(cameraUpdate)
+        mapView.moveCamera(cameraUpdate) { _ in
+            completion?()
+        }
     }
 
     func setAdvertisementMarker(_ advertisement: AdvertisementResponse) {

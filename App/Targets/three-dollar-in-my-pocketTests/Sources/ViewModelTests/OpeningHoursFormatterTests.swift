@@ -27,6 +27,22 @@ final class OpeningHoursFormatterTests: XCTestCase {
         XCTAssertEqual(text, "오전 10시")
     }
 
+    func test_TH1683_TC13_시간을고른적이없으면_피커는현재시각의정시로열린다() throws {
+        let now = try XCTUnwrap(makeDate(hour: 14, minute: 37))
+
+        let date = OpeningHoursFormatter.defaultPickerDate(now: now)
+
+        let components = Calendar.current.dateComponents([.hour, .minute, .second], from: date)
+        XCTAssertEqual(components.hour, 14)
+        XCTAssertEqual(components.minute, 0)
+        XCTAssertEqual(components.second, 0)
+        XCTAssertEqual(OpeningHoursFormatter.string(from: date), "오후 2시")
+    }
+
+    func test_TH1683_TC13_피커의분단위는_10분이다() {
+        XCTAssertEqual(OpeningHoursFormatter.pickerMinuteInterval, 10)
+    }
+
     private func makeDate(hour: Int, minute: Int) -> Date? {
         Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 4, hour: hour, minute: minute))
     }

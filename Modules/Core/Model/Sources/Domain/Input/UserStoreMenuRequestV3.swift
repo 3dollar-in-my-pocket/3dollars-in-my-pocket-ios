@@ -1,6 +1,6 @@
 import Foundation
 
-public struct UserStoreMenuRequestV3: Encodable {
+public struct UserStoreMenuRequestV3: Encodable, Equatable {
     public var name: String
     public var count: Int?
     public var price: Int?

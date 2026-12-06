@@ -33,6 +33,11 @@ final class HomeFilterCell: BaseCollectionViewCell {
             return measureSizingCell()
         }
 
+        static func selectedCategoryFont(current: HomeFilterCurrentCategory?) -> UIFont {
+            guard let fontSize = current?.fontSize, let fontWeight = current?.fontWeight else { return font }
+            return font.sdFont(size: CGFloat(fontSize), cssWeight: fontWeight)
+        }
+
         private static let sizingCell = HomeFilterCell()
 
         private static func measureSizingCell() -> CGSize {
@@ -156,7 +161,7 @@ final class HomeFilterCell: BaseCollectionViewCell {
     }
 
     func bindSelectedCategory(chip: SDChip, current: HomeFilterCurrentCategory?, onClose: @escaping () -> Void) {
-        titleLabel.font = Layout.font
+        titleLabel.font = Layout.selectedCategoryFont(current: current)
         applyImage(chip.image)
         titleLabel.setSDText(chip.text)
 

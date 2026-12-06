@@ -154,6 +154,10 @@ final class MenuExtractionResultViewController: BaseViewController {
             }
             .store(in: &cancellables)
 
+        contentView.onMoveMenu = { [weak self] move in
+            self?.viewModel.input.moveMenu.send(move)
+        }
+
         contentView.tabView.onSelectCategory = { [weak self] index in
             self?.viewModel.input.selectCategory.send(index)
         }

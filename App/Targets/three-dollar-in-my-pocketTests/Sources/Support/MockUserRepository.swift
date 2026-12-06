@@ -5,6 +5,7 @@ import Networking
 
 final class MockUserRepository: UserRepository {
     var fetchUserResult: Result<UserDetailResponse, Error> = .failure(MockError.notStubbed())
+    private(set) var savedMyPlaces: [(placeType: PlaceType, input: SaveMyPlaceInput)] = []
     var editUserSettingResult: Result<String, Error> = .failure(MockError.notStubbed())
     private(set) var editUserSettingInputs: [UserAccountSettingPatchApiRequestInput] = []
 
@@ -22,7 +23,10 @@ final class MockUserRepository: UserRepository {
     func editUser(input: UserPatchRequestInput) async -> Result<String, Error> { .failure(MockError.notStubbed()) }
     func logout(input: UserLogOutRequestInput) async -> Result<String, Error> { .failure(MockError.notStubbed()) }
     func signout() async -> Result<String, Error> { .failure(MockError.notStubbed()) }
-    func saveMyPlace(placeType: PlaceType, input: SaveMyPlaceInput) async -> Result<Bool, Error> { .failure(MockError.notStubbed()) }
+    func saveMyPlace(placeType: PlaceType, input: SaveMyPlaceInput) async -> Result<Bool, Error> {
+        savedMyPlaces.append((placeType, input))
+        return .failure(MockError.notStubbed())
+    }
     func getMyPlaces(placeType: PlaceType, input: CursorRequestInput) async -> Result<ContentsWithCursorResponse<PlaceResponse>, Error> { .failure(MockError.notStubbed()) }
     func deleteMyPlace(placeType: PlaceType, placeId: String) async -> Result<Bool, Error> { .failure(MockError.notStubbed()) }
     func createRandomName() async -> Result<ContentListUserNameResponse, Error> { .failure(MockError.notStubbed()) }

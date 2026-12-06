@@ -69,13 +69,13 @@ public enum MyPageStrings: Sendable {
     public static let title = MyPageStrings.tr("Localization", "setting.title")
 
     public enum ActivityNotification: Sendable {
-      /// 투표 및 댓글 등 내 활동 알림을 보내드려요
+      /// 내 활동과 관련된 새로운 소식을 알려드려요.
       public static let description = MyPageStrings.tr("Localization", "setting.activity_notification.description")
-      /// 투표 및 댓글 등 활동 알림 수신 거부되었습니다 🙇‍♀️
+      /// 서비스 및 활동 알림 수신 거부되었습니다 🙇‍♀️
       public static let off = MyPageStrings.tr("Localization", "setting.activity_notification.off")
-      /// 투표 및 댓글 등 활동 알림 수신 동의되었습니다 👍
+      /// 서비스 및 활동 알림 수신 동의되었습니다 👍
       public static let on = MyPageStrings.tr("Localization", "setting.activity_notification.on")
-      /// 내 활동 알림
+      /// 서비스 및 활동 알림
       public static let title = MyPageStrings.tr("Localization", "setting.activity_notification.title")
     }
 
@@ -112,13 +112,13 @@ public enum MyPageStrings: Sendable {
     }
 
     public enum MarketingNotification: Sendable {
-      /// 선물 및 이벤트 정보를 가장 먼저 알려드릴게요
+      /// 놓치기 아쉬운 혜택과 이벤트 소식을 알려드려요.
       public static let description = MyPageStrings.tr("Localization", "setting.marketing_notification.description")
-      /// 마케팅 푸시 알림 수신 거부되었습니다 🙇‍♀️
+      /// 혜택 및 이벤트 광고 알림 수신 거부되었습니다 🙇‍♀️
       public static let off = MyPageStrings.tr("Localization", "setting.marketing_notification.off")
-      /// 마케팅 푸시 알림 수신 동의되었습니다 👍
+      /// 혜택 및 이벤트 광고 알림 수신 동의되었습니다 👍
       public static let on = MyPageStrings.tr("Localization", "setting.marketing_notification.on")
-      /// 혜택 및 이벤트 알림
+      /// 혜택 및 이벤트 광고 알림
       public static let title = MyPageStrings.tr("Localization", "setting.marketing_notification.title")
     }
   }

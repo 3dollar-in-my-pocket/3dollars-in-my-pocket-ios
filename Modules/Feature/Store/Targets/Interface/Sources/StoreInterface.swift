@@ -54,6 +54,7 @@ public protocol StorePreviewSectionsViewProtocol: AnyObject where Self: UIView {
     var onEvent: ((StorePreviewSectionsEvent) -> Void)? { get set }
     var onContentHeightChanged: ((CGFloat) -> Void)? { get set }
     var isPeekingNextSection: Bool { get }
+    var collapsedContentHeight: CGFloat? { get }
     func apply(_ sections: [any StoreSectionComponent])
     func setFavorited(_ isFavorited: Bool)
 }

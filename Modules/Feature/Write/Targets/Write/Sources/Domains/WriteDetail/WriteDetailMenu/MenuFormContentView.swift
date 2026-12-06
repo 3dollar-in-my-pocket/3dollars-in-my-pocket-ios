@@ -35,6 +35,13 @@ final class MenuFormContentView: BaseView {
         return stackView
     }()
 
+    private lazy var menuReorderer = MenuDragReorderer(stackView: menuStackView)
+
+    var onMoveMenu: ((MenuMove) -> Void)? {
+        get { menuReorderer.onMove }
+        set { menuReorderer.onMove = newValue }
+    }
+
     private var stickyHeaderHeight: CGFloat {
         MenuCategoryTabView.Layout.height + MenuCategoryView.Layout.height
     }
@@ -104,6 +111,8 @@ final class MenuFormContentView: BaseView {
     func appendMenuView(_ viewModel: MenuInputViewModel) -> UIView {
         let menuView = MenuInputView(viewModel: viewModel)
         menuStackView.addArrangedSubview(menuView)
+        menuReorderer.makeDraggable(handle: menuView.dragHandleView)
+        updateDragHandleVisibility()
         return menuView
     }
 
@@ -117,5 +126,12 @@ final class MenuFormContentView: BaseView {
     func reloadMenus(_ viewModels: [MenuInputViewModel]) {
         menuStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         viewModels.forEach { appendMenuView($0) }
+    }
+
+    private func updateDragHandleVisibility() {
+        let canReorder = menuStackView.arrangedSubviews.count > 1
+        menuStackView.arrangedSubviews
+            .compactMap { $0 as? MenuInputView }
+            .forEach { $0.dragHandleView.isHidden = canReorder.isNot }
     }
 }

@@ -9,7 +9,24 @@ final class MenuInputView: BaseView {
     enum Layout {
         static let height: CGFloat = 140
         static let quantityWidth: CGFloat = 90
+        static let dragHandleIconSize: CGFloat = 20
+        static let dragHandleTouchSize: CGFloat = 36
+        static let dragHandleSymbolName = "line.3.horizontal"
     }
+
+    let dragHandleView: UIView = {
+        let view = UIView()
+        view.isHidden = true
+        return view
+    }()
+
+    private let dragHandleImageView: UIImageView = {
+        let configuration = UIImage.SymbolConfiguration(pointSize: 16, weight: .medium)
+        let imageView = UIImageView(image: UIImage(systemName: Layout.dragHandleSymbolName, withConfiguration: configuration))
+        imageView.tintColor = Colors.gray50.color
+        imageView.contentMode = .center
+        return imageView
+    }()
 
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -69,8 +86,10 @@ final class MenuInputView: BaseView {
     private func setupUI() {
         backgroundColor = Colors.systemWhite.color
         titleLabel.text = Strings.WriteDetailMenu.Menu.titleFormat(viewModel.output.index + 1)
+        dragHandleView.addSubview(dragHandleImageView)
         addSubViews([
             titleLabel,
+            dragHandleView,
             deleteButton,
             nameField,
             quantityField,
@@ -80,7 +99,7 @@ final class MenuInputView: BaseView {
         titleLabel.snp.makeConstraints {
             $0.leading.equalToSuperview().offset(20)
             $0.top.equalToSuperview()
-            $0.trailing.lessThanOrEqualTo(deleteButton.snp.leading).offset(-8)
+            $0.trailing.lessThanOrEqualTo(dragHandleView.snp.leading).offset(-8)
             $0.height.equalTo(20)
         }
 
@@ -88,6 +107,17 @@ final class MenuInputView: BaseView {
             $0.trailing.equalToSuperview().offset(-20)
             $0.centerY.equalTo(titleLabel)
             $0.height.equalTo(20)
+        }
+
+        dragHandleView.snp.makeConstraints {
+            $0.trailing.equalTo(deleteButton.snp.leading).offset(-4)
+            $0.centerY.equalTo(titleLabel)
+            $0.size.equalTo(Layout.dragHandleTouchSize)
+        }
+
+        dragHandleImageView.snp.makeConstraints {
+            $0.center.equalToSuperview()
+            $0.size.equalTo(Layout.dragHandleIconSize)
         }
 
         nameField.snp.makeConstraints {
