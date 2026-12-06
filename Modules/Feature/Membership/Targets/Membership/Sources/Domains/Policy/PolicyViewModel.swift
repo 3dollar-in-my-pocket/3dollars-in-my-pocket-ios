@@ -96,12 +96,11 @@ final class PolicyViewModel: Common.BaseViewModel {
     
     private func changeMarketingConsent(isMarketingOn: Bool) {
         Task {
-            let marketingConsentType: MarketingConsentType = isMarketingOn ? .approve : .deny
-            let input = ChangeMarketingConsentInput(marketingConsent: marketingConsentType.rawValue)
-            let changeMarketingConsent = await userRepository.changeMarketingConsent(input: input)
+            let input = UserAccountSettingPatchApiRequestInput(marketingConsent: isMarketingOn ? .approve : .deny)
+            let result = await userRepository.editUserSetting(input: input)
             
             output.route.send(.showLoading(isShow: false))
-            switch changeMarketingConsent {
+            switch result {
             case .success:
                 output.route.send(.dismiss)
             case .failure(let error):
