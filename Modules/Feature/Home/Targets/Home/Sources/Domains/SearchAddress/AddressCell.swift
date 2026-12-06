@@ -65,12 +65,8 @@ final class AddressCell: BaseCollectionViewCell {
         }
     }
     
-    func bind(document: PlaceDocument) {
-        buildingName.text = document.placeName
-        if document.roadAddressName.isEmpty {
-            addressLabel.text = document.addressName
-        } else {
-            addressLabel.text = document.roadAddressName
-        }
+    func bind(place: SearchedPlace) {
+        buildingName.text = place.placeName
+        addressLabel.text = place.displayAddress
     }
 }

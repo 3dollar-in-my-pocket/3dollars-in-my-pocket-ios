@@ -70,12 +70,11 @@ final class HomeViewModelTests: XCTestCase {
         viewModel.output.initialCameraPosition.sink { cameraPositions.append($0) }.store(in: &cancellables)
         viewModel.output.isHiddenResearchButton.sink { isHiddenResearchButton = $0 }.store(in: &cancellables)
 
-        viewModel.input.searchByAddress.send(PlaceDocument(
-            addressName: "서울 강남구",
-            y: "37.4979",
-            x: "127.0276",
-            roadAddressName: "강남대로",
-            placeName: "강남역"
+        viewModel.input.searchByAddress.send(SearchedPlace(
+            placeName: "강남역",
+            roadAddress: "강남대로",
+            jibunAddress: "서울 강남구",
+            location: LocationResponse(latitude: 37.4979, longitude: 127.0276)
         ))
 
         let cameraPosition = try XCTUnwrap(cameraPositions.last)
@@ -88,12 +87,11 @@ final class HomeViewModelTests: XCTestCase {
     func test_TH1380_TC2_주소검색후_바뀐줌에서잰반경으로가게를조회한다() {
         let screenRepository = MockScreenRepository()
         let viewModel = makeViewModel(screenRepository: screenRepository)
-        viewModel.input.searchByAddress.send(PlaceDocument(
-            addressName: "서울 강남구",
-            y: "37.4979",
-            x: "127.0276",
-            roadAddressName: "강남대로",
-            placeName: "강남역"
+        viewModel.input.searchByAddress.send(SearchedPlace(
+            placeName: "강남역",
+            roadAddress: "강남대로",
+            jibunAddress: "서울 강남구",
+            location: LocationResponse(latitude: 37.4979, longitude: 127.0276)
         ))
         let fetched = expectation(description: "fetch")
         viewModel.output.showLoading

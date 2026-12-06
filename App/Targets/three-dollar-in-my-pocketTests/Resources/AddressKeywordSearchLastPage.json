@@ -1,0 +1,25 @@
+{
+  "contents": [
+    {
+      "placeName": "구글코리아",
+      "roadAddress": "서울 강남구 테헤란로 152",
+      "jibunAddress": "서울 강남구 역삼동 737",
+      "location": {
+        "latitude": 37.50006543525817,
+        "longitude": 127.03615478288279
+      }
+    },
+    {
+      "placeName": "구글페이먼트코리아",
+      "roadAddress": "서울 강남구 테헤란로 152",
+      "jibunAddress": "서울 강남구 역삼동 737",
+      "location": {
+        "latitude": 37.50002027714597,
+        "longitude": 127.03650533901232
+      }
+    }
+  ],
+  "cursor": {
+    "hasMore": false
+  }
+}
