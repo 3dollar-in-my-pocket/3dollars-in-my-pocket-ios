@@ -12,6 +12,7 @@ extension WriteDetailMenuViewModel {
         let selectCategory = PassthroughSubject<Int, Never>()
         let didTapEditCategory = PassthroughSubject<Void, Never>()
         let didTapAddMenu = PassthroughSubject<Void, Never>()
+        let moveMenu = PassthroughSubject<MenuMove, Never>()
         let didTapSkip = PassthroughSubject<Void, Never>()
         let didTapNext = PassthroughSubject<Void, Never>()
         let editCategory = PassthroughSubject<[StoreFoodCategoryResponse], Never>()
@@ -116,6 +117,12 @@ final class WriteDetailMenuViewModel: BaseViewModel {
         input.didTapAddMenu
             .sink { [weak self] in
                 self?.editor.addMenu()
+            }
+            .store(in: &cancellables)
+
+        input.moveMenu
+            .sink { [weak self] move in
+                self?.editor.moveMenu(move)
             }
             .store(in: &cancellables)
 

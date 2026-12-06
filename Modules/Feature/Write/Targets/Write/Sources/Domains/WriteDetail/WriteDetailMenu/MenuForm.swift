@@ -3,6 +3,11 @@ import Foundation
 import Common
 import Model
 
+struct MenuMove: Equatable {
+    let sourceIndex: Int
+    let destinationIndex: Int
+}
+
 struct MenuForm {
     enum ValidationError {
         case invalidCount
@@ -42,6 +47,16 @@ struct MenuForm {
     mutating func deleteMenu(categoryId: String, index: Int) {
         guard menusByCategoryId[categoryId]?.indices.contains(index) == true else { return }
         menusByCategoryId[categoryId]?.remove(at: index)
+    }
+
+    mutating func moveMenu(categoryId: String, move: MenuMove) {
+        guard var menus = menusByCategoryId[categoryId],
+              menus.indices.contains(move.sourceIndex),
+              menus.indices.contains(move.destinationIndex),
+              move.sourceIndex != move.destinationIndex else { return }
+        let menu = menus.remove(at: move.sourceIndex)
+        menus.insert(menu, at: move.destinationIndex)
+        menusByCategoryId[categoryId] = menus
     }
 
     mutating func updateName(categoryId: String, index: Int, name: String) {
