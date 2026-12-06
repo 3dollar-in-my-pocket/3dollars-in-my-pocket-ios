@@ -341,7 +341,11 @@ public final class HomeViewController: BaseViewController {
 
     private func handleCurrentLocationMarkerTapOnlyWhileAdvertising() {
         homeView.mapView.locationOverlay.touchHandler = { [weak self] _ in
-            self?.viewModel.input.onTapCurrentMarker.send(())
+            guard let self else { return false }
+            guard homeView.isLastTapOnVisibleLocationAdvertisement() else {
+                return homeView.forwardLastTapToOverlayBelowLocationAdvertisement()
+            }
+            viewModel.input.onTapCurrentMarker.send(())
             return true
         }
     }

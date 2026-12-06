@@ -3,10 +3,11 @@ import UIKit
 import NMapsMap
 
 struct LocationAdvertisementMarkerLayout: Equatable {
+    static let anchor = CGPoint(x: 0.5, y: 0.5)
+
     let canvasSize: CGSize
     let advertisementFrame: CGRect
     let locationDotFrame: CGRect
-    let anchor: CGPoint
 
     init(
         advertisementSize: CGSize,
@@ -25,15 +26,32 @@ struct LocationAdvertisementMarkerLayout: Equatable {
             width: locationDotSize.width,
             height: locationDotSize.height
         )
-        let canvas = advertisementRect.union(locationDotRect)
+        let visibleBounds = advertisementRect.union(locationDotRect)
+        let halfWidth = max(locationPoint.x - visibleBounds.minX, visibleBounds.maxX - locationPoint.x)
+        let halfHeight = max(locationPoint.y - visibleBounds.minY, visibleBounds.maxY - locationPoint.y)
+        let canvas = CGRect(
+            x: locationPoint.x - halfWidth,
+            y: locationPoint.y - halfHeight,
+            width: halfWidth * 2,
+            height: halfHeight * 2
+        )
 
         self.canvasSize = canvas.size
         self.advertisementFrame = advertisementRect.offsetBy(dx: -canvas.minX, dy: -canvas.minY)
         self.locationDotFrame = locationDotRect.offsetBy(dx: -canvas.minX, dy: -canvas.minY)
-        self.anchor = CGPoint(
-            x: (locationPoint.x - canvas.minX) / canvas.width,
-            y: (locationPoint.y - canvas.minY) / canvas.height
+    }
+
+    func containsVisiblePart(_ point: CGPoint, locationPoint: CGPoint, tolerance: CGFloat) -> Bool {
+        let canvasOrigin = CGPoint(
+            x: locationPoint.x - canvasSize.width * Self.anchor.x,
+            y: locationPoint.y - canvasSize.height * Self.anchor.y
         )
+        return [advertisementFrame, locationDotFrame].contains { frame in
+            frame
+                .offsetBy(dx: canvasOrigin.x, dy: canvasOrigin.y)
+                .insetBy(dx: -tolerance, dy: -tolerance)
+                .contains(point)
+        }
     }
 }
 
@@ -64,6 +82,6 @@ extension NMFLocationOverlay {
         icon = NMFOverlayImage(image: marker.image)
         iconWidth = marker.layout.canvasSize.width
         iconHeight = marker.layout.canvasSize.height
-        anchor = marker.layout.anchor
+        anchor = LocationAdvertisementMarkerLayout.anchor
     }
 }

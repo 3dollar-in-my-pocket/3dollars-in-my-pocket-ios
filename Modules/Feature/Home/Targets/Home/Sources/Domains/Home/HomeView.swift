@@ -73,7 +73,9 @@ final class HomeView: BaseView {
     }()
     
     private var homeFilterTooltip: HomeFilterTooltip?
-    
+    private let mapTouchPointRecorder = MapTouchPointRecorder()
+    private var locationAdvertisementLayout: LocationAdvertisementMarkerLayout?
+
     init(homeFilterSelectable: HomeFilterSelectable) {
         self.homeFilterSelectable = homeFilterSelectable
         super.init(frame: .zero)
@@ -99,6 +101,7 @@ final class HomeView: BaseView {
             mapControlView,
             writeButton
         ])
+        mapTouchPointRecorder.attach(to: mapView)
     }
     
     override func bindConstraints() {
@@ -231,9 +234,30 @@ final class HomeView: BaseView {
             )
 
             DispatchQueue.main.async {
+                self?.locationAdvertisementLayout = marker.layout
                 self?.mapView.locationOverlay.applyAdvertisementMarker(marker)
             }
         }
+    }
+
+    func isLastTapOnVisibleLocationAdvertisement() -> Bool {
+        guard let layout = locationAdvertisementLayout,
+              let point = mapTouchPointRecorder.lastTouchPoint else { return true }
+        let locationPoint = mapView.projection.point(from: mapView.locationOverlay.location)
+        return layout.containsVisiblePart(
+            point,
+            locationPoint: locationPoint,
+            tolerance: CGFloat(mapView.pickTolerance)
+        )
+    }
+
+    func forwardLastTapToOverlayBelowLocationAdvertisement() -> Bool {
+        guard let point = mapTouchPointRecorder.lastTouchPoint else { return false }
+        let overlayBelow = mapView.pickAll(point, withTolerance: mapView.pickTolerance)
+            .compactMap { $0 as? NMFOverlay }
+            .first { !($0 is NMFLocationOverlay) && $0.touchHandler != nil }
+        guard let overlayBelow, let touchHandler = overlayBelow.touchHandler else { return false }
+        return touchHandler(overlayBelow)
     }
     
     func showFilterTooltiop(isShow: Bool) {

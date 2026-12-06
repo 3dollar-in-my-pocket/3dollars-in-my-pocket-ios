@@ -4,21 +4,23 @@ import XCTest
 @testable import Home
 
 final class LocationAdvertisementMarkerTests: XCTestCase {
-    func test_TH1662_TC9_꼬리가아래중앙인광고에점을합치면_기준점은점중심이고캔버스는점까지감싼다() {
-        let layout = LocationAdvertisementMarkerLayout(
-            advertisementSize: CGSize(width: 80, height: 40),
-            advertisementAnchor: CGPoint(x: 0.5, y: 1),
-            locationDotSize: CGSize(width: 20, height: 20),
-            locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
-        )
+    private let bubbleWithTailAtBottom = LocationAdvertisementMarkerLayout(
+        advertisementSize: CGSize(width: 80, height: 40),
+        advertisementAnchor: CGPoint(x: 0.5, y: 1),
+        locationDotSize: CGSize(width: 20, height: 20),
+        locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
+    )
 
-        XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 50))
+    func test_TH1662_TC9_꼬리가아래중앙인광고에점을합치면_점이캔버스중앙에오도록위아래대칭으로감싼다() {
+        let layout = bubbleWithTailAtBottom
+
+        XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 80))
         XCTAssertEqual(layout.advertisementFrame, CGRect(x: 0, y: 0, width: 80, height: 40))
         XCTAssertEqual(layout.locationDotFrame, CGRect(x: 30, y: 30, width: 20, height: 20))
-        XCTAssertEqual(layout.anchor, CGPoint(x: 0.5, y: 0.8))
+        XCTAssertEqual(LocationAdvertisementMarkerLayout.anchor, CGPoint(x: 0.5, y: 0.5))
     }
 
-    func test_TH1662_TC9_점이광고밖으로나가면_캔버스를넓히고광고를그만큼옮긴다() {
+    func test_TH1662_TC9_점이광고밖으로나가면_점을중앙에두고좌우대칭으로넓힌다() {
         let layout = LocationAdvertisementMarkerLayout(
             advertisementSize: CGSize(width: 40, height: 40),
             advertisementAnchor: CGPoint(x: 0, y: 0.5),
@@ -26,10 +28,21 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
             locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
         )
 
-        XCTAssertEqual(layout.canvasSize, CGSize(width: 50, height: 40))
-        XCTAssertEqual(layout.advertisementFrame, CGRect(x: 10, y: 0, width: 40, height: 40))
-        XCTAssertEqual(layout.locationDotFrame, CGRect(x: 0, y: 10, width: 20, height: 20))
-        XCTAssertEqual(layout.anchor, CGPoint(x: 0.2, y: 0.5))
+        XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 40))
+        XCTAssertEqual(layout.advertisementFrame, CGRect(x: 40, y: 0, width: 40, height: 40))
+        XCTAssertEqual(layout.locationDotFrame, CGRect(x: 30, y: 10, width: 20, height: 20))
+    }
+
+    func test_TH1662_TC9_점의기준점이중앙이아니면_점중심이아니라기준점을위치에맞춘다() {
+        let layout = LocationAdvertisementMarkerLayout(
+            advertisementSize: CGSize(width: 80, height: 40),
+            advertisementAnchor: CGPoint(x: 0.5, y: 1),
+            locationDotSize: CGSize(width: 20, height: 30),
+            locationDotAnchor: CGPoint(x: 0.5, y: 0.25)
+        )
+
+        XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 80))
+        XCTAssertEqual(layout.locationDotFrame, CGRect(x: 30, y: 32.5, width: 20, height: 30))
     }
 
     func test_TH1662_TC9_합친마커의광고위치는_점기준으로자르기전광고와같다() {
@@ -42,13 +55,10 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
         let layout = LocationAdvertisementMarkerLayout(
             advertisementSize: advertisementLayout.size,
             advertisementAnchor: advertisementLayout.anchor,
-            locationDotSize: CGSize(width: 22, height: 22),
+            locationDotSize: CGSize(width: 36, height: 36),
             locationDotAnchor: CGPoint(x: 0.5, y: 0.5)
         )
-        let locationPoint = CGPoint(
-            x: layout.anchor.x * layout.canvasSize.width,
-            y: layout.anchor.y * layout.canvasSize.height
-        )
+        let locationPoint = CGPoint(x: layout.canvasSize.width / 2, y: layout.canvasSize.height / 2)
 
         let advertisementTopLeftFromLocation = CGPoint(
             x: layout.advertisementFrame.minX - locationPoint.x,
@@ -61,36 +71,21 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
         XCTAssertEqual(layout.locationDotFrame.midY, locationPoint.y, accuracy: 0.0001)
     }
 
-    func test_TH1662_TC9_점의기준점이중앙이아니면_점중심이아니라기준점을위치에맞춘다() {
-        let layout = LocationAdvertisementMarkerLayout(
-            advertisementSize: CGSize(width: 80, height: 40),
-            advertisementAnchor: CGPoint(x: 0.5, y: 1),
-            locationDotSize: CGSize(width: 20, height: 30),
-            locationDotAnchor: CGPoint(x: 0.5, y: 0.25)
-        )
-
-        XCTAssertEqual(layout.locationDotFrame, CGRect(x: 30, y: 32.5, width: 20, height: 30))
-        XCTAssertEqual(layout.canvasSize, CGSize(width: 80, height: 62.5))
-        XCTAssertEqual(layout.anchor.y, 40 / 62.5, accuracy: 0.0001)
-    }
-
     func test_TH1662_TC9_서버크기가없으면_자른광고이미지크기로합친다() {
         let advertisementImage = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: CGRect(x: 0, y: 0, width: 10, height: 20))
-        let advertisement = TrimmedOverlayImage(image: advertisementImage)
         let locationDot = makeImage(size: CGSize(width: 4, height: 4), opaqueRect: CGRect(x: 0, y: 0, width: 4, height: 4))
 
         let marker = LocationAdvertisementMarker(
-            advertisement: advertisement,
+            advertisement: TrimmedOverlayImage(image: advertisementImage),
             locationDot: TrimmedOverlayImage(image: locationDot)
         )
 
         XCTAssertEqual(marker.layout.advertisementFrame.size, CGSize(width: 10, height: 20))
         XCTAssertEqual(marker.layout.canvasSize, CGSize(width: 10, height: 20))
         XCTAssertEqual(marker.image.size, CGSize(width: 10, height: 20))
-        XCTAssertEqual(marker.layout.anchor, CGPoint(x: 0.5, y: 0.5))
     }
 
-    func test_TH1662_TC5_점이미지의투명여백은_잘라서합쳐_광고아래로터치영역이늘어나지않는다() {
+    func test_TH1662_TC5_점이미지의투명여백은_잘라서합쳐_캔버스가불필요하게커지지않는다() {
         let advertisementImage = makeImage(size: CGSize(width: 10, height: 20), opaqueRect: CGRect(x: 0, y: 0, width: 10, height: 20))
         let paddedLocationDot = makeImage(size: CGSize(width: 40, height: 40), opaqueRect: CGRect(x: 18, y: 18, width: 4, height: 4))
 
@@ -101,6 +96,30 @@ final class LocationAdvertisementMarkerTests: XCTestCase {
 
         XCTAssertEqual(marker.layout.locationDotFrame, CGRect(x: 3, y: 8, width: 4, height: 4))
         XCTAssertEqual(marker.layout.canvasSize, CGSize(width: 10, height: 20))
+    }
+
+    func test_TH1662_TC4_말풍선이나점을누르면_보이는영역으로판정한다() {
+        let locationPoint = CGPoint(x: 200, y: 300)
+
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 270), locationPoint: locationPoint, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 165, y: 262), locationPoint: locationPoint, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 308), locationPoint: locationPoint, tolerance: 0))
+    }
+
+    func test_TH1662_TC5_점아래나점옆의투명영역을누르면_보이는영역이아니다() {
+        let locationPoint = CGPoint(x: 200, y: 300)
+
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 330), locationPoint: locationPoint, tolerance: 0))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 170, y: 305), locationPoint: locationPoint, tolerance: 0))
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(CGPoint(x: 200, y: 255), locationPoint: locationPoint, tolerance: 0))
+    }
+
+    func test_TH1662_TC5_터치허용반경만큼은_보이는영역바깥도보이는영역으로판정한다() {
+        let locationPoint = CGPoint(x: 200, y: 300)
+        let justBelowDot = CGPoint(x: 200, y: 311)
+
+        XCTAssertFalse(bubbleWithTailAtBottom.containsVisiblePart(justBelowDot, locationPoint: locationPoint, tolerance: 0))
+        XCTAssertTrue(bubbleWithTailAtBottom.containsVisiblePart(justBelowDot, locationPoint: locationPoint, tolerance: 2))
     }
 
     private func makeImage(size: CGSize, opaqueRect: CGRect) -> UIImage {
