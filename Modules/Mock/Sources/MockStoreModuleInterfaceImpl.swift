@@ -86,6 +86,7 @@ private final class MockStorePreviewSectionsView: UIView, StorePreviewSectionsVi
     var onEvent: ((StorePreviewSectionsEvent) -> Void)?
     var onContentHeightChanged: ((CGFloat) -> Void)?
     var isPeekingNextSection: Bool { false }
+    var collapsedContentHeight: CGFloat? { nil }
     func apply(_ sections: [any StoreSectionComponent]) { }
     func setFavorited(_ isFavorited: Bool) { }
 }

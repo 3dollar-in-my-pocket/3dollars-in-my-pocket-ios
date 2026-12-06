@@ -31,10 +31,12 @@ extension OpeningHoursSectionView {
             picker.datePickerMode = .time
             picker.preferredDatePickerStyle = .wheels
             picker.locale = Locale(identifier: "ko_KR")
+            picker.minuteInterval = OpeningHoursFormatter.pickerMinuteInterval
             return picker
         }()
-        
+
         var timeChanged = PassthroughSubject<Date, Never>()
+        private var hasSelectedTime = false
         
         init(placeholder: String) {
             super.init(frame: .zero)
@@ -65,6 +67,12 @@ extension OpeningHoursSectionView {
         
         private func setupDatePicker() {
             textField.inputView = datePicker
+            textField.addTarget(self, action: #selector(didBeginEditing), for: .editingDidBegin)
+        }
+
+        @objc private func didBeginEditing() {
+            guard hasSelectedTime.isNot else { return }
+            datePicker.date = OpeningHoursFormatter.defaultPickerDate(now: Date())
         }
         
         private func setupToolBar() {
@@ -81,7 +89,8 @@ extension OpeningHoursSectionView {
         
         @objc private func didTapDone() {
             textField.text = OpeningHoursFormatter.string(from: datePicker.date)
-            
+            hasSelectedTime = true
+
             timeChanged.send(datePicker.date)
             textField.resignFirstResponder()
         }
@@ -92,9 +101,11 @@ extension OpeningHoursSectionView {
         
         func setTime(_ date: Date?) {
             guard let date = date else {
+                hasSelectedTime = false
                 textField.text = nil
                 return
             }
+            hasSelectedTime = true
             datePicker.date = date
             textField.text = OpeningHoursFormatter.string(from: date)
         }

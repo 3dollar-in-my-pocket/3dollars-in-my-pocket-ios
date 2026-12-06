@@ -89,7 +89,7 @@ public final class BossStorePostListViewController: BaseViewController {
             .main
             .withUnretained(self)
             .sink(receiveValue: { (owner: BossStorePostListViewController, _) in
-                owner.navigationController?.popViewController(animated: true)
+                owner.popOrDismiss()
             })
             .store(in: &cancellables)
 
