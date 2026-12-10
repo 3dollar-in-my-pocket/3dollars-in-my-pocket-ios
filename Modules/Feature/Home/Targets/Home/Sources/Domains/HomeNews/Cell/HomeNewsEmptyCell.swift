@@ -2,7 +2,7 @@ import UIKit
 
 import Common
 
-final class FeedEmptyCell: BaseCollectionViewCell {
+final class HomeNewsEmptyCell: BaseCollectionViewCell {
     enum Layout {
         static let height: CGFloat = 280
     }
@@ -15,14 +15,14 @@ final class FeedEmptyCell: BaseCollectionViewCell {
     }()
 
     private let imageView: UIImageView = {
-        let imageView = UIImageView(image: Assets.imgEmptyList.image)
+        let imageView = UIImageView(image: Assets.imageEmptyNews.image)
         imageView.contentMode = .scaleAspectFit
         return imageView
     }()
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = Strings.FeedList.Empty.title
+        label.text = Strings.HomeNews.Empty.title
         label.font = Fonts.bold.font(size: 16)
         label.textColor = Colors.gray70.color
         return label
@@ -30,7 +30,7 @@ final class FeedEmptyCell: BaseCollectionViewCell {
 
     private let descriptionLabel: UILabel = {
         let label = UILabel()
-        label.text = Strings.FeedList.Empty.description
+        label.text = Strings.HomeNews.Empty.description
         label.font = Fonts.medium.font(size: 12)
         label.textColor = Colors.gray70.color
         return label

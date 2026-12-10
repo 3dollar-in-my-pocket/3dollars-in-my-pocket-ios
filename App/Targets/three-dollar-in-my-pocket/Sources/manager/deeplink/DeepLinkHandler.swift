@@ -378,6 +378,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
             } else {
                 topViewController.present(viewController, animated: true)
             }
+            return
         }
 
         if viewController is UINavigationController {

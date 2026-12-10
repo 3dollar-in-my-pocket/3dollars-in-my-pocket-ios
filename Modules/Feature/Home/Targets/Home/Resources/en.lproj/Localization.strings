@@ -37,3 +37,8 @@
 "location_deny_title" = "위치 권한 거절";
 "location_deny_description" = "현재 내 위치와 가까운 가게를 찾기 위해 위치 권한이 필요합니다. 설정에서 위치 권한을 허용시켜주세요.";
 "home_curation.empty.title" = "주변에 가게가 없어요";
+
+"home_news.error.title" = "소식을 불러오지 못했어요";
+"home_news.error.retry" = "다시 시도";
+"home_news.empty.title" = "아직 동네 가게 소식이 없어요.";
+"home_news.empty.description" = "가게 등록, 리뷰 작성으로 가게 소식을 직접 등록해보세요!";

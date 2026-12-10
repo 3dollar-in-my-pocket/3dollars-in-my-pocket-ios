@@ -10,7 +10,7 @@ final class AdmobCardHeightTests: XCTestCase {
         let response = try decodeHomeList(heights: [120])
 
         // When
-        let card = try XCTUnwrap(response.cards.first as? HomeListAdmobCardResponse)
+        let card = try XCTUnwrap(response.cards.first?.testAdmobCard)
 
         // Then
         XCTAssertEqual(card.height, 120)
@@ -35,7 +35,7 @@ final class AdmobCardHeightTests: XCTestCase {
 
         // When
         let heights = response.cards
-            .compactMap { $0 as? HomeListAdmobCardResponse }
+            .compactMap(\.testAdmobCard)
             .map { HomeListAdmobCell.Layout.height($0) }
 
         // Then
@@ -47,7 +47,7 @@ final class AdmobCardHeightTests: XCTestCase {
         let response = try decodeHomeList(heights: [20])
 
         // When
-        let card = try XCTUnwrap(response.cards.first as? HomeListAdmobCardResponse)
+        let card = try XCTUnwrap(response.cards.first?.testAdmobCard)
 
         // Then
         XCTAssertEqual(HomeListAdmobCell.Layout.height(card), 50)

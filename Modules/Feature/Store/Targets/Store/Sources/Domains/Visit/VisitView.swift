@@ -137,6 +137,12 @@ final class VisitView: BaseView {
     
     let existedButton = VisitButton(type: .exists)
     
+    private let loadingView: LoadingView = {
+        let view = LoadingView(frame: .zero)
+        view.isHidden = true
+        return view
+    }()
+    
     override func setup() {
         backgroundColor = Colors.gray100.color
         
@@ -164,8 +170,10 @@ final class VisitView: BaseView {
             mapView,
             currentLocationButton,
             bottomContainerView,
-            bottomSheetContainerView
+            bottomSheetContainerView,
+            loadingView
         ])
+        bringSubviewToFront(closeButton)
     }
     
     override func bindConstraints() {
@@ -269,6 +277,10 @@ final class VisitView: BaseView {
             $0.bottom.equalToSuperview()
         }
         
+        loadingView.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+        }
+        
         existedButton.snp.makeConstraints {
             $0.leading.equalTo(safeAreaLayoutGuide).offset(24)
             $0.trailing.equalTo(safeAreaLayoutGuide.snp.centerX).offset(-8)
@@ -304,6 +316,15 @@ final class VisitView: BaseView {
         }
         
         distanceLabel.text = Strings.Visit.distanceFormat(distance)
+    }
+    
+    func setLoading(_ isLoading: Bool) {
+        loadingView.isHidden = isLoading.isNot
+        if isLoading {
+            loadingView.startLoading()
+        } else {
+            loadingView.stopLoading()
+        }
     }
     
     func moveCamera(latitude: Double, longitude: Double) {

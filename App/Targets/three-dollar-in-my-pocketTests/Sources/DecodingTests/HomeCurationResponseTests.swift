@@ -30,7 +30,7 @@ final class HomeCurationResponseTests: XCTestCase {
         let response = try FixtureLoader.decode(HomeCurationSectionResponse.self, from: "HomeCurationSection")
 
         // Then
-        XCTAssertEqual(response.items.map(Self.itemKind), ["CAROUSEL", "ADMOB_CARD", "CAROUSEL"])
+        XCTAssertEqual(response.items.map(\.testType), [.carousel, .admobCard, .carousel])
         guard case .carousel(let carousel) = response.items.first else { return XCTFail("첫 아이템이 캐러셀이 아님") }
         XCTAssertEqual(carousel.carouselId, "POPULAR_SNACKS")
         XCTAssertEqual(carousel.defaultCategoryId, "BUNGEOPPANG")
@@ -165,15 +165,6 @@ final class HomeCurationResponseTests: XCTestCase {
 }
 
 extension HomeCurationResponseTests {
-    private static func itemKind(_ item: HomeCurationItem) -> String {
-        switch item {
-        case .carousel:
-            return "CAROUSEL"
-        case .admobCard:
-            return "ADMOB_CARD"
-        }
-    }
-
     private static func previewCardJSON(cardId: String) -> String {
         """
         {

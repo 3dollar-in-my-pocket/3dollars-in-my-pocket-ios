@@ -5,7 +5,7 @@ import Model
 
 import SnapKit
 
-final class FeedContentBodyBlockView: BaseView {
+final class HomeNewsContentBodyBlockView: BaseView {
     enum Layout {
         static let horizontalInset: CGFloat = 12
         static let verticalInset: CGFloat = 12
@@ -213,7 +213,7 @@ final class FeedContentBodyBlockView: BaseView {
     }
 }
 
-extension FeedContentBodyBlockView: UICollectionViewDataSource {
+extension HomeNewsContentBodyBlockView: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
         return images.count
     }
@@ -227,7 +227,7 @@ extension FeedContentBodyBlockView: UICollectionViewDataSource {
     }
 }
 
-extension FeedContentBodyBlockView: UICollectionViewDelegateFlowLayout {
+extension HomeNewsContentBodyBlockView: UICollectionViewDelegateFlowLayout {
     func collectionView(
         _ collectionView: UICollectionView,
         layout collectionViewLayout: UICollectionViewLayout,
@@ -242,7 +242,7 @@ extension FeedContentBodyBlockView: UICollectionViewDelegateFlowLayout {
     }
 }
 
-extension FeedContentBodyBlockView {
+extension HomeNewsContentBodyBlockView {
     private final class ImageCell: BaseCollectionViewCell {
         private let imageView: UIImageView = {
             let imageView = UIImageView()

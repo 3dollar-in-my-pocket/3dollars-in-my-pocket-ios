@@ -1,15 +1,5 @@
 import Foundation
 
-public enum HomeCurationItemType: String, Decodable {
-    case carousel = "CAROUSEL"
-    case admobCard = "ADMOB_CARD"
-    case unknown
-
-    public init(from decoder: Decoder) throws {
-        self = try HomeCurationItemType(rawValue: decoder.singleValueContainer().decode(RawValue.self)) ?? .unknown
-    }
-}
-
 public enum HomeCurationCardType: String, Decodable {
     case imagePreviewCard = "IMAGE_PREVIEW_CARD"
     case admobCard = "ADMOB_CARD"
@@ -19,11 +9,6 @@ public enum HomeCurationCardType: String, Decodable {
     public init(from decoder: Decoder) throws {
         self = try HomeCurationCardType(rawValue: decoder.singleValueContainer().decode(RawValue.self)) ?? .unknown
     }
-}
-
-public enum HomeCurationItem: Hashable {
-    case carousel(HomeCurationCarousel)
-    case admobCard(HomeListAdmobCardResponse)
 }
 
 public enum HomeCurationCard: Hashable {
@@ -49,6 +34,7 @@ public struct HomeCurationCarousel: Decodable, Hashable {
     public let defaultCategoryId: String
     public let categoryFilters: [HomeCurationCategoryFilter]
     public let cards: [HomeCurationCard]
+    public let impressionLog: SDImpressionLog?
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -58,6 +44,7 @@ public struct HomeCurationCarousel: Decodable, Hashable {
         self.categoryFilters = try container.decodeIfPresent([HomeCurationCategoryFilter].self, forKey: .categoryFilters) ?? []
         self.cards = try container.decodeIfPresent([LossyHomeCurationCard].self, forKey: .cards)?
             .compactMap(\.card) ?? []
+        self.impressionLog = try container.decodeIfPresent(SDImpressionLog.self, forKey: .impressionLog)
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -66,6 +53,7 @@ public struct HomeCurationCarousel: Decodable, Hashable {
         case defaultCategoryId
         case categoryFilters
         case cards
+        case impressionLog
     }
 }
 
@@ -74,22 +62,6 @@ public struct HomeCurationCategoryFilter: Decodable, Hashable {
     public let selected: SDChip
     public let unselected: SDChip
     public let clickLog: SDClickLog
-}
-
-struct LossyHomeCurationItem: Decodable {
-    let item: HomeCurationItem?
-
-    init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: TypeCodingKeys.self)
-        switch try container.decode(HomeCurationItemType.self, forKey: .type) {
-        case .carousel:
-            item = .carousel(try HomeCurationCarousel(from: decoder))
-        case .admobCard:
-            item = .admobCard(try HomeListAdmobCardResponse(from: decoder))
-        case .unknown:
-            item = nil
-        }
-    }
 }
 
 struct LossyHomeCurationCard: Decodable {

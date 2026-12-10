@@ -34,7 +34,7 @@ final class HomeListViewModelTests: XCTestCase {
 
         // When
         viewModel.input.updateCards.send([])
-        viewModel.input.didReplaceCards.send(())
+        viewModel.input.didReplaceCards.send(nil)
 
         // Then
         XCTAssertEqual(resetCount, 1)

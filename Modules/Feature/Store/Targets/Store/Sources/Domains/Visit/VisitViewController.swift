@@ -118,8 +118,9 @@ public final class VisitViewController: BaseViewController {
         
         viewModel.output.isLoading
             .main
-            .sink { isLoading in
-                LoadingManager.shared.showLoading(isShow: isLoading)
+            .withUnretained(self)
+            .sink { (owner: VisitViewController, isLoading: Bool) in
+                owner.visitView.setLoading(isLoading)
             }
             .store(in: &cancellables)
     }

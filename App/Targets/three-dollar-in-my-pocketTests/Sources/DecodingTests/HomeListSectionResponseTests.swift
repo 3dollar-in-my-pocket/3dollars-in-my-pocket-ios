@@ -46,8 +46,8 @@ final class HomeListSectionResponseTests: XCTestCase {
         // Then
         XCTAssertEqual(withBounds.cards.count, withoutBounds.cards.count)
         XCTAssertEqual(
-            withBounds.cards.map(\.cardId),
-            withoutBounds.cards.map(\.cardId)
+            withBounds.cards.map(\.id),
+            withoutBounds.cards.map(\.id)
         )
         XCTAssertEqual(withBounds.cursor?.nextCursor, withoutBounds.cursor?.nextCursor)
     }
