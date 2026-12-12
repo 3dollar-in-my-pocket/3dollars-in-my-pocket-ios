@@ -26,26 +26,26 @@ final class HomeFocusBoundsTests: XCTestCase {
         XCTAssertEqual(focusBoundsCount(), 1)
     }
 
-    func test_TH1683_TC5_필터를켠뒤_재검색하면_focusBounds를무시하고_지도위치를유지한다() async throws {
+    func test_TH1729_TC3_즐겨찾기중_필터를바꾸면_다시조회하고_응답의focusBounds로_지도를다시맞춘다() async throws {
+        let screenRepository = try makeScreenRepository()
+        let viewModel = try makeViewModelWithMapControl(screenRepository: screenRepository)
+        let focusBoundsCount = countFocusBounds(of: viewModel)
+        await waitForFetch(of: viewModel) { viewModel.mapControlViewModel.input.didTapControl.send(0) }
+        let fetchCountAfterFavoriteOn = screenRepository.fetchHomeSectionListInputs.count
+
+        await waitForFetch(of: viewModel) { viewModel.input.onTapOnlyRecentActivity.send(()) }
+
+        XCTAssertEqual(screenRepository.fetchHomeSectionListInputs.count, fetchCountAfterFavoriteOn + 1)
+        XCTAssertEqual(focusBoundsCount(), 2)
+    }
+
+    func test_TH1729_TC3_재검색응답에도_focusBounds가있으면_지도를맞춘다() async throws {
         let screenRepository = try makeScreenRepository()
         let viewModel = try makeViewModelWithMapControl(screenRepository: screenRepository)
         let focusBoundsCount = countFocusBounds(of: viewModel)
         await waitForFetch(of: viewModel) { viewModel.mapControlViewModel.input.didTapControl.send(0) }
 
         await waitForFetch(of: viewModel) { viewModel.input.onTapResearch.send(()) }
-
-        XCTAssertEqual(focusBoundsCount(), 1)
-    }
-
-    func test_TH1683_TC6_필터를껐다가다시켜면_지도를다시한번맞춘다() async throws {
-        let screenRepository = try makeScreenRepository()
-        let viewModel = try makeViewModelWithMapControl(screenRepository: screenRepository)
-        let focusBoundsCount = countFocusBounds(of: viewModel)
-        await waitForFetch(of: viewModel) { viewModel.mapControlViewModel.input.didTapControl.send(0) }
-        await waitForFetch(of: viewModel) { viewModel.mapControlViewModel.input.didTapControl.send(0) }
-        XCTAssertEqual(focusBoundsCount(), 1)
-
-        await waitForFetch(of: viewModel) { viewModel.mapControlViewModel.input.didTapControl.send(0) }
 
         XCTAssertEqual(focusBoundsCount(), 2)
     }
