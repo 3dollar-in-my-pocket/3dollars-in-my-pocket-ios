@@ -98,6 +98,7 @@ extension HomeViewModel {
         var user: UserDetailResponse?
         var hasMovedInitialCamera = false
         var pendingLandingStore: LandingStore?
+        var skipsFocusBoundsFitForNextFetch = false
     }
 
     struct DeepLinkParams {
@@ -524,6 +525,8 @@ final class HomeViewModel: BaseViewModel {
             state.hasMore = false
 
             let request = createFetchInput(cursor: nil)
+            let fitsFocusBounds = state.skipsFocusBoundsFitForNextFetch.isNot
+            state.skipsFocusBoundsFitForNextFetch = false
             let searchArea = state.resultCameraPosition.map {
                 HomeSearchArea(location: $0, maxDistance: state.mapMaxDistance)
             }
@@ -544,7 +547,7 @@ final class HomeViewModel: BaseViewModel {
                 output.bottomSheetCardsReplaced.send(searchArea)
                 sendListSectionImpressionLog(response.impressionLog)
 
-                if let focusBounds = response.focusBounds {
+                if fitsFocusBounds, let focusBounds = response.focusBounds {
                     output.focusBounds.send(focusBounds)
                 }
             case .failure(let error):
@@ -756,6 +759,7 @@ final class HomeViewModel: BaseViewModel {
         let location = landingStore.location
         state.newCameraPosition = location
         state.resultCameraPosition = location
+        state.skipsFocusBoundsFitForNextFetch = true
         output.isHiddenResearchButton.send(true)
         output.initialCameraPosition.send((location, state.initialMapZoomLevel))
         fetchAddress(location: location)
