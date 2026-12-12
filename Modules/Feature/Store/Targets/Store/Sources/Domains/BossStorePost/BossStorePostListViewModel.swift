@@ -164,8 +164,9 @@ public final class BossStorePostListViewModel: BaseViewModel {
                   let post = state.posts[safe: index],
                   var sticker = post.stickers.first else { return }
             
-            let targetSticker = StoreNewsPostStickerRequest(stickerId: sticker.stickerId)
-            let input = StoreNewsPostStickersReplaceRequest(stickers: [targetSticker])
+            let input = StoreNewsPostStickersReplaceRequest(
+                stickers: sticker.reactedByMe ? [] : [StoreNewsPostStickerRequest(stickerId: sticker.stickerId)]
+            )
             let result = await dependency.storeRepository.togglePostSticker(
                 storeId: config.storeId,
                 postId: post.postId,

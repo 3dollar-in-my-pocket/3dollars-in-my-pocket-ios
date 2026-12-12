@@ -25,6 +25,9 @@ final class MockStoreRepository: StoreRepository {
     private(set) var editReviewArguments: [(reviewId: Int, input: EditReviewRequestInput)] = []
     var saveStoreResult: Result<String, Error> = .failure(MockError.notStubbed())
     private(set) var saveStoreArguments: [(storeId: String, isDelete: Bool)] = []
+    var fetchNewPostsResult: Result<ContentsWithCursorResponse<PostWithStoreResponse>, Error> = .failure(MockError.notStubbed())
+    var togglePostStickerResult: Result<String, Error> = .failure(MockError.notStubbed())
+    private(set) var togglePostStickerArguments: [(postId: String, stickerIds: [String])] = []
 
     init(
         fetchStoreScreenV2Result: Result<StoreScreenV2Response, Error>? = nil,
@@ -68,8 +71,11 @@ final class MockStoreRepository: StoreRepository {
         return editReviewResult
     }
     func deletePhoto(photoId: Int) async -> Result<String?, Error> { deletePhotoResult }
-    func fetchNewPosts(storeId: String, cursor: CursorRequestInput) async -> Result<ContentsWithCursorResponse<PostWithStoreResponse>, Error> { .failure(MockError.notStubbed()) }
-    func togglePostSticker(storeId: String, postId: String, input: StoreNewsPostStickersReplaceRequest) async -> Result<String, Error> { .failure(MockError.notStubbed()) }
+    func fetchNewPosts(storeId: String, cursor: CursorRequestInput) async -> Result<ContentsWithCursorResponse<PostWithStoreResponse>, Error> { fetchNewPostsResult }
+    func togglePostSticker(storeId: String, postId: String, input: StoreNewsPostStickersReplaceRequest) async -> Result<String, Error> {
+        togglePostStickerArguments.append((postId: postId, stickerIds: input.stickers.map(\.stickerId)))
+        return togglePostStickerResult
+    }
     func fetchStore(input: FetchStoreInput) async -> Result<StoreDetailResponse, Error> {
         fetchStoreInputs.append(input)
         return fetchStoreResult
