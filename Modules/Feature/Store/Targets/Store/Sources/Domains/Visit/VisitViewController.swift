@@ -47,8 +47,7 @@ public final class VisitViewController: BaseViewController {
                 owner.dismiss(animated: true, completion: nil)
             }
             .store(in: &cancellables)
-        
-        // Input
+
         visitView.currentLocationButton.tapPublisher
             .mapVoid
             .subscribe(viewModel.input.didTapCurrentLocation)
@@ -126,7 +125,6 @@ public final class VisitViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension VisitViewController {
     private func handleRoute(_ route: VisitViewModel.Route) {
         switch route {

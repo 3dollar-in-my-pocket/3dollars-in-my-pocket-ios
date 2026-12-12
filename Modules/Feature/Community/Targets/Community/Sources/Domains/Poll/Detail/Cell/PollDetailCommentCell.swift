@@ -153,7 +153,6 @@ final class PollDetailCommentCell: BaseCollectionViewCell {
     func bind(viewModel: PollDetailCommentCellViewModel) {
         self.viewModel = viewModel
 
-        // Input
         reportOrUpdateButton.controlPublisher(for: .touchUpInside)
             .mapVoid
             .subscribe(viewModel.input.didTapReportOrUpdateButton)
@@ -168,7 +167,6 @@ final class PollDetailCommentCell: BaseCollectionViewCell {
             .subscribe(viewModel.input.didTapReviewLikeButton)
             .store(in: &cancellables)
 
-        // Output
         bindUI(with: viewModel.output.item, isMine: viewModel.output.isMine)
 
         viewModel.output.showLoading

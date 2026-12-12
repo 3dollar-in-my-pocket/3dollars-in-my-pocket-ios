@@ -28,8 +28,6 @@ public protocol StoreRepository {
 
     func togglePostSticker(storeId: String, postId: String, input: StoreNewsPostStickersReplaceRequest) async -> Result<String, Error>
 
-    func existsFeedbackOnDateByAccount(storeId: Int) async -> Result<FeedbackExistsResponse, Error>
-
     func fetchStore(input: FetchStoreInput) async -> Result<StoreDetailResponse, Error>
 
     func patchStore(storeId: String, input: UserStorePatchRequestV3) async -> Result<UserStoreResponse, Error>
@@ -116,12 +114,6 @@ public struct StoreRepositoryImpl: StoreRepository {
 
     public func togglePostSticker(storeId: String, postId: String, input: StoreNewsPostStickersReplaceRequest) async -> Result<String, Error> {
         let request = StoreApi.togglePostSticker(storeId: storeId, postId: postId, input: input)
-
-        return await NetworkManager.shared.request(requestType: request)
-    }
-
-    public func existsFeedbackOnDateByAccount(storeId: Int) async -> Result<FeedbackExistsResponse, Error> {
-        let request = StoreApi.existsFeedbackOnDateByAccount(storeId: storeId)
 
         return await NetworkManager.shared.request(requestType: request)
     }

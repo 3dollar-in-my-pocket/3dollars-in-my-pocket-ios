@@ -10,14 +10,11 @@ final class SDTextFontTests: XCTestCase {
         + "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">굵게</span>"
 
     func test_HTML_SDText를_라벨폰트패밀리로렌더한다() throws {
-        // Given
         let label = UILabel()
         label.font = DesignSystemFontFamily.Pretendard.regular.font(size: 14)
 
-        // When
         label.setSDText(SDText(text: html, isHtml: true, fontColor: "#0F0F0F"))
 
-        // Then
         let fonts = try XCTUnwrap(label.attributedText).fonts
         XCTAssertEqual(fonts.map(\.familyName), ["Pretendard", "Pretendard"])
         XCTAssertEqual(fonts.map(\.fontName), ["Pretendard-Regular", "Pretendard-Bold"])
@@ -25,7 +22,6 @@ final class SDTextFontTests: XCTestCase {
     }
 
     func test_HTML_SDButton_타이틀도_버튼폰트패밀리로렌더한다() throws {
-        // Given
         let button = UIButton()
         button.titleLabel?.font = DesignSystemFontFamily.Pretendard.medium.font(size: 12)
 
@@ -37,10 +33,8 @@ final class SDTextFontTests: XCTestCase {
         """
         let sdButton = try JSONDecoder().decode(SDButton.self, from: Data(json.utf8))
 
-        // When
         button.setSDButton(sdButton)
 
-        // Then
         let fonts = try XCTUnwrap(button.attributedTitle(for: .normal)).fonts
         XCTAssertEqual(fonts.map(\.fontName), ["Pretendard-Regular", "Pretendard-Bold"])
     }

@@ -89,11 +89,10 @@ public final class BossStorePostListViewController: BaseViewController {
             .main
             .withUnretained(self)
             .sink(receiveValue: { (owner: BossStorePostListViewController, _) in
-                owner.navigationController?.popViewController(animated: true)
+                owner.popOrDismiss()
             })
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.sectionItems
             .main
             .sink { [weak self] sectionItems in
@@ -165,7 +164,6 @@ extension BossStorePostListViewController: UICollectionViewDelegateFlowLayout {
     }
 }
 
-// MARK: Route
 extension BossStorePostListViewController {
     private func handleRoute(_ route: BossStorePostListViewModel.Route) {
         switch route {

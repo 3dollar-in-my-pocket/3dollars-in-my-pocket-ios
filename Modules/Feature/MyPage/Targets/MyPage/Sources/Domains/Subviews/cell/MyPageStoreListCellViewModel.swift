@@ -77,7 +77,6 @@ final class MyPageStoreListCellViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension MyPageStoreListCellViewModel {
     func sendClickStoreLog(_ store: PlatformStore) {
         let objectId: LogObjectId
@@ -87,7 +86,7 @@ private extension MyPageStoreListCellViewModel {
         case .favorite:
             objectId = .favoritedStore
         case .coupon:
-            objectId = .store // coupon은 스펙에 없으므로 기본 store 사용
+            objectId = .store
         }
 
         logManager.sendEvent(event: ClickEvent(

@@ -15,10 +15,7 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1542 TC1, TC2
-
     func test_TH1542_TC1_제보중AI메뉴판을등록하고제보가완료되면_메뉴판사진이생성된가게사진으로한번업로드된다() throws {
-        // Given
         let store = try makeUserStore(storeId: 77)
         let storeRepository = MockStoreRepository()
         storeRepository.createStoreResult = .success(store)
@@ -44,10 +41,8 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         viewModel.input.finishWriteDetailInfo.send(("가게", .road))
         try registerMenuExtraction(on: XCTUnwrap(categoryViewModel))
 
-        // When
         viewModel.input.didTapSkip.send(())
 
-        // Then
         wait(for: [completed], timeout: 2)
         XCTAssertEqual(storeRepository.uploadPhotosArguments.count, 1)
         XCTAssertEqual(storeRepository.uploadPhotosArguments.first?.storeId, 77)
@@ -55,7 +50,6 @@ final class MenuExtractionStoreImageTests: XCTestCase {
     }
 
     func test_TH1542_TC2_AI메뉴판없이제보가완료되면_가게사진을업로드하지않는다() throws {
-        // Given
         let storeRepository = MockStoreRepository()
         storeRepository.createStoreResult = .success(try makeUserStore(storeId: 77))
         let commonRepository = MockCommonRepository()
@@ -70,18 +64,13 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         viewModel.input.finishWriteAddress.send(("서울", CLLocation(latitude: 37.5, longitude: 127.0)))
         viewModel.input.finishWriteDetailInfo.send(("가게", .road))
 
-        // When
         viewModel.input.didTapSkip.send(())
 
-        // Then
         wait(for: [completed], timeout: 2)
         XCTAssertTrue(storeRepository.uploadPhotosArguments.isEmpty)
     }
 
-    // MARK: TH-1542 TC3, TC4, TC5
-
     func test_TH1542_TC3_수정화면에서AI메뉴판을등록하고수정이성공하면_메뉴판사진이가게사진으로한번업로드된다() throws {
-        // Given
         let store = try makeUserStore(storeId: 1)
         let repository = MockStoreRepository()
         repository.patchStoreResult = .success(store)
@@ -107,10 +96,8 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         try registerMenuExtraction(on: unwrappedMenuViewModel)
         unwrappedMenuViewModel.output.finishInputMenu.send([UserStoreMenuRequestV3(name: "팥붕", category: "BUNGEOPPANG")])
 
-        // When
         viewModel.input.didTapEdit.send(())
 
-        // Then
         wait(for: [dismissed], timeout: 2)
         XCTAssertEqual(repository.uploadPhotosArguments.count, 1)
         XCTAssertEqual(repository.uploadPhotosArguments.first?.storeId, 1)
@@ -118,7 +105,6 @@ final class MenuExtractionStoreImageTests: XCTestCase {
     }
 
     func test_TH1542_TC4_AI메뉴판없이메뉴만수정하면_가게사진을업로드하지않는다() throws {
-        // Given
         let store = try makeUserStore(storeId: 1)
         let repository = MockStoreRepository()
         repository.patchStoreResult = .success(store)
@@ -141,16 +127,13 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         viewModel.input.didTapMenu.send(())
         try XCTUnwrap(menuViewModel).output.finishInputMenu.send([UserStoreMenuRequestV3(name: "팥붕", category: "BUNGEOPPANG")])
 
-        // When
         viewModel.input.didTapEdit.send(())
 
-        // Then
         wait(for: [dismissed], timeout: 2)
         XCTAssertTrue(repository.uploadPhotosArguments.isEmpty)
     }
 
     func test_TH1542_TC5_수정API가실패하면_메뉴판사진을업로드하지않는다() throws {
-        // Given
         let repository = MockStoreRepository()
         let viewModel = EditStoreViewModel(
             config: EditStoreViewModelConfig(store: try makeUserStore(storeId: 1), fromScreen: nil),
@@ -173,18 +156,13 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         try registerMenuExtraction(on: unwrappedMenuViewModel)
         unwrappedMenuViewModel.output.finishInputMenu.send([UserStoreMenuRequestV3(name: "팥붕", category: "BUNGEOPPANG")])
 
-        // When
         viewModel.input.didTapEdit.send(())
 
-        // Then
         wait(for: [errorShown], timeout: 2)
         XCTAssertTrue(repository.uploadPhotosArguments.isEmpty)
     }
 
-    // MARK: TH-1542 TC6, TC7
-
     func test_TH1542_TC6_제보완료후메뉴추가에서AI메뉴판을등록하고저장이성공하면_메뉴판사진이가게사진으로한번업로드된다() throws {
-        // Given
         let store = try makeUserStore(storeId: 5)
         let repository = MockStoreRepository()
         repository.patchStoreResult = .success(store)
@@ -203,10 +181,8 @@ final class MenuExtractionStoreImageTests: XCTestCase {
         let unwrappedMenuViewModel = try XCTUnwrap(menuViewModel)
         try registerMenuExtraction(on: unwrappedMenuViewModel)
 
-        // When
         unwrappedMenuViewModel.output.finishInputMenu.send([UserStoreMenuRequestV3(name: "팥붕", category: "BUNGEOPPANG")])
 
-        // Then
         wait(for: [updated], timeout: 2)
         XCTAssertEqual(repository.uploadPhotosArguments.count, 1)
         XCTAssertEqual(repository.uploadPhotosArguments.first?.storeId, 5)
@@ -214,15 +190,12 @@ final class MenuExtractionStoreImageTests: XCTestCase {
     }
 
     func test_TH1542_TC7_업로드한메뉴판사진은_같은흐름에서다시업로드되지않는다() {
-        // Given
         let usage = MenuExtractionUsage()
         usage.registerMenuImage(menuImage)
 
-        // When
         let first = usage.consumeMenuImage()
         let second = usage.consumeMenuImage()
 
-        // Then
         XCTAssertEqual(first, menuImage)
         XCTAssertNil(second)
     }

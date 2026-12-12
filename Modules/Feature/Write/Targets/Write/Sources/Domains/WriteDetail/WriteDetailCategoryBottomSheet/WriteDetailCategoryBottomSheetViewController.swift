@@ -236,10 +236,8 @@ final class WriteDetailCategoryBottomSheetViewController: BaseViewController {
         var totalHeight: CGFloat = 0
         
         for section in sections {
-            // Add header height
             totalHeight += headerHeight
-            
-            // Calculate items height for this section
+
             var currentLineWidth: CGFloat = 0
             var sectionHeight: CGFloat = 0
             var maxHeightInCurrentLine: CGFloat = 0
@@ -248,16 +246,14 @@ final class WriteDetailCategoryBottomSheetViewController: BaseViewController {
                 switch item {
                 case .category(let category, _):
                     let itemSize = WriteDetailCategoryCell.Layout.calculateSize(category: category)
-                    
-                    // Check if item fits in current line
+
                     let itemWidthWithSpacing = itemSize.width + (currentLineWidth > 0 ? minimumInteritemSpacing : 0)
                     
-                    if currentLineWidth + itemWidthWithSpacing <= availableWidth {
-                        // Item fits in current line
+                    let fitsInCurrentLine = currentLineWidth + itemWidthWithSpacing <= availableWidth
+                    if fitsInCurrentLine {
                         currentLineWidth += itemWidthWithSpacing
                         maxHeightInCurrentLine = max(maxHeightInCurrentLine, itemSize.height)
                     } else {
-                        // Item doesn't fit, move to next line
                         if maxHeightInCurrentLine > 0 {
                             sectionHeight += maxHeightInCurrentLine + minimumLineSpacing
                         }
@@ -266,8 +262,7 @@ final class WriteDetailCategoryBottomSheetViewController: BaseViewController {
                     }
                 }
             }
-            
-            // Add height of the last line
+
             if maxHeightInCurrentLine > 0 {
                 sectionHeight += maxHeightInCurrentLine
             }
@@ -279,7 +274,6 @@ final class WriteDetailCategoryBottomSheetViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension WriteDetailCategoryBottomSheetViewController {
     private func handleRoute(_ route: WriteDetailCategoryBottomSheetViewModel.Route) {
         switch route {
@@ -293,7 +287,6 @@ extension WriteDetailCategoryBottomSheetViewController {
     }
 }
 
-// MARK: PanModalPresentable
 extension WriteDetailCategoryBottomSheetViewController: PanModalPresentable {
     var panScrollable: UIScrollView? {
         return containerScrollView

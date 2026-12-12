@@ -32,18 +32,6 @@ final class PollListDataSource: UICollectionViewDiffableDataSource<PollListSecti
                 return cell
             }
         }
-
-        /*
-        supplementaryViewProvider = { [weak self] collectionView, kind, indexPath -> UICollectionReusableView? in
-            guard let _ = self?.sectionIdentifier(section: indexPath.section) else {
-                return nil
-            }
-
-            let headerView: PollHeaderView = collectionView.dequeueReusableSupplementaryView(ofkind: UICollectionView.elementKindSectionHeader, indexPath: indexPath)
-            headerView.bind()
-            return headerView
-        }
-         */
     }
 
     func reload(_ sections: [PollListSection]) {

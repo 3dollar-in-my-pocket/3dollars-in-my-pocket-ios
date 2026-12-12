@@ -5,8 +5,7 @@ public extension UIControl {
     func controlPublisher(for event: UIControl.Event) -> UIControl.EventPublisher {
         return UIControl.EventPublisher(control: self, event: event)
     }
-    
-    // Publisher
+
     struct EventPublisher: Publisher {
         public typealias Output = UIControl
         public typealias Failure = Never
@@ -19,8 +18,7 @@ public extension UIControl {
             subscriber.receive(subscription: subscription)
         }
     }
-    
-    // Subscription
+
     fileprivate class EventSubscription<EventSubscriber: Subscriber>: Subscription where EventSubscriber.Input == UIControl, EventSubscriber.Failure == Never {
         let control: UIControl
         let event: UIControl.Event

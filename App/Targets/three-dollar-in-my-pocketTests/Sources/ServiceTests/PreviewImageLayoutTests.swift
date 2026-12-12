@@ -7,8 +7,6 @@ final class PreviewImageLayoutTests: XCTestCase {
     private let availableWidth: CGFloat = 350
     private let spacing: CGFloat = 4
 
-    // MARK: fillWidth
-
     func test_이미지1개면_가용폭전체를차지한다() {
         let width = PreviewImageLayout.fillWidth(count: 1, availableWidth: availableWidth, spacing: spacing)
 
@@ -36,8 +34,6 @@ final class PreviewImageLayoutTests: XCTestCase {
         XCTAssertNil(PreviewImageLayout.fillWidth(count: 0, availableWidth: availableWidth, spacing: spacing))
         XCTAssertNil(PreviewImageLayout.fillWidth(count: 2, availableWidth: 0, spacing: spacing))
     }
-
-    // MARK: itemSize
 
     func test_3개이하면_서버폭을무시하고_가용폭을채운다() {
         let size = PreviewImageLayout.itemSize(
@@ -86,8 +82,6 @@ final class PreviewImageLayoutTests: XCTestCase {
 
         XCTAssertEqual(size, CGSize(width: 120, height: 120))
     }
-
-    // MARK: rowHeight
 
     func test_행높이는_가장높은이미지에맞춘다() {
         let images = [

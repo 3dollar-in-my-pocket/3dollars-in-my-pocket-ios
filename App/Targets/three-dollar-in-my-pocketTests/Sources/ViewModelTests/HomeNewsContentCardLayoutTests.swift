@@ -8,16 +8,11 @@ import Model
 final class HomeNewsContentCardLayoutTests: XCTestCase {
     private let cellWidth: CGFloat = 402
 
-    // MARK: TH-1558 TC2
-
     func test_TH1558_TC2_리뷰소식카드는_배지와가게요약과작성자본문을_계산한카드높이안에그린다() throws {
-        // Given
         let card = try makeReviewCard()
 
-        // When
         let cell = layoutCell(card: card)
 
-        // Then
         XCTAssertNotNil(label(in: cell, hasPrefix: "❤️"))
         XCTAssertNotNil(label(in: cell, hasPrefix: "뽀미"))
         let textLabel = try XCTUnwrap(label(in: cell, hasPrefix: "ww"))
@@ -26,17 +21,14 @@ final class HomeNewsContentCardLayoutTests: XCTestCase {
     }
 
     func test_TH1558_TC2_줄바꿈이많은HTML긴본문도_5줄까지카드안에들어오고_블록아래여백이같다() throws {
-        // Given
         let longText = (1...12).map { "붕어빵 리뷰 \($0)번째 줄" }.joined(separator: "<br>")
         let shortCard = try makeReviewCard(text: "첫째 줄")
         let longCard = try makeReviewCard(text: longText)
 
-        // When
         let shortGap = try textBottomGap(in: layoutCell(card: shortCard), prefix: "첫째 줄")
         let longCell = layoutCell(card: longCard)
         let longGap = try textBottomGap(in: longCell, prefix: "붕어빵 리뷰")
 
-        // Then
         let longLabel = try XCTUnwrap(label(in: longCell, hasPrefix: "붕어빵 리뷰"))
         let fittingHeight = longLabel.sizeThatFits(CGSize(width: longLabel.bounds.width, height: .greatestFiniteMagnitude)).height
         XCTAssertEqual(longLabel.frame.height, fittingHeight, accuracy: 1)
@@ -44,23 +36,16 @@ final class HomeNewsContentCardLayoutTests: XCTestCase {
         XCTAssertEqual(longGap, shortGap, accuracy: 1)
     }
 
-    // MARK: TH-1558 TC10
-
     func test_TH1558_TC10_본문사진은_서버이미지크기대로그린다() throws {
-        // Given
         let largeCard = try makeReviewCard()
         let smallCard = try makeReviewCard(imageSize: 56)
 
-        // When
         let largeSizes = try imageCellSizes(in: layoutCell(card: largeCard))
         let smallSizes = try imageCellSizes(in: layoutCell(card: smallCard))
 
-        // Then
         XCTAssertEqual(largeSizes, [CGSize(width: 124, height: 124), CGSize(width: 124, height: 124)])
         XCTAssertEqual(smallSizes, [CGSize(width: 56, height: 56), CGSize(width: 56, height: 56)])
     }
-
-    // MARK: - Helpers
 
     private func layoutCell(card: HomeNewsContentCard) -> HomeNewsContentCardCell {
         let height = HomeNewsContentCardCell.Layout.height(card: card, cellWidth: cellWidth)

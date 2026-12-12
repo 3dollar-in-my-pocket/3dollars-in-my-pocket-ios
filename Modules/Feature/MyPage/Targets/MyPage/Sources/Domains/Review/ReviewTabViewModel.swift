@@ -5,22 +5,6 @@ import Model
 import Networking
 import Log
 
-public enum ReviewTab {
-    case store
-    case bossStore
-    
-    var title: String {
-        switch self {
-        case .store: "유저 제보 가게"
-        case .bossStore: "사장님 직영점"
-        }
-    }
-    
-    static var list: [ReviewTab] {
-        return [.store, .bossStore]
-    }
-}
-
 final class ReviewTabViewModel: BaseViewModel {
     struct Input {
         let firstLoad = PassthroughSubject<Void, Never>()
@@ -30,7 +14,6 @@ final class ReviewTabViewModel: BaseViewModel {
         let screenName: ScreenName = .myReview
         let route = PassthroughSubject<Route, Never>()
         let showErrorAlert = PassthroughSubject<Error, Never>()
-        let changeTab = PassthroughSubject<Int, Never>()
     }
     
     struct State {

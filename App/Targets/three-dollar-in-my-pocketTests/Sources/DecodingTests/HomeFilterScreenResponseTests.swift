@@ -3,16 +3,12 @@ import XCTest
 import Model
 
 final class HomeFilterScreenResponseTests: XCTestCase {
-    // MARK: TH-1348 TC1
-
     func test_TH1348_TC1_HOME_MAP_CONTROL섹션이_controls순서대로_디코딩된다() throws {
-        // Given & When
         let response = try FixtureLoader.decode(
             HomeFilterScreenResponse.self,
             from: "HomeFilterScreenWithMapControl"
         )
 
-        // Then
         XCTAssertEqual(response.sections.map(\.type), [.homeFilter, .homeMapControl])
         let section = try XCTUnwrap(response.sections.compactMap { $0 as? HomeMapControlSection }.first)
         XCTAssertEqual(section.controls.map(\.type), [.filter, .action])
@@ -29,10 +25,7 @@ final class HomeFilterScreenResponseTests: XCTestCase {
         XCTAssertEqual(action.button.clickLog?.objectId, "current_location")
     }
 
-    // MARK: TH-1348 TC6
-
     func test_TH1348_TC6_모르는컨트롤타입은_무시하고_나머지가디코딩된다() throws {
-        // Given
         let json = """
         {
             "sections": [{
@@ -51,34 +44,28 @@ final class HomeFilterScreenResponseTests: XCTestCase {
         }
         """
 
-        // When
         let response = try JSONDecoder().decode(HomeFilterScreenResponse.self, from: Data(json.utf8))
 
-        // Then
         let section = try XCTUnwrap(response.sections.first as? HomeMapControlSection)
         XCTAssertEqual(section.controls.map(\.type), [.action])
     }
 
     func test_TH1348_TC6_HOME_MAP_CONTROL섹션이없는응답도_기존대로디코딩된다() throws {
-        // Given & When
         let response = try FixtureLoader.decode(
             HomeFilterScreenResponse.self,
             from: "HomeFilterScreenWithBoolParamValue"
         )
 
-        // Then
         XCTAssertTrue(response.sections.compactMap { $0 as? HomeMapControlSection }.isEmpty)
         XCTAssertEqual(response.sections.map(\.type), [.homeFilter])
     }
 
     func test_paramValue가불리언인라디오바가있어도_필터응답전체가디코딩된다() throws {
-        // Given & When
         let response = try FixtureLoader.decode(
             HomeFilterScreenResponse.self,
             from: "HomeFilterScreenWithBoolParamValue"
         )
 
-        // Then
         let bars = response.sections
             .compactMap { $0 as? HomeFilterSection }
             .flatMap(\.bars)
@@ -88,13 +75,11 @@ final class HomeFilterScreenResponseTests: XCTestCase {
     }
 
     func test_paramValue는_문자열불리언null을모두문자열로정규화한다() throws {
-        // Given & When
         let response = try FixtureLoader.decode(
             HomeFilterScreenResponse.self,
             from: "HomeFilterScreenWithBoolParamValue"
         )
 
-        // Then
         let radioBars = response.sections
             .compactMap { $0 as? HomeFilterSection }
             .flatMap(\.bars)
@@ -109,7 +94,6 @@ final class HomeFilterScreenResponseTests: XCTestCase {
     }
 
     func test_paramValue가숫자로와도_문자열로디코딩된다() throws {
-        // Given
         let json = """
         {
             "sections": [{
@@ -133,10 +117,8 @@ final class HomeFilterScreenResponseTests: XCTestCase {
         }
         """
 
-        // When
         let response = try JSONDecoder().decode(HomeFilterScreenResponse.self, from: Data(json.utf8))
 
-        // Then
         let radioBar = try XCTUnwrap(
             (response.sections.first as? HomeFilterSection)?.bars.first as? HomeFilterRadioBar
         )

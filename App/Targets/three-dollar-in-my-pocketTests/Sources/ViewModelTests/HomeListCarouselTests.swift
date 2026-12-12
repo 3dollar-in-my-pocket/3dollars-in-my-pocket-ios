@@ -18,18 +18,13 @@ final class HomeListCarouselTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1642 TC3
-
     func test_TH1642_TC3_주변가게캐러셀이보이면_캐러셀impressionLog를전송한다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.updateCards.send(try makeListResponse().cards)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.willDisplayItem(id: carouselId))
 
-        // Then
         XCTAssertEqual(logManager.sentEvents.count, 1)
         let event = try XCTUnwrap(logManager.sentEvents.first)
         XCTAssertEqual(event.name, .impression)
@@ -39,10 +34,7 @@ final class HomeListCarouselTests: XCTestCase {
         XCTAssertEqual(event.parameters["carouselId"] as? String, carouselId)
     }
 
-    // MARK: TH-1642 TC4
-
     func test_TH1642_TC4_주변가게캐러셀칩을누르면_주변가게탭id로카드를다시불러와_그캐러셀만교체한다() async throws {
-        // Given
         let screenRepository = MockScreenRepository()
         screenRepository.fetchHomeCurationCarouselCardsResult = .success(
             try FixtureLoader.decode(HomeCurationCarouselCardsResponse.self, from: "HomeCurationCarouselCards")
@@ -62,10 +54,8 @@ final class HomeListCarouselTests: XCTestCase {
             .sink { _ in replaced.fulfill() }
             .store(in: &cancellables)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: carouselId, categoryId: "FRUIT_SANDO"))
 
-        // Then
         await fulfillment(of: [replaced], timeout: 5)
         let call = try XCTUnwrap(screenRepository.fetchHomeCurationCarouselCardsCalls.first)
         XCTAssertEqual(screenRepository.fetchHomeCurationCarouselCardsCalls.count, 1)
@@ -82,7 +72,6 @@ final class HomeListCarouselTests: XCTestCase {
     }
 
     func test_TH1642_TC4_재검색응답이오기전에칩을누르면_지금보이는목록을불러온위치로재조회한다() async throws {
-        // Given
         let screenRepository = MockScreenRepository()
         screenRepository.fetchHomeCurationCarouselCardsResult = .success(
             try FixtureLoader.decode(HomeCurationCarouselCardsResponse.self, from: "HomeCurationCarouselCards")
@@ -93,35 +82,27 @@ final class HomeListCarouselTests: XCTestCase {
         viewModel.input.didReplaceCards.send(searchArea)
         viewModel.input.setSearchArea.send(HomeSearchArea(location: CLLocation(latitude: 37.5665, longitude: 126.9780), maxDistance: 1000))
 
-        // When
         viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: carouselId, categoryId: "FRUIT_SANDO"))
         await waitUntil { screenRepository.fetchHomeCurationCarouselCardsCalls.isNotEmpty }
 
-        // Then
         let call = try XCTUnwrap(screenRepository.fetchHomeCurationCarouselCardsCalls.first)
         XCTAssertEqual(call.input.mapLatitude, 37.4979)
         XCTAssertEqual(call.input.maxDistanceM, 3000)
     }
 
     func test_TH1642_TC4_서버가주변가게탭을주지않으면_탭id를지어내지않고_칩재조회를하지않는다() async throws {
-        // Given
         let screenRepository = MockScreenRepository()
         let viewModel = makeViewModel(screenRepository: screenRepository)
         viewModel.input.updateCards.send(try makeListResponse(withCategoryFilters: true).cards)
         viewModel.input.didReplaceCards.send(searchArea)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.didTapCarouselCategory(carouselId: carouselId, categoryId: "FRUIT_SANDO"))
         try await Task.sleep(nanoseconds: 100_000_000)
 
-        // Then
         XCTAssertTrue(screenRepository.fetchHomeCurationCarouselCardsCalls.isEmpty)
     }
 
-    // MARK: TH-1642 TC5
-
     func test_TH1642_TC5_주변가게캐러셀가게카드를누르면_클릭로그후_요즘뜨는과같이가게위치로가게선택을전달한다() async throws {
-        // Given
         let logManager = MockLogManager()
         let storeRepository = MockStoreRepository()
         storeRepository.fetchStoreResult = .success(
@@ -139,10 +120,8 @@ final class HomeListCarouselTests: XCTestCase {
             .sink { _ in routeCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.sectionViewModel.input.action.send(.didTapCarouselCard(carouselId: carouselId, cardId: "S:12806286"))
 
-        // Then
         await fulfillment(of: [selected], timeout: 5)
         let store = try XCTUnwrap(selectedStore)
         XCTAssertEqual(store.storeId, 12806286)
@@ -155,8 +134,6 @@ final class HomeListCarouselTests: XCTestCase {
         XCTAssertEqual(clicks.first?.parameters["store_id"] as? String, "12806286")
         XCTAssertEqual(clicks.first?.parameters["tabId"] as? String, "DEFAULT")
     }
-
-    // MARK: - Helpers
 
     private func makeViewModel(
         screenRepository: MockScreenRepository = MockScreenRepository(),

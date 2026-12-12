@@ -4,14 +4,9 @@ import Model
 @testable import dollar_in_my_pocket
 
 final class BottomNavigationResponseTests: XCTestCase {
-
-    // MARK: TH-1649 TC1
-
     func test_TH1649_TC1_개발계응답을_순서대로_디코딩한다() throws {
-        // Given / When
         let response = try FixtureLoader.decode(BottomNavigationResponse.self, from: "BottomNavigation")
 
-        // Then
         XCTAssertEqual(response.tabs.map(\.id), ["home", "store_create", "event", "community", "my"])
         XCTAssertEqual(response.tabs[2].link?.type, .web)
         XCTAssertEqual(response.tabs[0].clickLog?.screenName, "bottom_navigation")
@@ -19,7 +14,6 @@ final class BottomNavigationResponseTests: XCTestCase {
     }
 
     func test_TH1649_TC1_type과_link없는_APP_DEFINED탭을_디코딩한다() throws {
-        // Given
         let json = """
         {
           "id": "home",
@@ -31,18 +25,13 @@ final class BottomNavigationResponseTests: XCTestCase {
         }
         """
 
-        // When
         let item = try JSONDecoder().decode(BottomNavigationItem.self, from: Data(json.utf8))
 
-        // Then
         XCTAssertEqual(item.type, .appDefined)
         XCTAssertNil(item.link)
     }
 
-    // MARK: TH-1649 TC5
-
     func test_TH1649_TC5_모르는type은_unknown으로_디코딩한다() throws {
-        // Given
         let json = """
         {
           "id": "future",
@@ -53,10 +42,8 @@ final class BottomNavigationResponseTests: XCTestCase {
         }
         """
 
-        // When
         let item = try JSONDecoder().decode(BottomNavigationItem.self, from: Data(json.utf8))
 
-        // Then
         XCTAssertEqual(item.type, .unknown)
     }
 }

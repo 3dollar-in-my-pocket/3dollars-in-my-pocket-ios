@@ -166,8 +166,8 @@ public final class SettingViewModel: BaseViewModel {
             .qna,
             .agreement,
             .teamInfo,
-            .advertisement(.normal),
-            .advertisement(.boss),
+            .advertisement(.selfPromotion),
+            .advertisement(.bossAppPromotion),
             .signout
         ]
     }

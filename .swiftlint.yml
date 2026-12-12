@@ -141,7 +141,7 @@ custom_rules:
   snapkit_leading_trailing:                 # R7
     name: "R7 SnapKit left/right 금지"
     regex: "(\\$0|make)\\.([a-zA-Z]+\\.)*(left|right)\\b"
-    message: "R7: SnapKit 제약은 left/right 대신 leading/trailing 을 사용한다. 물리적 방향이 필요하면 disable:next + 이유 주석."
+    message: "R7: SnapKit 제약은 left/right 대신 leading/trailing 을 사용한다. 물리적 방향이 필요하면 disable:next 지시 뒤에 사유를 적는다."
     severity: error
 
   no_then:                                  # R7
@@ -166,6 +166,20 @@ custom_rules:
       - "App/Targets/content-extension/.*"
     regex: "(^|[^.\\w])print\\("
     message: "R9: print 대신 Log 모듈(LogManager)을 사용한다."
+    severity: error
+
+  no_comment:
+    name: "주석 금지"
+    excluded:
+      - "Modules/Core/Common/Sources/Extension/Combine\\+WithLatestFrom\\.swift"
+    regex: "(?<![:/])//+(?![/\\s]*swiftlint:)|/\\*+(?!\\s*swiftlint:)"
+    match_kinds:
+      - comment
+      - comment.mark
+      - comment.url
+      - doccomment
+      - doccomment.field
+    message: "주석 대신 이름·함수 분리·타입으로 코드가 스스로 설명되게 바꾸세요. 린트 지시(// swiftlint:disable 등)만 허용됩니다."
     severity: error
 
 reporter: "xcode"

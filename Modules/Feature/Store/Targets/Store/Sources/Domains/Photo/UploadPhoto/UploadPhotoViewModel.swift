@@ -23,7 +23,7 @@ final class UploadPhotoViewModel: BaseViewModel {
         
         var limitOfPhoto: Int {
             switch self {
-            case .storeImage: 3
+            case .storeImage: 5
             case .reviewImage(let limitOfPhoto): limitOfPhoto
             }
         }
@@ -245,7 +245,6 @@ final class UploadPhotoViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension UploadPhotoViewModel {
     private func sendClickUploadPhoto(count: Int, storeId: Int) {
         logManager.sendEvent(event: ClickEvent(

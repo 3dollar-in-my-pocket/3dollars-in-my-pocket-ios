@@ -22,10 +22,12 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
             let maxRow = 3
             let row = min(maxRow, stores.count)
             containerHeight += StoreRowView.Layout.height * CGFloat(row)
-            containerHeight += CGFloat(row - 1) * 3 // 간격
+            let rowSpacing: CGFloat = 3
+            containerHeight += CGFloat(row - 1) * rowSpacing
             
             if stores.count > maxRow {
-                containerHeight += 17 // "외 2개" 라벨 높이
+                let moreStoresLabelHeight: CGFloat = 17
+                containerHeight += moreStoresLabelHeight
             }
             
             return containerHeight
@@ -38,8 +40,7 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
     
     private let viewModel: AddressConfirmBottomSheetViewModel
     var onDismissed: (() -> Void)?
-    
-    // MARK: - UI
+
     private let closeButton: UIButton = {
         var config = UIButton.Configuration.plain()
         config.image = Assets.iconClose.image
@@ -93,8 +94,7 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
     }()
     
     private let confirmButton = Button.Normal(size: .medium, text: Strings.AddressConfirmBottomSheet.confirmButton)
-    
-    // MARK: - Init
+
     init(viewModel: AddressConfirmBottomSheetViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
@@ -164,8 +164,7 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
             $0.leading.trailing.equalToSuperview().inset(20)
             $0.height.equalTo(48)
         }
-        
-        // 데이터 바인딩
+
         titleLabel.text = Strings.AddressConfirmBottomSheet.titleFormat(viewModel.output.stores.count)
         addressLabel.text = viewModel.output.address
         setupStoreList()
@@ -175,8 +174,11 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
         storeListStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let stores = viewModel.output.stores
         let maxRow = 3
-        for store in stores.prefix(min(maxRow, stores.count)) {
+        for (index, store) in stores.prefix(min(maxRow, stores.count)).enumerated() {
             let row = StoreRowView(store: store)
+            row.addAction(UIAction { [weak self] _ in
+                self?.viewModel.input.didTapStore.send(index)
+            }, for: .touchUpInside)
             storeListStackView.addArrangedSubview(row)
         }
         
@@ -215,7 +217,6 @@ final class AddressConfirmBottomSheetViewController: BaseViewController {
     }
 }
 
-// MARK: - Route
 extension AddressConfirmBottomSheetViewController {
     private func handleRoute(_ route: AddressConfirmBottomSheetViewModel.Route) {
         switch route {
@@ -223,12 +224,21 @@ extension AddressConfirmBottomSheetViewController {
             dismiss(animated: true) { [weak self] in
                 self?.onDismissed?()
             }
+        case .presentStoreDetail(let storeId):
+            presentStoreDetail(storeId: storeId)
         }
+    }
+
+    private func presentStoreDetail(storeId: Int) {
+        let viewController = Environment.storeInterface.getStoreDetailFullScreenViewController(storeId: storeId)
+        let navigationController = UINavigationController(rootViewController: viewController)
+        navigationController.isNavigationBarHidden = true
+        navigationController.modalPresentationStyle = .fullScreen
+        present(navigationController, animated: true)
     }
 }
 
-// MARK: - StoreRowView
-private final class StoreRowView: BaseView {
+private final class StoreRowView: UIControl {
     enum Layout {
         static let height: CGFloat = 24
         static let space: CGFloat = 4
@@ -257,9 +267,17 @@ private final class StoreRowView: BaseView {
     init(store: StoreWithExtraResponse) {
         self.store = store
         super.init(frame: .zero)
-        
+
         setupUI()
         setupTagStackView()
+        accessibilityTraits = .button
+        accessibilityLabel = store.store.storeName
+    }
+
+    override var isHighlighted: Bool {
+        didSet {
+            alpha = isHighlighted ? 0.5 : 1
+        }
     }
     
     required init?(coder: NSCoder) {
@@ -268,6 +286,7 @@ private final class StoreRowView: BaseView {
     
     private func setupUI() {
         titleLabel.text = store.store.storeName
+        tagStackView.isUserInteractionEnabled = false
         addSubViews([
             titleLabel,
             tagStackView
@@ -330,7 +349,6 @@ private final class StoreRowView: BaseView {
     }
 }
 
-// MARK: - PanModal
 extension AddressConfirmBottomSheetViewController: PanModalPresentable {
     var panScrollable: UIScrollView? { nil }
     

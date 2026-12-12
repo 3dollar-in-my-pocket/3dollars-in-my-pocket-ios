@@ -200,9 +200,7 @@ final class StorePreviewBottomSheetViewModel: BaseViewModel {
         case .success(let response):
             guard let preview = response.previewSection else { return }
             state.section = preview
-            // header.title 은 스타일이 담긴 HTML 이라 그대로 쓰면 네비 타이틀·공유 문구에 태그가 노출된다.
             state.storeName = preview.header.title.map { $0.isHtml ? $0.text.htmlStripped : $0.text } ?? ""
-            // 서버의 isSubscriber 값으로 저장 버튼 초기 선택 상태를 동기화한다.
             state.isFavorited = preview.additionalInfos.isSubscriber ?? false
             output.previewSection.send(preview)
             output.sections.send(response.sections)
@@ -215,8 +213,6 @@ final class StorePreviewBottomSheetViewModel: BaseViewModel {
         }
     }
 
-    /// 바텀시트 랜딩 시 활동 유도 항목을 조회한다. 레거시 가게 상세와 동일하게
-    /// 세션 내 같은 가게 조회 횟수 조건을 만족하는 visible 항목만 처리한다.
     private func fetchDisplayItems() async {
         guard !state.isLoadingDisplayItems else { return }
         state.isLoadingDisplayItems = true
@@ -249,7 +245,6 @@ final class StorePreviewBottomSheetViewModel: BaseViewModel {
         return range.contains(viewCount)
     }
 
-    /// 레거시 상세처럼 모달 슬라이드인 애니메이션이 완료된 뒤에만 impression 을 기록한다.
     func recordDisplayItemImpression(itemType: StoreDisplayItemType) {
         Task { [weak self] in
             guard let self else { return }
@@ -291,19 +286,16 @@ final class StorePreviewBottomSheetViewModel: BaseViewModel {
                     storeName: customAction.extraParams["STORE_NAME"]?.stringValue
                 ))
             default:
-                // 미리보기 섹션과 무관한 액션(상세 전용 섹션의 커스텀 액션 등)은 상세 확장으로 처리한다.
                 output.route.send(.expandPanel)
             }
             return
         }
 
         if let link = bar.button.link {
-            // 방문 인증은 customAction 이 아니라 APP_SCHEME 딥링크(/visit)로 내려온다.
-            // 가게 상세의 방문 버튼과 동일하게 방문 인증 화면을 띄우고, 성공 시 미리보기를 갱신한다.
-            if link.type == .appScheme, link.link.contains("/visit") {
+            let isVisitDeepLink = link.type == .appScheme && link.link.contains("/visit")
+            if isVisitDeepLink {
                 output.route.send(.presentVisit(storeId: config.storeId))
             } else {
-                // 그 외 링크(가게/웹/기타 앱스킴)는 공용 딥링크 핸들러에 위임한다.
                 output.route.send(.openLink(link))
             }
             return
@@ -312,7 +304,6 @@ final class StorePreviewBottomSheetViewModel: BaseViewModel {
         output.route.send(.expandPanel)
     }
 
-    /// 우상단 찜 버튼 토글. 현재 찜 상태(state.isFavorited)를 기준으로 추가/삭제를 결정한다.
     private func toggleFavorite() async {
         let isDelete = state.isFavorited
         let result = await dependency.storeRepository.saveStore(
@@ -323,7 +314,6 @@ final class StorePreviewBottomSheetViewModel: BaseViewModel {
         case .success:
             state.isFavorited = isDelete.isNot
             output.isFavoriteOverride.send(state.isFavorited)
-            // StoreDetail 즐겨찾기와 동일한 토스트 문구.
             let message = isDelete
                 ? "즐겨찾기가 삭제되었습니다!"
                 : "즐겨찾기가 추가되었습니다!"

@@ -59,8 +59,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
             let urlString = "\(Bundle.deeplinkScheme):/\(advertisementLink.url)"
             handle(urlString)
         case .web:
-            let urlString = "\(Bundle.deeplinkScheme)://browser?url=\(advertisementLink.url)"
-            handle(urlString)
+            handleWebLink(advertisementLink.url)
         case .unknown:
             return
         }
@@ -72,8 +71,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
             let urlString = "\(Bundle.deeplinkScheme):/\(linkResponse.link)"
             handle(urlString)
         case .web:
-            let urlString = "\(Bundle.deeplinkScheme)://browser?url=\(linkResponse.link)"
-            handle(urlString)
+            handleWebLink(linkResponse.link)
         case .store:
             let urlString = "\(Bundle.deeplinkScheme):/\(linkResponse.link)"
             handle(urlString)
@@ -84,6 +82,11 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
 
     func handle(_ urlString: String) {
         handle(urlString, source: .inApp)
+    }
+
+    private func handleWebLink(_ webURL: String) {
+        guard let urlString = DeepLinkURLBuilder.browserLink(scheme: Bundle.deeplinkScheme, webURL: webURL) else { return }
+        handle(urlString)
     }
 
     func handleExternal(_ urlString: String) {
@@ -101,7 +104,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         var path: String?
 
         if isUniversalLinkHost(url: url) {
-            path = url.relativePath.replacingOccurrences(of: "/", with: "")
+            path = DeeplinkPath.universalLinkPath(of: url)
         }
 
         if isAppScheme(url: url) {
@@ -116,8 +119,8 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
 
         switch deepLinkPath {
         case .bookmark:
-            guard let params = url.params(),
-                  let folderId = params["folderId"] as? String else { return }
+            let params = url.queryParameters
+            guard let folderId = params["folderId"] else { return }
             let viewController = Environment.myPageInterface.getBookmarkViewerViewController(folderId: folderId)
             let navigationController = UINavigationController(rootViewController: viewController)
             navigationController.isNavigationBarHidden = true
@@ -126,9 +129,9 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         case .store:
             handleStoreLink(url: url, source: source)
         case .home:
-            let params = url.params()
-            let preset = params?["preset"] as? String
-            let tabId = (params?["tabId"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            let params = url.queryParameters
+            let preset = params["preset"]
+            let tabId = params["tabId"].flatMap { $0.isEmpty ? nil : $0 }
             if preset.isNotNil || tabId.isNotNil {
                 mainTabBarViewController?.applyHomeDeepLink(preset: preset, tabId: tabId)
             }
@@ -141,14 +144,14 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         case .tab:
             handleTabLink(url: url)
         case .pollDetail:
-            guard let params = url.params(),
-                  let pollId = params["pollId"] as? String else { return }
+            let params = url.queryParameters
+            guard let pollId = params["pollId"] else { return }
 
             let viewController = Environment.communityInterface.getPollDetailViewController(pollId: pollId)
             route(viewController)
         case .postList:
-            guard let params = url.params(),
-                  let storeId = intParam(params, key: "storeId") else { return }
+            let params = url.queryParameters
+            guard let storeId = intParam(params, key: "storeId") else { return }
 
             if isStoreDetailVisible(storeId: storeId).isNot {
                 let storeDetailViewController = Environment.storeInterface.getStoreDetailFullScreenViewController(storeId: storeId)
@@ -160,11 +163,12 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
             let viewController = BossStorePostListViewController(viewModel: viewModel)
             route(viewController)
         case .browser:
-            guard let params = url.params(),
-                  let urlString = params["url"] as? String else { return }
-            let title = params["title"] as? String
+            let params = url.queryParameters
+            guard let urlString = params["url"] else { return }
+            let title = params["title"]
 
-            let webViewController = WebViewController(title: title, url: urlString)
+            let onClose: (() -> Void)? = source == .external ? { [weak self] in self?.landOnHome() } : nil
+            let webViewController = WebViewController(title: title, url: urlString, onClose: onClose)
             route(webViewController)
         case .accountInfo:
             let config = AccountInfoViewModelConfig(shouldPush: false)
@@ -174,20 +178,20 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
             guard let viewController else { return }
             route(viewController)
         case .reviewList:
-            guard let params = url.params(),
-                  let storeId = intParam(params, key: "storeId") else { return }
+            let params = url.queryParameters
+            guard let storeId = intParam(params, key: "storeId") else { return }
 
             if findStoreSectionScrollable(storeId: storeId) == nil {
                 route(Environment.storeInterface.getStoreDetailFullScreenViewController(storeId: storeId))
             }
-            let storeType = (params["storeType"] as? String).map { StoreType(value: $0) } ?? .userStore
+            let storeType = params["storeType"].map { StoreType(value: $0) } ?? .userStore
             let config = ReviewListViewModel.Config(storeId: storeId, isBossStore: storeType == .bossStore)
             let viewModel = ReviewListViewModel(config: config)
             let viewController = ReviewListViewControlelr.instance(viewModel: viewModel)
             route(viewController)
         case .visit:
-            guard let params = url.params(),
-                  let storeId = params["storeId"] as? String else { return }
+            let params = url.queryParameters
+            guard let storeId = params["storeId"] else { return }
 
             let config = VisitViewModel.Config(storeId: storeId)
             let viewModel = VisitViewModel(config: config)
@@ -196,13 +200,13 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         case .myCoupons:
             route(Environment.storeInterface.getCouponListViewController(onReload: {}))
         case .storeImages:
-            guard let params = url.params(),
-                  let storeId = intParam(params, key: "storeId") else { return }
+            let params = url.queryParameters
+            guard let storeId = intParam(params, key: "storeId") else { return }
 
             route(Environment.storeInterface.getPhotoListViewController(storeId: storeId))
         case .storeContributors:
-            guard let params = url.params(),
-                  let storeId = intParam(params, key: "storeId") else { return }
+            let params = url.queryParameters
+            guard let storeId = intParam(params, key: "storeId") else { return }
 
             presentModally(Environment.storeInterface.getContributorsViewController(storeId: storeId))
         case .unknown:
@@ -225,8 +229,6 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         handle(reservedDeepLink.urlString, source: reservedDeepLink.source)
     }
 
-    /// "stores/{storeId}#section" 형태 링크. 같은 가게 상세가 이미 떠 있으면 해당 섹션으로 스크롤만 하고,
-    /// 아니면 전체 화면 상세를 연 뒤 섹션 데이터 로드가 끝나면 스크롤되도록 요청을 걸어둔다.
     private func handleStoreSectionLinkIfNeeded(path: String, url: URL) -> Bool {
         let pathComponents = path.split(separator: "/").map(String.init)
         guard pathComponents.count == 2,
@@ -281,23 +283,32 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
     }
 
     private func handleStoreLink(url: URL, source: LinkSource) {
-        guard let params = url.params(),
-              let storeId = intParam(params, key: "storeId") else { return }
+        let params = url.queryParameters
+        guard let storeId = intParam(params, key: "storeId") else { return }
 
-        if source == .external {
+        let viewParam = params["view"]
+
+        switch StoreLinkDestination(isExternal: source == .external, viewParam: viewParam) {
+        case .homePreview:
             let rootNavigationController = SceneDelegate.shared?.window?.rootViewController as? UINavigationController
             guard rootNavigationController?.viewControllers.first is MainTabBarViewController else {
                 reservedDeepLink = (url.absoluteString, source)
                 return
             }
-            let sheet = StoreLandingSheet(param: params["view"] as? String)
+            let sheet = StoreLandingSheet(param: viewParam)
             landStoreOnHome(storeId: storeId, isExpanded: sheet == .expanded)
-        } else {
+        case .storeDetail:
             route(Environment.storeInterface.getStoreDetailFullScreenViewController(storeId: storeId))
         }
     }
 
     private func landStoreOnHome(storeId: Int, isExpanded: Bool) {
+        landOnHome { mainTabBarViewController in
+            mainTabBarViewController?.landStoreOnHome(storeId: storeId, isExpanded: isExpanded)
+        }
+    }
+
+    private func landOnHome(then afterLanding: ((MainTabBarViewController?) -> Void)? = nil) {
         guard let navigationController = SceneDelegate.shared?.window?.rootViewController as? UINavigationController else { return }
 
         navigationController.popToRootViewController(animated: false)
@@ -306,7 +317,7 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
 
         let land = {
             mainTabBarViewController?.selectTab(tab: .home)
-            mainTabBarViewController?.landStoreOnHome(storeId: storeId, isExpanded: isExpanded)
+            afterLanding?(mainTabBarViewController)
         }
 
         let presentingViewController = [navigationController, mainTabBarViewController]
@@ -326,8 +337,8 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
     }
 
     private func handleTabLink(url: URL) {
-        guard let params = url.params(),
-              let tabId = params["id"] as? String,
+        let params = url.queryParameters
+        guard let tabId = params["id"],
               tabId.isNotEmpty else { return }
 
         dismissPanModalIfPresented()
@@ -343,10 +354,8 @@ final class DeepLinkHandler: DeepLinkHandlerProtocol {
         }
     }
 
-    private func intParam(_ params: [String: Any], key: String) -> Int? {
-        if let value = params[key] as? Int { return value }
-        if let value = params[key] as? String { return Int(value) }
-        return nil
+    private func intParam(_ params: [String: String], key: String) -> Int? {
+        return params[key].flatMap { Int($0) }
     }
 
     private func isAppScheme(url: URL) -> Bool {

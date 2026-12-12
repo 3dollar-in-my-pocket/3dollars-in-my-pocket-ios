@@ -314,7 +314,6 @@ final class BookmarkListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 private extension BookmarkListViewModel {
     func sendClickEditLog() {
         logManager.sendEvent(event: ClickEvent(

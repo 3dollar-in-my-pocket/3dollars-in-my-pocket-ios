@@ -5,7 +5,6 @@ import DesignSystem
 import Model
 import SnapKit
 
-/// v2 섹션 셀에서 서버 텍스트와 칩을 반복 표시하기 위한 최소 공용 뷰.
 final class StoreSectionTextLabel: UILabel {
     init(font: UIFont) {
         super.init(frame: .zero)

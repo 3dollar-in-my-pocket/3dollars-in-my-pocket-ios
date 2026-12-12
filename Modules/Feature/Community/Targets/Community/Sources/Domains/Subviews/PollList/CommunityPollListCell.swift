@@ -105,14 +105,12 @@ final class CommunityPollListCell: BaseCollectionViewCell {
         self.viewModel = viewModel
         self.rootViewController = rootViewController
 
-        // Input
         categoryButton
             .controlPublisher(for: .touchUpInside)
             .mapVoid
             .subscribe(viewModel.input.didSelectCategory)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.title
             .main
             .withUnretained(self)
@@ -167,7 +165,6 @@ extension CommunityPollListCell: UICollectionViewDelegate {
     }
 }
 
-// MARK: Route
 extension CommunityPollListCell {
     private func handleRoute(_ route: CommunityPollListCellViewModel.Route) {
         switch route {

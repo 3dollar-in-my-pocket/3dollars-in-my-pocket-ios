@@ -113,7 +113,6 @@ final class DebugMenuViewController: BaseViewController {
     }
 }
 
-// MARK: Rows
 private final class DebugMenuToggleRow: UIView {
     var onChange: ((Bool) -> Void)?
 

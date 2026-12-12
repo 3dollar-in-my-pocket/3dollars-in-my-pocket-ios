@@ -81,7 +81,6 @@ final class WriteNavigationController: UINavigationController {
     }
 }
 
-// MARK: Route
 extension WriteNavigationController {
     private func handleRoute(_ route: WriteNavigationViewModel.Route) {
         switch route {

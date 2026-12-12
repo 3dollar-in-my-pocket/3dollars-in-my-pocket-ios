@@ -59,8 +59,7 @@
 
 // 가게 신고 모달
 "report_modal.title" = "삭제 요청 하시는 이유가 궁금해요!";
-"report_modal.description" = "3건 이상의 요청이 들어오면 자동 삭제됩니다";
-"report_modal.description_bold" = "3건 이상";
+"report_modal.description" = "접수된 신고에 따라 가게 정보가 삭제될 수 있어요.";
 "report_modal.button" = "신고하기";
 "report_modal.success_toast" = "신고가 접수되었어요";
 

@@ -33,6 +33,11 @@ final class HomeFilterCell: BaseCollectionViewCell {
             return measureSizingCell()
         }
 
+        static func selectedCategoryFont(current: HomeFilterCurrentCategory?) -> UIFont {
+            guard let fontSize = current?.fontSize, let fontWeight = current?.fontWeight else { return font }
+            return font.sdFont(size: CGFloat(fontSize), cssWeight: fontWeight)
+        }
+
         private static let sizingCell = HomeFilterCell()
 
         private static func measureSizingCell() -> CGSize {
@@ -155,9 +160,8 @@ final class HomeFilterCell: BaseCollectionViewCell {
         )
     }
 
-    /// `current` 가 있으면 서버가 내려준 fontColor/style 을 그대로 적용. nil 이면 SDU 미지원 fallback (분홍 pill).
     func bindSelectedCategory(chip: SDChip, current: HomeFilterCurrentCategory?, onClose: @escaping () -> Void) {
-        titleLabel.font = Layout.font
+        titleLabel.font = Layout.selectedCategoryFont(current: current)
         applyImage(chip.image)
         titleLabel.setSDText(chip.text)
 

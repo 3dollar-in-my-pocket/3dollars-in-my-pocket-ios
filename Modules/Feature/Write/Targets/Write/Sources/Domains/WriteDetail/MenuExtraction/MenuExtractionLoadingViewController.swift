@@ -120,7 +120,6 @@ final class MenuExtractionLoadingViewController: BaseViewController {
     }
 }
 
-// MARK: Route
 extension MenuExtractionLoadingViewController {
     private func handleRoute(_ route: MenuExtractionLoadingViewModel.Route) {
         switch route {

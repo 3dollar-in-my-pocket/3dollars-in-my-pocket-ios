@@ -24,7 +24,6 @@ extension HomeListViewModel {
     struct Output {
         let screenName: ScreenName = .home
         let resetList = PassthroughSubject<Void, Never>()
-        /// 부모(HomeViewModel) 가 fetchMore 를 트리거하도록 알린다.
         let willLoadMore = PassthroughSubject<Void, Never>()
         let presentPhotoViewer = PassthroughSubject<(imageUrls: [String], index: Int), Never>()
         let toast = PassthroughSubject<String, Never>()
@@ -371,7 +370,6 @@ final class HomeListViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension HomeListViewModel {
     private func sendClickMapViewLog() {
         dependency.logManager.sendEvent(event: ClickEvent(

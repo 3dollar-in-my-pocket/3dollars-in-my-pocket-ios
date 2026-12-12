@@ -2,7 +2,6 @@ import Foundation
 import XCTest
 
 enum FixtureLoader {
-    /// 테스트 번들의 JSON 픽스처를 디코딩한다. 픽스처는 dev 서버 실응답에서 캡처한다.
     static func decode<T: Decodable>(
         _ type: T.Type,
         from fileName: String,

@@ -155,7 +155,6 @@ extension ReviewPhotoListView: UICollectionViewDelegateFlowLayout {
     }
 }
 
-// MARK: - EmptyView
 final class ReviewPhotoAddButtonView: UIControl {
     private let containerView: UIView = {
         let containerView = UIView()

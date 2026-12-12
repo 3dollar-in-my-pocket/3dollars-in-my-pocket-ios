@@ -6,6 +6,11 @@ import Common
 import Model
 import Log
 
+enum HomeMapFilterChange: Equatable {
+    case turnedOn
+    case turnedOff
+}
+
 enum HomeMapControlButton: Equatable {
     case serverDriven(SDButton)
     case fallbackCurrentLocation
@@ -17,7 +22,6 @@ extension HomeMapControlViewModel {
     }
 
     struct Input {
-        /// 필터 화면 응답의 `HOME_MAP_CONTROL` 섹션. nil 이면(섹션 없음·응답 실패) 현재 위치 버튼만 폴백으로 둔다.
         let setSection = PassthroughSubject<HomeMapControlSection?, Never>()
         let didTapControl = PassthroughSubject<Int, Never>()
         let didSignin = PassthroughSubject<Void, Never>()
@@ -26,9 +30,8 @@ extension HomeMapControlViewModel {
     struct Output {
         let buttons = CurrentValueSubject<[HomeMapControlButton], Never>([.fallbackCurrentLocation])
         let moveToCurrentLocation = PassthroughSubject<(location: CLLocation, zoomLevel: Double?), Never>()
-        /// 주변 가게 조회 dynamicParams 에 합성할 필터 값 (`focusFavoriteStores` 등).
         let filterParams = CurrentValueSubject<[String: String], Never>([:])
-        let didChangeFilter = PassthroughSubject<Void, Never>()
+        let didChangeFilter = PassthroughSubject<HomeMapFilterChange, Never>()
         let route = PassthroughSubject<Route, Never>()
     }
 
@@ -112,7 +115,7 @@ final class HomeMapControlViewModel: BaseViewModel {
             case let action as HomeMapActionControl:
                 rendered.append((action, .serverDriven(action.button)))
             case let filter as HomeMapStoreFilterControl:
-                guard let option = displayedOption(for: filter) else { continue }
+                guard let option = optionWithTapValueDifferentFromCurrent(for: filter) else { continue }
                 rendered.append((filter, .serverDriven(option.button)))
             default:
                 continue
@@ -137,9 +140,7 @@ final class HomeMapControlViewModel: BaseViewModel {
         state.filterValues[filter.paramKey] ?? false
     }
 
-    /// 서버는 `paramValue` 를 "탭하면 적용될 값"으로 내려준다 (꺼짐 상태 → 빈 북마크 옵션의 paramValue 가 true).
-    /// 그래서 현재 값과 다른 옵션이 지금 보여줄 버튼이다.
-    private func displayedOption(for filter: HomeMapStoreFilterControl) -> HomeMapStoreFilterOption? {
+    private func optionWithTapValueDifferentFromCurrent(for filter: HomeMapStoreFilterControl) -> HomeMapStoreFilterOption? {
         let current = currentValue(for: filter)
         return filter.options.first { $0.paramValue != current } ?? filter.options.first
     }
@@ -179,12 +180,12 @@ final class HomeMapControlViewModel: BaseViewModel {
             output.route.send(.presentSigninDialog)
             return
         }
-        guard let option = displayedOption(for: filter) else { return }
+        guard let option = optionWithTapValueDifferentFromCurrent(for: filter) else { return }
 
         state.filterValues[filter.paramKey] = option.paramValue
         emitButtons()
         emitFilterParams()
-        output.didChangeFilter.send(())
+        output.didChangeFilter.send(option.paramValue ? .turnedOn : .turnedOff)
     }
 
     private func applyPendingFilter() {

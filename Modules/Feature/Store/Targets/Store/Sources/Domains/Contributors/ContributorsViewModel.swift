@@ -161,7 +161,6 @@ public final class ContributorsViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension ContributorsViewModel {
     private func sendClickEditButtonLog() {
         dependency.logManager.sendEvent(event: ClickEvent(

@@ -112,8 +112,8 @@ public final class MapDetailViewController: BaseViewController {
         mapItem.name = "목적지"
         
         let options = [
-            MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving,  // 운전 모드
-            MKLaunchOptionsShowsTrafficKey: true  // 교통 상황 표시
+            MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving,
+            MKLaunchOptionsShowsTrafficKey: true
         ] as [String: Any]
         
         mapItem.openInMaps(launchOptions: options)

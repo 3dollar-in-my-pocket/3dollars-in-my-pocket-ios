@@ -3,7 +3,6 @@ import UIKit
 import Combine
 import Common
 
-/// 커뮤니티/구 선택 팝업
 final class CommunityPopularStoreNeighborhoodsViewController: BaseViewController {
     private let backgroundButton = UIButton()
 

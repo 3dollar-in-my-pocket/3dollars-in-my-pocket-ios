@@ -29,6 +29,18 @@ extension MarkupStyleFont {
     }
 }
 
+public extension UIFont {
+    func sdFont(size: CGFloat, cssWeight: Int) -> UIFont {
+        let weight = UIFont.Weight(cssWeight: cssWeight)
+        let faces = UIFont.sdFaces(familyName: familyName)
+        guard let name = UIFont.sdFaceName(faces: faces, weight: weight),
+              let matched = UIFont(name: name, size: size) else {
+            return UIFont.systemFont(ofSize: size, weight: weight)
+        }
+        return matched
+    }
+}
+
 extension UIFont {
     static func sdFaces(familyName: String) -> [(weight: UIFont.Weight, name: String)] {
         UIFont.fontNames(forFamilyName: familyName).compactMap { name in
@@ -54,6 +66,23 @@ extension UIFont {
 }
 
 extension UIFont.Weight {
+    private static let cssWeights: [(value: Int, weight: UIFont.Weight)] = [
+        (100, .thin),
+        (200, .ultraLight),
+        (300, .light),
+        (400, .regular),
+        (500, .medium),
+        (600, .semibold),
+        (700, .bold),
+        (800, .heavy),
+        (900, .black)
+    ]
+
+    init(cssWeight: Int) {
+        let nearest = UIFont.Weight.cssWeights.min { abs($0.value - cssWeight) < abs($1.value - cssWeight) }
+        self = nearest?.weight ?? .regular
+    }
+
     private static let sdNamedWeights: [(keyword: String, weight: UIFont.Weight)] = [
         ("black", .black),
         ("extrabold", .heavy),

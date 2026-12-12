@@ -4,10 +4,7 @@ import XCTest
 @testable import Common
 
 final class LocationManagerTests: XCTestCase {
-    // MARK: TH-1658 TC1
-
     func test_TH1658_TC1_위치를동시에두번요청하면_두요청모두위치를받는다() async throws {
-        // Given
         let clLocationManager = StubCLLocationManager(status: .authorizedWhenInUse)
         let sut = LocationManager(locationManager: clLocationManager)
         try await Task.sleep(nanoseconds: 100_000_000)
@@ -16,7 +13,6 @@ final class LocationManagerTests: XCTestCase {
         let firstReceived = expectation(description: "첫 번째 요청 응답")
         let secondReceived = expectation(description: "두 번째 요청 응답")
 
-        // When
         Task {
             received.append(try await sut.getCurrentLocation())
             firstReceived.fulfill()
@@ -28,15 +24,11 @@ final class LocationManagerTests: XCTestCase {
         try await waitUntil { clLocationManager.startUpdatingLocationCallCount == 2 }
         sut.locationManager(clLocationManager, didUpdateLocations: [expected])
 
-        // Then
         await fulfillment(of: [firstReceived, secondReceived], timeout: 1)
         XCTAssertEqual(received.values.map(\.coordinate.latitude), [37.5, 37.5])
     }
 
-    // MARK: TH-1658 TC2
-
     func test_TH1658_TC2_권한허용콜백이오면_대기중인요청을위해위치갱신을시작한다() async throws {
-        // Given
         let clLocationManager = StubCLLocationManager(status: .notDetermined)
         let sut = LocationManager(locationManager: clLocationManager)
         try await Task.sleep(nanoseconds: 100_000_000)
@@ -48,11 +40,9 @@ final class LocationManagerTests: XCTestCase {
         try await waitUntil { clLocationManager.requestWhenInUseAuthorizationCallCount >= 1 }
         let startCountBeforeGranted = clLocationManager.startUpdatingLocationCallCount
 
-        // When
         clLocationManager.status = .authorizedWhenInUse
         sut.locationManagerDidChangeAuthorization(clLocationManager)
 
-        // Then
         XCTAssertEqual(clLocationManager.startUpdatingLocationCallCount, startCountBeforeGranted + 1)
         sut.locationManager(clLocationManager, didUpdateLocations: [CLLocation(latitude: 37.5, longitude: 127.0)])
         await fulfillment(of: [received], timeout: 1)

@@ -5,7 +5,6 @@ import DesignSystem
 import Model
 import SnapKit
 
-/// 서버가 지정한 높이만큼 섹션 사이를 채우는 구분 띠.
 final class StoreMarginCell: BaseCollectionViewCell {
     private let dividerView: UIView = {
         let view = UIView()

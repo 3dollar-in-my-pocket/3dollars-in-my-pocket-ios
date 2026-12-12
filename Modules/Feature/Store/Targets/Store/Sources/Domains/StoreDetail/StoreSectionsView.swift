@@ -7,13 +7,9 @@ import StoreInterface
 
 import SnapKit
 
-/// 가게 상세 v2 섹션 셀을 모두 등록한 공용 컬렉션뷰.
-/// 가게 상세(`StoreSectionsViewController`)와 홈 미리보기 시트가 각자 이 뷰를 하나씩 소유하고, 스타일로 셀 매핑·레이아웃만 달리한다.
 final class StoreSectionsView: UIView {
     enum Style {
-        /// 가게 상세. 스티키 탭·서버 MARGIN 섹션 간격을 쓰고, 애드몹은 펼친 뒤(`isDisplayed`)에만 보인다.
         case detail
-        /// 홈 미리보기 시트(tip). PREVIEW 를 시트 디자인 셀로 그리고, 애드몹은 바로 보이며 로드 실패 시 영역을 없앤다.
         case preview
     }
 
@@ -36,7 +32,6 @@ final class StoreSectionsView: UIView {
     var onEvent: ((StorePreviewSectionsEvent) -> Void)?
     var onContentHeightChanged: ((CGFloat) -> Void)?
 
-    /// 펼친 뒤(노출 확정)에만 애드몹 배너·쓰레드 임베드를 보이고 노출 로그를 보낸다. 미리보기 스타일은 항상 true.
     private(set) var isDisplayed: Bool
     var selectedTabIndex = 0
 
@@ -50,6 +45,7 @@ final class StoreSectionsView: UIView {
     private var threadPostHeights: [[String]: CGFloat] = [:]
     private var isFavorited = false
     private var lastReportedContentHeight: CGFloat?
+    private var lastReportedCollapsedHeight: CGFloat?
     private var contentSizeObservation: NSKeyValueObservation?
     private lazy var dataSource = makeDataSource()
 
@@ -97,15 +93,12 @@ final class StoreSectionsView: UIView {
         case .detail:
             collectionView.alwaysBounceVertical = true
         case .preview:
-            // tip 높이는 컨텐츠에 맞춰 시트가 정하므로 내부 스크롤은 막는다.
             collectionView.isScrollEnabled = false
             contentSizeObservation = collectionView.observe(\.contentSize, options: [.new]) { [weak self] _, _ in
                 self?.reportContentHeightIfNeeded()
             }
         }
     }
-
-    // MARK: Public
 
     func apply(_ sections: [any StoreSectionComponent]) {
         let sections = style == .preview ? sections : sections.filter { ($0 is StorePreviewMoreSection).isNot }
@@ -116,8 +109,8 @@ final class StoreSectionsView: UIView {
         self.sections = sections
         self.identifiers = identifiers
         sectionsByIdentifier = Dictionary(uniqueKeysWithValues: zip(identifiers, sections))
-        // 같은 시트를 다른 가게로 재사용하면 위치 기반 식별자가 겹쳐, 이전 가게의 광고 실패가 새 가게 광고까지 숨긴다.
-        if previousStoreId != currentStoreId {
+        let isReusedForAnotherStore = previousStoreId != currentStoreId
+        if isReusedForAnotherStore {
             failedAdmobIdentifiers.removeAll()
         }
         failedAdmobIdentifiers.formIntersection(identifiers)
@@ -162,12 +155,10 @@ final class StoreSectionsView: UIView {
         collectionView.indexPathsForVisibleItems.forEach { sendImpressionLogIfNeeded(at: $0) }
     }
 
-    // MARK: Snapshot
-
     private func applySnapshot(reconfiguring changedIdentifiers: [String] = []) {
         let visibleIdentifiers = identifiers.filter { failedAdmobIdentifiers.contains($0).isNot }
-        if dataSource.snapshot().itemIdentifiers != visibleIdentifiers {
-            // 스티키 등록은 섹션 구성이 바뀔 때만 비운다. 같을 때 비우면 핀 된 탭 기준으로 스크롤이 튄다.
+        let isSectionCompositionChanged = dataSource.snapshot().itemIdentifiers != visibleIdentifiers
+        if isSectionCompositionChanged {
             (collectionView.collectionViewLayout as? StickySectionLayout)?.clear()
         }
 
@@ -221,9 +212,24 @@ final class StoreSectionsView: UIView {
         let height = itemIdentifiers.isEmpty
             ? 0
             : previewMorePeekContentHeight(itemIdentifiers: itemIdentifiers) ?? collectionView.contentSize.height
-        if let lastReportedContentHeight, abs(lastReportedContentHeight - height) <= 0.5 { return }
+        let collapsedHeight = collapsedContentHeight
+        let isSameHeight = lastReportedContentHeight.map { abs($0 - height) <= 0.5 } ?? false
+        let isSameCollapsedHeight = Self.isSameHeight(lastReportedCollapsedHeight, collapsedHeight)
+        if isSameHeight, isSameCollapsedHeight { return }
         lastReportedContentHeight = height
+        lastReportedCollapsedHeight = collapsedHeight
         onContentHeightChanged?(height)
+    }
+
+    private static func isSameHeight(_ lhs: CGFloat?, _ rhs: CGFloat?) -> Bool {
+        switch (lhs, rhs) {
+        case (nil, nil):
+            return true
+        case let (lhs?, rhs?):
+            return abs(lhs - rhs) <= 0.5
+        default:
+            return false
+        }
     }
 
     private func previewMorePeekContentHeight(itemIdentifiers: [String]) -> CGFloat? {
@@ -234,8 +240,6 @@ final class StoreSectionsView: UIView {
               ) else { return nil }
         return attributes.frame.minY + StorePreviewMoreCell.Layout.peekHeight
     }
-
-    // MARK: Impression
 
     private func sendImpressionLogIfNeeded(at indexPath: IndexPath) {
         guard isDisplayed,
@@ -258,8 +262,6 @@ final class StoreSectionsView: UIView {
         return (threadPostHeights[section.permalinks] ?? 0) > 0
     }
 
-    // MARK: Layout
-
     private static func makeLayout(style: Style) -> UICollectionViewLayout {
         let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
             widthDimension: .fractionalWidth(1),
@@ -276,12 +278,9 @@ final class StoreSectionsView: UIView {
 
         switch style {
         case .detail:
-            // 섹션 간 간격은 서버가 MARGIN 섹션으로 내려준다.
-            // 네비게이션 바 높이는 호스트(바텀시트/전체화면)가 컨테이너 제약으로 확보한다.
             section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 24, trailing: 0)
             return StickySectionLayout(section: section)
         case .preview:
-            // 미리보기 응답엔 MARGIN 섹션이 없어 섹션 간격을 레이아웃이 준다.
             section.interGroupSpacing = PreviewLayout.sectionSpacing
             section.contentInsets = NSDirectionalEdgeInsets(
                 top: PreviewLayout.topInset,
@@ -292,8 +291,6 @@ final class StoreSectionsView: UIView {
             return UICollectionViewCompositionalLayout(section: section)
         }
     }
-
-    // MARK: Cell
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Int, String> {
         UICollectionViewDiffableDataSource<Int, String>(collectionView: collectionView) { [weak self] collectionView, indexPath, identifier in
@@ -477,8 +474,16 @@ final class StoreSectionsView: UIView {
     }
 }
 
-// MARK: StorePreviewSectionsViewProtocol
 extension StoreSectionsView: StorePreviewSectionsViewProtocol {
+    var collapsedContentHeight: CGFloat? {
+        guard style == .preview else { return nil }
+        let previewSheetCell = collectionView.visibleCells
+            .compactMap { $0 as? StorePreviewSheetCell }
+            .first
+        guard let previewSheetCell else { return nil }
+        return previewSheetCell.frame.minY + previewSheetCell.collapsedVisibleHeight
+    }
+
     var isPeekingNextSection: Bool {
         guard let lastIdentifier = dataSource.snapshot().itemIdentifiers.last else { return false }
         return sectionsByIdentifier[lastIdentifier] is StorePreviewMoreSection
@@ -487,14 +492,16 @@ extension StoreSectionsView: StorePreviewSectionsViewProtocol {
     func setFavorited(_ isFavorited: Bool) {
         guard self.isFavorited != isFavorited else { return }
         self.isFavorited = isFavorited
-        // 재구성(reconfigure)하면 사진·액션바 가로 스크롤이 처음으로 돌아가므로 보이는 셀의 버튼만 갱신한다.
+        updateFavoriteButtonInVisibleCellsWithoutReconfiguring(isFavorited)
+    }
+
+    private func updateFavoriteButtonInVisibleCellsWithoutReconfiguring(_ isFavorited: Bool) {
         collectionView.visibleCells
             .compactMap { $0 as? StorePreviewSheetCell }
             .forEach { $0.setFavorited(isFavorited) }
     }
 }
 
-// MARK: UICollectionViewDelegate
 extension StoreSectionsView: UICollectionViewDelegate {
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         onScroll?(scrollView)
@@ -503,5 +510,10 @@ extension StoreSectionsView: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
         (collectionView.collectionViewLayout as? StickySectionLayout)?.registerIfNeeded(cell: cell, indexPath: indexPath)
         sendImpressionLogIfNeeded(at: indexPath)
+        if style == .preview, cell is StorePreviewSheetCell {
+            DispatchQueue.main.async { [weak self] in
+                self?.reportContentHeightIfNeeded()
+            }
+        }
     }
 }

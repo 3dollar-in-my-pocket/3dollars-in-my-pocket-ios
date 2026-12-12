@@ -27,6 +27,10 @@ final class MainTabBarViewController: UITabBarController {
         static let titleOffset: CGFloat = -2
     }
 
+    private enum Preload {
+        static let webTabDelay: DispatchTimeInterval = .milliseconds(1500)
+    }
+
     private let feedbackGenerator = UISelectionFeedbackGenerator()
     private lazy var dimView: UIView = {
         let dimView = UIView(frame: self.view.frame)
@@ -46,6 +50,7 @@ final class MainTabBarViewController: UITabBarController {
     private let myPageInterface: MyPageInterface
     private let viewModel: MainTabBarViewModel
     private var cancellables = Set<AnyCancellable>()
+    private var isWebTabPreloadScheduled = false
 
     deinit {
         self.removeKakaoLinkObserver()
@@ -104,6 +109,7 @@ final class MainTabBarViewController: UITabBarController {
 
         self.processKakaoLinkIfExisted()
         DeepLinkHandler.shared.handleReservedDeepLink()
+        scheduleWebTabPreload()
     }
 
     override func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
@@ -178,6 +184,29 @@ final class MainTabBarViewController: UITabBarController {
         self.setTabBarColor(item: item)
     }
 
+    private func scheduleWebTabPreload() {
+        guard !isWebTabPreloadScheduled else { return }
+        isWebTabPreloadScheduled = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + Preload.webTabDelay) { [weak self] in
+            self?.preloadWebTabs()
+        }
+    }
+
+    private func preloadWebTabs() {
+        let frame = view.bounds
+        let contentSafeAreaInsets = UIEdgeInsets(
+            top: view.safeAreaInsets.top,
+            left: view.safeAreaInsets.left,
+            bottom: max(view.bounds.height - tabBar.frame.minY, view.safeAreaInsets.bottom),
+            right: view.safeAreaInsets.right
+        )
+        contentViewControllers
+            .compactMap { $0 as? WebTabViewController }
+            .filter { $0 !== selectedViewController }
+            .forEach { $0.preload(in: frame, safeAreaInsets: contentSafeAreaInsets) }
+    }
+
     private func presentSigninAnonymous() {
         let viewController = membershipInterface.createSigninAnonymousViewController(onSignin: nil)
         present(viewController, animated: true)
@@ -233,9 +262,10 @@ final class MainTabBarViewController: UITabBarController {
         tabBar.scrollEdgeAppearance = appearance
         tabBar.tintColor = selectedTintColor
         tabBar.unselectedItemTintColor = Colors.gray40.color
+        applyItemAppearanceForIOS26TabBarIgnoringControllerAppearance(backgroundColor: backgroundColor)
+    }
 
-        // iOS 26+ 의 새 탭바는 컨트롤러 레벨 appearance 를 일부만 반영해서
-        // 아이템별 appearance 로도 같은 값을 지정해야 비선택 색이 적용된다.
+    private func applyItemAppearanceForIOS26TabBarIgnoringControllerAppearance(backgroundColor: UIColor) {
         zip(contentViewControllers, items).forEach { viewController, item in
             let itemAppearance = Self.makeTabBarAppearance(
                 backgroundColor: backgroundColor,
@@ -385,6 +415,12 @@ extension MainTabBarViewController: UITabBarControllerDelegate {
         let item = contentViewControllers.firstIndex(of: viewController).flatMap { items[safe: $0] }
         if let item {
             viewModel.input.didTapTab.send(item)
+        }
+
+        if viewController === tabBarController.selectedViewController,
+           let webTabViewController = viewController as? WebTabViewController {
+            webTabViewController.scrollToTopAndRefresh()
+            return false
         }
 
         if let navigationViewController = tabBarController.selectedViewController as? UINavigationController,

@@ -14,10 +14,7 @@ final class VisitViewModelTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1658 TC3
-
     func test_TH1658_TC3_가게조회가끝나면_위치응답전이라도_로딩이해제된다() throws {
-        // Given
         let locationManager = PendingLocationManager()
         let viewModel = try makeViewModel(locationManager: locationManager)
         var loadingStates: [Bool] = []
@@ -29,19 +26,14 @@ final class VisitViewModelTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.viewWillAppear.send(())
 
-        // Then
         wait(for: [loadingFinished], timeout: 1)
         XCTAssertEqual(loadingStates, [true, false])
         XCTAssertEqual(locationManager.pendingCount, 1)
     }
 
-    // MARK: TH-1658 TC4
-
     func test_TH1658_TC4_로딩해제후위치가도착하면_가게까지거리를내보낸다() throws {
-        // Given
         let locationManager = PendingLocationManager()
         let viewModel = try makeViewModel(locationManager: locationManager)
         var distances: [Int] = []
@@ -57,10 +49,8 @@ final class VisitViewModelTests: XCTestCase {
         waitUntilPending(locationManager, fulfill: locationRequested)
         wait(for: [locationRequested], timeout: 1)
 
-        // When
         locationManager.resumeAll(with: CLLocation(latitude: 37.5, longitude: 127.0))
 
-        // Then
         wait(for: [distanceReceived], timeout: 1)
         XCTAssertEqual(distances, [0])
     }

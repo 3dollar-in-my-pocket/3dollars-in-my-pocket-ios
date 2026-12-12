@@ -216,7 +216,6 @@ final class CategoryFilterViewModel: BaseViewModel {
     
 }
 
-// MARK: Log
 extension CategoryFilterViewModel {
     private func sendClickCategoryLog(_ category: StoreFoodCategoryResponse?) {
         dependency.logManager.sendEvent(event: ClickEvent(

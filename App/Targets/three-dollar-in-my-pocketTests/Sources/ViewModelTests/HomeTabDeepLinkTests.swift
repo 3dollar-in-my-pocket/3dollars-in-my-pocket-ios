@@ -14,25 +14,19 @@ final class HomeTabDeepLinkTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1578 TC1
-
     func test_TH1578_TC1_딥링크에tabId가있으면_홈API에tabId를그대로넘긴다() throws {
-        // Given
         let screenRepository = MockScreenRepository(fetchHomeFilterScreenResult: .success(try makeResponse(defaultTabId: "NEWS")))
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)
         let received = expectTabSection(viewModel)
 
-        // When
         viewModel.input.applyDeepLink.send(.init(preset: nil, tabId: "NEWS"))
 
-        // Then
         wait(for: [received], timeout: 1)
         XCTAssertEqual(screenRepository.fetchHomeFilterScreenInputs.map(\.tabId), ["NEWS"])
         XCTAssertNil(screenRepository.fetchHomeFilterScreenInputs.first?.preset)
     }
 
     func test_TH1578_TC1_tabId만있는딥링크는_필터와가게목록을건드리지않는다() throws {
-        // Given
         let screenRepository = MockScreenRepository(fetchHomeFilterScreenResult: .success(try makeResponse(defaultTabId: "NEWS")))
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)
         let received = expectTabSection(viewModel)
@@ -42,20 +36,15 @@ final class HomeTabDeepLinkTests: XCTestCase {
             .sink { _ in filterEmitCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.applyDeepLink.send(.init(preset: nil, tabId: "NEWS"))
 
-        // Then
         wait(for: [received], timeout: 1)
         XCTAssertNil(viewModel.output.preset.value)
         XCTAssertEqual(filterEmitCount, 0)
         XCTAssertTrue(screenRepository.fetchHomeSectionListInputs.isEmpty)
     }
 
-    // MARK: TH-1578 TC2
-
     func test_TH1578_TC2_tabId딥링크응답이오면_탭선택초기화후_탭섹션을전달한다() throws {
-        // Given
         let screenRepository = MockScreenRepository(fetchHomeFilterScreenResult: .success(try makeResponse(defaultTabId: "NEWS")))
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)
         let received = expectTabSection(viewModel)
@@ -68,10 +57,8 @@ final class HomeTabDeepLinkTests: XCTestCase {
             .sink { _ in events.append("section") }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.applyDeepLink.send(.init(preset: nil, tabId: "NEWS"))
 
-        // Then
         wait(for: [received], timeout: 1)
         XCTAssertEqual(events, ["reset", "section"])
         let defaultTab = viewModel.output.bottomSheetTabSection.value?.tabs.first(where: \.defaultSelected)
@@ -79,27 +66,21 @@ final class HomeTabDeepLinkTests: XCTestCase {
     }
 
     func test_TH1578_TC2_다른탭을보던중_선택초기화후탭섹션이오면_서버defaultSelected탭을선택한다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeHomeListViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection(defaultTabId: "DEFAULT"))
         viewModel.input.didTapTab.send(1)
         XCTAssertEqual(viewModel.output.selectedViewType.value, .curation)
 
-        // When
         viewModel.input.resetTabSelection.send(())
         viewModel.input.setTabSection.send(try makeTabSection(defaultTabId: "NEWS"))
 
-        // Then
         XCTAssertEqual(viewModel.output.selectedViewType.value, .news)
         XCTAssertEqual(viewModel.output.tabs.value.map(\.isSelected), [false, false, true])
         XCTAssertEqual(logManager.sentEvents.filter { $0.name == .click }.count, 1)
     }
 
-    // MARK: TH-1578 TC3
-
     func test_TH1578_TC3_preset과tabId가함께오면_홈API에둘다넘긴다() throws {
-        // Given
         let screenRepository = MockScreenRepository(fetchHomeFilterScreenResult: .success(try makeResponse(defaultTabId: "CURATION")))
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)
         let received = expectTabSection(viewModel)
@@ -108,10 +89,8 @@ final class HomeTabDeepLinkTests: XCTestCase {
             .sink { resetCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.applyDeepLink.send(.init(preset: "event", tabId: "CURATION"))
 
-        // Then
         wait(for: [received], timeout: 1)
         let input = try XCTUnwrap(screenRepository.fetchHomeFilterScreenInputs.last)
         XCTAssertEqual(input.preset, "event")
@@ -120,10 +99,7 @@ final class HomeTabDeepLinkTests: XCTestCase {
         XCTAssertEqual(resetCount, 1)
     }
 
-    // MARK: TH-1578 TC4
-
     func test_TH1578_TC4_딥링크없이홈을열면_tabId없이조회하고_탭선택을초기화하지않는다() throws {
-        // Given
         let screenRepository = MockScreenRepository(fetchHomeFilterScreenResult: .success(try makeResponse(defaultTabId: "DEFAULT")))
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)
         let received = expectTabSection(viewModel)
@@ -132,10 +108,8 @@ final class HomeTabDeepLinkTests: XCTestCase {
             .sink { resetCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.viewDidLoad.send(())
 
-        // Then
         wait(for: [received], timeout: 1)
         XCTAssertEqual(screenRepository.fetchHomeFilterScreenInputs.count, 1)
         XCTAssertNil(screenRepository.fetchHomeFilterScreenInputs.first?.tabId)
@@ -143,7 +117,6 @@ final class HomeTabDeepLinkTests: XCTestCase {
     }
 
     func test_TH1578_TC4_preset만있는딥링크는_tabId없이조회하고_탭선택을초기화하지않는다() throws {
-        // Given
         let screenRepository = MockScreenRepository(fetchHomeFilterScreenResult: .success(try makeResponse(defaultTabId: "DEFAULT")))
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)
         let received = expectTabSection(viewModel)
@@ -152,10 +125,8 @@ final class HomeTabDeepLinkTests: XCTestCase {
             .sink { resetCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.applyDeepLink.send(.init(preset: "event", tabId: nil))
 
-        // Then
         wait(for: [received], timeout: 1)
         let input = try XCTUnwrap(screenRepository.fetchHomeFilterScreenInputs.last)
         XCTAssertEqual(input.preset, "event")
@@ -164,15 +135,12 @@ final class HomeTabDeepLinkTests: XCTestCase {
     }
 
     func test_TH1578_TC4_선택초기화없이탭섹션이다시오면_사용자가고른탭을유지한다() throws {
-        // Given
         let viewModel = makeHomeListViewModel()
         viewModel.input.setTabSection.send(try makeTabSection(defaultTabId: "DEFAULT"))
         viewModel.input.didTapTab.send(1)
 
-        // When
         viewModel.input.setTabSection.send(try makeTabSection(defaultTabId: "NEWS"))
 
-        // Then
         XCTAssertEqual(viewModel.output.selectedViewType.value, .curation)
         XCTAssertEqual(viewModel.output.tabs.value.map(\.isSelected), [false, true, false])
     }

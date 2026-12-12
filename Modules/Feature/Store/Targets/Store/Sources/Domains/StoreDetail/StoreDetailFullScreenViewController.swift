@@ -8,7 +8,6 @@ import StoreInterface
 
 import SnapKit
 
-/// V2 SDUI 가게 상세를 지도/시트 없이 전체 화면으로 보여주는 컨테이너.
 final class StoreDetailFullScreenViewController: BaseViewController {
     private let storeId: Int
     private let sectionsViewController: StoreSectionsViewController
@@ -65,8 +64,6 @@ final class StoreDetailFullScreenViewController: BaseViewController {
             $0.height.equalTo(56)
         }
 
-        // 상세는 네비 아래에서 시작한다. 네비와 겹치면 가게명이 가려지고,
-        // 스크롤 시 상태바 영역까지 컨텐츠가 비쳐 보인다.
         sectionsViewController.view.snp.makeConstraints {
             $0.top.equalTo(detailNavigationBar.snp.bottom)
             $0.leading.trailing.equalTo(view.safeAreaLayoutGuide)
@@ -121,7 +118,7 @@ final class StoreDetailFullScreenViewController: BaseViewController {
     }
 
     @objc private func didTapBackButton() {
-        navigationController?.popViewController(animated: true)
+        popOrDismiss()
     }
 
     @objc private func didTapSave() {
@@ -149,7 +146,6 @@ final class StoreDetailFullScreenViewController: BaseViewController {
     }
 }
 
-// MARK: StoreSectionScrollable
 extension StoreDetailFullScreenViewController: StoreSectionScrollable {
     var scrollableStoreId: Int {
         storeId

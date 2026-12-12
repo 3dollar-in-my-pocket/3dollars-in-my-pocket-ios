@@ -2,13 +2,10 @@ import UIKit
 
 import FloatingPanel
 
-/// StorePreview 바텀시트의 단계 레이아웃.
-/// - `.tip`: 미리보기 카드가 safeArea bottom 위로 `visibleHeight` 만큼 노출되는 상태.
-/// - `.full`: 같은 surface 를 화면 최상단까지 확장해 V2 상세 컨텐츠를 스크롤한다.
 final class StorePreviewLayout: FloatingPanelLayout {
     enum Layout {
-        /// 컨텐츠 계산에 실패했을 때 사용할 안전 기본값 (worst-case 높이).
-        static let defaultVisibleHeight: CGFloat = 400
+        static let worstCaseVisibleHeightWhenMeasureFails: CGFloat = 400
+        static let minimumGapBetweenCollapsedAndTip: CGFloat = 40
     }
 
     let position: FloatingPanelPosition = .bottom
@@ -16,9 +13,10 @@ final class StorePreviewLayout: FloatingPanelLayout {
 
     private let visibleHeight: CGFloat
     private let isPeekingNextSection: Bool
+    private let collapsedVisibleHeight: CGFloat?
 
     var anchors: [FloatingPanelState: any FloatingPanelLayoutAnchoring] {
-        [
+        var anchors: [FloatingPanelState: any FloatingPanelLayoutAnchoring] = [
             .tip: FloatingPanelLayoutAnchor(
                 absoluteInset: visibleHeight,
                 edge: .bottom,
@@ -30,10 +28,34 @@ final class StorePreviewLayout: FloatingPanelLayout {
                 referenceGuide: .superview
             )
         ]
+        if let collapsedVisibleHeight = validCollapsedVisibleHeight {
+            anchors[.collapsed] = FloatingPanelLayoutAnchor(
+                absoluteInset: collapsedVisibleHeight,
+                edge: .bottom,
+                referenceGuide: .safeArea
+            )
+        }
+        return anchors
     }
 
-    init(visibleHeight: CGFloat = Layout.defaultVisibleHeight, isPeekingNextSection: Bool = false) {
+    var hasCollapsedState: Bool {
+        validCollapsedVisibleHeight != nil
+    }
+
+    private var validCollapsedVisibleHeight: CGFloat? {
+        guard let collapsedVisibleHeight,
+              collapsedVisibleHeight > 0,
+              collapsedVisibleHeight + Layout.minimumGapBetweenCollapsedAndTip <= visibleHeight else { return nil }
+        return collapsedVisibleHeight
+    }
+
+    init(
+        visibleHeight: CGFloat = Layout.worstCaseVisibleHeightWhenMeasureFails,
+        isPeekingNextSection: Bool = false,
+        collapsedVisibleHeight: CGFloat? = nil
+    ) {
         self.visibleHeight = visibleHeight
         self.isPeekingNextSection = isPeekingNextSection
+        self.collapsedVisibleHeight = collapsedVisibleHeight
     }
 }

@@ -6,8 +6,6 @@ import Model
 
 import SnapKit
 
-/// 바텀시트 컨텐츠 (인디케이터 + 타이틀 + 가게 리스트).
-/// 흰 배경 / 둥근 코너는 FloatingPanel 의 surfaceView 가 처리하므로 여기서는 transparent 로 둔다.
 final class HomeListView: BaseView {
     enum Layout {
         static let handleHeight: CGFloat = HandleBar.Layout.handleTopInset + HandleBar.Layout.handleSize.height

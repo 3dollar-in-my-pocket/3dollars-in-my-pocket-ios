@@ -12,8 +12,7 @@ public enum Colors {
         public static let white = UIColor(named: "system.white", in: Bundle.module, compatibleWith: nil)
         public static let black = UIColor(named: "system.black", in: Bundle.module, compatibleWith: nil)
     }
-    
-    // MARK: Gray
+
     public static let gray0 = UIColor(named: "gray0", in: Bundle.module, compatibleWith: nil)
     public static let gray10 = UIColor(named: "gray10", in: Bundle.module, compatibleWith: nil)
     public static let gray20 = UIColor(named: "gray20", in: Bundle.module, compatibleWith: nil)
@@ -26,15 +25,13 @@ public enum Colors {
     public static let gray90 = UIColor(named: "gray90", in: Bundle.module, compatibleWith: nil)
     public static let gray95 = UIColor(named: "gray95", in: Bundle.module, compatibleWith: nil)
     public static let gray100 = UIColor(named: "gray100", in: Bundle.module, compatibleWith: nil)
-    
-    // MARK: Green
+
     public static let green100 = UIColor(named: "green100", in: Bundle.module, compatibleWith: nil)
     public static let green200 = UIColor(named: "green200", in: Bundle.module, compatibleWith: nil)
     public static let green300 = UIColor(named: "green300", in: Bundle.module, compatibleWith: nil)
     public static let green400 = UIColor(named: "green400", in: Bundle.module, compatibleWith: nil)
     public static let green500 = UIColor(named: "green500", in: Bundle.module, compatibleWith: nil)
-    
-    // MARK: Pink
+
     public static let pink100 = UIColor(named: "pink100", in: Bundle.module, compatibleWith: nil)
     public static let pink200 = UIColor(named: "pink200", in: Bundle.module, compatibleWith: nil)
     public static let pink300 = UIColor(named: "pink300", in: Bundle.module, compatibleWith: nil)

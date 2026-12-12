@@ -18,16 +18,11 @@ final class HomeLocalNewsTabTests: XCTestCase {
         super.tearDown()
     }
 
-    // MARK: TH-1426 TC1
-
     func test_TH1426_TC1_NEWS를포함한3탭이오면_서버순서로노출하고_서버기본탭을선택한다() throws {
-        // Given
         let viewModel = makeViewModel()
 
-        // When
         viewModel.input.setTabSection.send(try makeTabSection())
 
-        // Then
         let tabs = viewModel.output.tabs.value
         XCTAssertEqual(tabs.map(\.tab.tabId), ["DEFAULT", "CURATION", "NEWS"])
         XCTAssertEqual(tabs.map(\.tab.viewType), [.storeList, .curation, .news])
@@ -35,10 +30,7 @@ final class HomeLocalNewsTabTests: XCTestCase {
         XCTAssertEqual(viewModel.output.selectedViewType.value, .storeList)
     }
 
-    // MARK: TH-1426 TC2
-
     func test_TH1426_TC2_동네소식탭을누르면_탭클릭로그후_지도좌표로소식을불러온다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection())
@@ -48,10 +40,8 @@ final class HomeLocalNewsTabTests: XCTestCase {
             .sink { loadedRequests.append($0) }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.didTapTab.send(newsTabIndex)
 
-        // Then
         XCTAssertEqual(viewModel.output.selectedViewType.value, .news)
         XCTAssertEqual(logManager.sentEvents.filter { $0.name == .click }.last?.parameters["value"] as? String, "NEWS")
         XCTAssertEqual(loadedRequests.map(\.tabId), ["NEWS"])
@@ -59,10 +49,7 @@ final class HomeLocalNewsTabTests: XCTestCase {
         XCTAssertEqual(loadedRequests.map(\.searchArea.longitude), [location.coordinate.longitude])
     }
 
-    // MARK: TH-1426 TC4
-
     func test_TH1426_TC4_동네소식탭에서지도좌표가바뀌면_새좌표로소식을다시불러온다() throws {
-        // Given
         let viewModel = makeViewModel()
         viewModel.input.setTabSection.send(try makeTabSection())
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
@@ -72,15 +59,12 @@ final class HomeLocalNewsTabTests: XCTestCase {
             .sink { loadedLatitudes.append($0.searchArea.latitude) }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: CLLocation(latitude: 37.5665, longitude: 126.9780), maxDistance: nil))
 
-        // Then
         XCTAssertEqual(loadedLatitudes, [37.5665])
     }
 
     func test_TH1426_TC4_다른탭을보는동안에는_지도좌표가바뀌어도_소식을불러오지않는다() throws {
-        // Given
         let viewModel = makeViewModel()
         viewModel.input.setTabSection.send(try makeTabSection())
         var loadCount = 0
@@ -88,49 +72,36 @@ final class HomeLocalNewsTabTests: XCTestCase {
             .sink { _ in loadCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         XCTAssertEqual(loadCount, 0)
     }
 
-    // MARK: TH-1426 TC10
-
     func test_TH1426_TC10_마지막으로본소식보다새소식이있으면_동네소식탭에빨간점이보인다() async throws {
-        // Given
         let preference = makePreference(lastSeenFeedId: "6ad390b8279bd19eba6157f5")
         let viewModel = makeViewModel(feedRepository: try makeFeedRepository(), preference: preference)
         viewModel.input.setTabSection.send(try makeTabSection())
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await waitForNewsBadge(viewModel, equals: true)
         XCTAssertEqual(viewModel.output.tabs.value.map(\.hasNewBadge), [false, false, true])
     }
 
-    // MARK: TH-1426 TC11
-
     func test_TH1426_TC11_동네소식탭을열면_빨간점이사라지고_최신소식을본것으로저장한다() async throws {
-        // Given
         let preference = makePreference(lastSeenFeedId: "6ad390b8279bd19eba6157f5")
         let viewModel = makeViewModel(feedRepository: try makeFeedRepository(), preference: preference)
         viewModel.input.setTabSection.send(try makeTabSection())
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
         await waitForNewsBadge(viewModel, equals: true)
 
-        // When
         viewModel.input.didTapTab.send(newsTabIndex)
 
-        // Then
         XCTAssertEqual(viewModel.output.tabs.value.map(\.hasNewBadge), [false, false, false])
         XCTAssertEqual(preference.lastSeenLocalNewsFeedId, "6ad7645103e011c1ebc9ffd5")
     }
 
     func test_TH1426_TC11_동네소식탭이선택된동안새소식을받아도_빨간점을보이지않는다() async throws {
-        // Given
         let preference = makePreference(lastSeenFeedId: "6ad390b8279bd19eba6157f5")
         let feedRepository = try makeFeedRepository()
         let viewModel = makeViewModel(feedRepository: feedRepository, preference: preference)
@@ -138,99 +109,71 @@ final class HomeLocalNewsTabTests: XCTestCase {
         viewModel.input.didTapTab.send(newsTabIndex)
         let updated = expectTabsUpdate(viewModel)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await fulfillment(of: [updated], timeout: 1)
         XCTAssertEqual(viewModel.output.tabs.value.map(\.hasNewBadge), [false, false, false])
         XCTAssertEqual(preference.lastSeenLocalNewsFeedId, "6ad7645103e011c1ebc9ffd5")
     }
 
-    // MARK: TH-1426 TC12
-
     func test_TH1426_TC12_최신소식을이미봤으면_빨간점을보이지않는다() async throws {
-        // Given
         let preference = makePreference(lastSeenFeedId: "6ad7645103e011c1ebc9ffd5")
         let feedRepository = try makeFeedRepository()
         let viewModel = makeViewModel(feedRepository: feedRepository, preference: preference)
         viewModel.input.setTabSection.send(try makeTabSection())
         let updated = expectTabsUpdate(viewModel)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await fulfillment(of: [updated], timeout: 1)
         XCTAssertEqual(viewModel.output.tabs.value.map(\.hasNewBadge), [false, false, false])
         XCTAssertEqual(feedRepository.requestedInputs.first?.size, 1)
     }
 
-    // MARK: TH-1426 TC13
-
     func test_TH1426_TC13_동네소식을한번도열지않았고_소식이있으면_빨간점이보인다() async throws {
-        // Given
         let viewModel = makeViewModel(feedRepository: try makeFeedRepository(), preference: makePreference(lastSeenFeedId: nil))
         viewModel.input.setTabSection.send(try makeTabSection())
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await waitForNewsBadge(viewModel, equals: true)
     }
 
     func test_TH1426_TC13_지도영역에소식이없으면_빨간점을보이지않는다() async throws {
-        // Given
         let feedRepository = MockFeedRepository()
         feedRepository.fetchFeedResults = [.success(try makeFeeds(contents: []))]
         let viewModel = makeViewModel(feedRepository: feedRepository, preference: makePreference(lastSeenFeedId: nil))
         viewModel.input.setTabSection.send(try makeTabSection())
         let updated = expectTabsUpdate(viewModel)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
 
-        // Then
         await fulfillment(of: [updated], timeout: 1)
         XCTAssertEqual(viewModel.output.tabs.value.map(\.hasNewBadge), [false, false, false])
     }
 
-    // MARK: TH-1426 TC19
-
     func test_TH1426_TC19_서버가모르는viewType탭은_숨기고나머지탭은보여준다() throws {
-        // Given
         let viewModel = makeViewModel()
 
-        // When
         viewModel.input.setTabSection.send(try makeTabSection(appendingViewType: "RANKING"))
 
-        // Then
         XCTAssertEqual(viewModel.output.tabs.value.map(\.tab.tabId), ["DEFAULT", "CURATION", "NEWS"])
     }
 
-    // MARK: TH-1593 TC5
-
     func test_TH1593_TC5_새소식확인용최신피드조회에_지도반경이담긴다() async throws {
-        // Given
         let feedRepository = try makeFeedRepository()
         let viewModel = makeViewModel(feedRepository: feedRepository, preference: makePreference(lastSeenFeedId: nil))
         viewModel.input.setTabSection.send(try makeTabSection())
         let updated = expectTabsUpdate(viewModel)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: 4200))
 
-        // Then
         await fulfillment(of: [updated], timeout: 1)
         XCTAssertEqual(feedRepository.requestedInputs.first?.size, 1)
         XCTAssertEqual(feedRepository.requestedInputs.first?.maxDistanceM, 4200)
     }
 
-    // MARK: TH-1593 TC4
-
     func test_TH1593_TC4_동네소식탭을열면_지도반경과함께소식을불러온다() throws {
-        // Given
         let viewModel = makeViewModel()
         viewModel.input.setTabSection.send(try makeTabSection())
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: 4200))
@@ -239,17 +182,12 @@ final class HomeLocalNewsTabTests: XCTestCase {
             .sink { loaded.append($0) }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.didTapTab.send(newsTabIndex)
 
-        // Then
         XCTAssertEqual(loaded.map(\.searchArea.maxDistance), [4200])
     }
 
-    // MARK: TH-1613 TC1
-
     func test_TH1613_TC1_동네소식탭을누르면_소식탭ID로소식을불러오고_받은섹션노출로그를보낸다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection())
@@ -259,11 +197,9 @@ final class HomeLocalNewsTabTests: XCTestCase {
             .sink { loadedTabIds.append($0.tabId) }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.didTapTab.send(newsTabIndex)
         viewModel.input.receiveNewsImpressionLog.send(try newsImpressionLog())
 
-        // Then
         XCTAssertEqual(loadedTabIds, ["NEWS"])
         let event = try XCTUnwrap(newsImpressions(logManager).first)
         XCTAssertEqual(newsImpressions(logManager).count, 1)
@@ -272,10 +208,7 @@ final class HomeLocalNewsTabTests: XCTestCase {
         XCTAssertEqual(event.parameters["tabId"] as? String, "NEWS")
     }
 
-    // MARK: TH-1613 TC2
-
     func test_TH1613_TC2_같은지도영역에서동네소식탭에다시들어와도_다시불러오지않고_노출로그도다시보내지않는다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection())
@@ -287,19 +220,14 @@ final class HomeLocalNewsTabTests: XCTestCase {
         viewModel.input.didTapTab.send(newsTabIndex)
         viewModel.input.receiveNewsImpressionLog.send(try newsImpressionLog())
 
-        // When
         viewModel.input.didTapTab.send(0)
         viewModel.input.didTapTab.send(newsTabIndex)
 
-        // Then
         XCTAssertEqual(loadCount, 1)
         XCTAssertEqual(newsImpressions(logManager).count, 1)
     }
 
-    // MARK: TH-1613 TC3
-
     func test_TH1613_TC3_동네소식탭에서지도영역이바뀌면_다시불러오고_새섹션노출로그를보낸다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection())
@@ -311,19 +239,14 @@ final class HomeLocalNewsTabTests: XCTestCase {
         viewModel.input.didTapTab.send(newsTabIndex)
         viewModel.input.receiveNewsImpressionLog.send(try newsImpressionLog())
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: CLLocation(latitude: 37.5665, longitude: 126.9780), maxDistance: nil))
         viewModel.input.receiveNewsImpressionLog.send(try newsImpressionLog())
 
-        // Then
         XCTAssertEqual(loadCount, 2)
         XCTAssertEqual(newsImpressions(logManager).count, 2)
     }
 
-    // MARK: TH-1613 TC4
-
     func test_TH1613_TC4_다른탭을보는동안에는_소식을불러오지않고_노출로그도보내지않는다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection())
@@ -332,19 +255,14 @@ final class HomeLocalNewsTabTests: XCTestCase {
             .sink { _ in loadCount += 1 }
             .store(in: &cancellables)
 
-        // When
         viewModel.input.setSearchArea.send(HomeSearchArea(location: location, maxDistance: nil))
         viewModel.input.receiveNewsImpressionLog.send(try newsImpressionLog())
 
-        // Then
         XCTAssertEqual(loadCount, 0)
         XCTAssertTrue(newsImpressions(logManager).isEmpty)
     }
 
-    // MARK: TH-1613 TC5
-
     func test_TH1613_TC5_응답전에다른탭으로가면_노출로그를보류했다가_소식탭에돌아올때한번보낸다() throws {
-        // Given
         let logManager = MockLogManager()
         let viewModel = makeViewModel(logManager: logManager)
         viewModel.input.setTabSection.send(try makeTabSection())
@@ -352,19 +270,15 @@ final class HomeLocalNewsTabTests: XCTestCase {
         viewModel.input.didTapTab.send(newsTabIndex)
         viewModel.input.didTapTab.send(0)
 
-        // When
         viewModel.input.receiveNewsImpressionLog.send(try newsImpressionLog())
         let impressionsWhileAway = newsImpressions(logManager).count
         viewModel.input.didTapTab.send(newsTabIndex)
         viewModel.input.didTapTab.send(0)
         viewModel.input.didTapTab.send(newsTabIndex)
 
-        // Then
         XCTAssertEqual(impressionsWhileAway, 0)
         XCTAssertEqual(newsImpressions(logManager).count, 1)
     }
-
-    // MARK: - Helpers
 
     private func makeViewModel(
         screenRepository: MockScreenRepository = MockScreenRepository(),

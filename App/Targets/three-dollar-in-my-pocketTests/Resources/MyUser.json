@@ -1,0 +1,45 @@
+{
+  "userId": 12504952,
+  "name": "익명의 제보자",
+  "representativeMedal": {
+    "medalId": 1,
+    "name": "따끈따끈한 뉴비",
+    "iconUrl": "https://storage.threedollars.co.kr/medal/v1-newbie-default.png?version=1",
+    "disableIconUrl": "https://storage.threedollars.co.kr/medal/v2-newbie-disabled.png?version=1",
+    "introduction": "우리 동네 붕어빵과 알아가는 사이",
+    "acquisition": {},
+    "createdAt": "2026-12-06T07:52:13",
+    "updatedAt": "2026-12-06T07:52:13"
+  },
+  "ownedMedals": [
+    {
+      "medalId": 1,
+      "name": "따끈따끈한 뉴비",
+      "iconUrl": "https://storage.threedollars.co.kr/medal/v1-newbie-default.png?version=1",
+      "disableIconUrl": "https://storage.threedollars.co.kr/medal/v2-newbie-disabled.png?version=1",
+      "introduction": "우리 동네 붕어빵과 알아가는 사이",
+      "acquisition": {},
+      "createdAt": "2026-12-06T07:52:13",
+      "updatedAt": "2026-12-06T07:52:13"
+    }
+  ],
+  "settings": {
+    "enableActivitiesPush": true,
+    "activitiesPushSettingTime": "2026-12-06T07:52:14",
+    "marketingConsent": "DENY",
+    "marketingConsentSettingTime": "2026-12-06T07:52:14",
+    "pushQuietHours": {
+      "startTime": "22:00",
+      "endTime": "07:00"
+    },
+    "pushQuietHoursSettingTime": "2026-12-06T07:52:13"
+  },
+  "activities": {
+    "createStoreCount": 0,
+    "writeReviewCount": 0,
+    "visitStoreCount": 0,
+    "favoriteStoreCount": 0
+  },
+  "createdAt": "2026-12-06T07:52:13",
+  "updatedAt": "2026-12-06T07:52:13"
+}

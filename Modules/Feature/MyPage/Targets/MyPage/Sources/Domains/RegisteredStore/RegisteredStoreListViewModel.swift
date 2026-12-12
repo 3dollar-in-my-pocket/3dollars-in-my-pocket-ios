@@ -131,8 +131,6 @@ final class RegisteredStoreListViewModel: BaseViewModel {
     }
 }
 
-
-// MARK: Log
 private extension RegisteredStoreListViewModel {
     func sendClickStoreLog(_ store: UserStoreResponse) {
         logManager.sendEvent(event: ClickEvent(

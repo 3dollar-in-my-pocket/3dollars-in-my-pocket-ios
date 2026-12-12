@@ -31,9 +31,9 @@ final class SigninButton: UIButton {
         var backgroundColor: UIColor? {
             switch self {
             case .kakao:
-                // 카카오 브랜드 가이드 색
                 // swiftlint:disable:next no_uicolor_literal
-                return UIColor(hex: "#F7E317")
+                let kakaoBrandGuideYellow = UIColor(hex: "#F7E317")
+                return kakaoBrandGuideYellow
                 
             case .apple:
                 return Colors.systemBlack.color
@@ -43,9 +43,9 @@ final class SigninButton: UIButton {
         var textColor: UIColor? {
             switch self {
             case .kakao:
-                // 카카오 브랜드 가이드 색
                 // swiftlint:disable:next no_uicolor_literal
-                return UIColor(hex: "#381E1F")
+                let kakaoBrandGuideBrown = UIColor(hex: "#381E1F")
+                return kakaoBrandGuideBrown
                 
             case .apple:
                 return Colors.systemWhite.color

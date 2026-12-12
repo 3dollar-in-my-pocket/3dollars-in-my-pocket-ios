@@ -208,7 +208,6 @@ final class AccountInfoViewController: BaseViewController {
     }
     
     private func bind() {
-        // Input
         birthdayYearButton.tapPublisher
             .subscribe(viewModel.input.didTapBirthday)
             .store(in: &cancellables)
@@ -221,8 +220,7 @@ final class AccountInfoViewController: BaseViewController {
             .throttleClick()
             .subscribe(viewModel.input.didTapSave)
             .store(in: &cancellables)
-        
-        // Output
+
         viewModel.output.showDescription
             .main
             .withUnretained(self)
@@ -331,7 +329,7 @@ extension AccountInfoViewController {
     private func handleRoute(_ route: AccountInfoViewModel.Route) {
         switch route {
         case .back:
-            navigationController?.popViewController(animated: true)
+            popOrDismiss()
         case .dismiss:
             dismiss(animated: true)
         case .showYearPicker(let viewModel):

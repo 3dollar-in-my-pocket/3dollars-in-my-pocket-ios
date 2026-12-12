@@ -4,13 +4,10 @@ import Model
 
 final class StoreThreadPostSectionTests: XCTestCase {
     func test_TH1448_TC2_THREADS_POST응답을디코딩하면_섹션필드와카드가파싱된다() throws {
-        // Given
         let json = StoreThreadPostFixture.screenJSON(sections: [StoreThreadPostFixture.threadPostSectionJSON])
 
-        // When
         let response = try JSONDecoder().decode(StoreScreenV2Response.self, from: Data(json.utf8))
 
-        // Then
         let section = try XCTUnwrap(response.sections.first as? StoreThreadPostSection)
         XCTAssertEqual(section.type, .threadPost)
         XCTAssertEqual(section.sectionId, "THREADS_POST")
@@ -22,22 +19,18 @@ final class StoreThreadPostSectionTests: XCTestCase {
     }
 
     func test_TH1448_TC12_알수없는섹션타입이섞이면_해당섹션만무시되고나머지는디코딩된다() throws {
-        // Given
         let unknownSectionJSON = """
         { "type": "SOMETHING_NEW", "sectionId": "NEW" }
         """
         let json = StoreThreadPostFixture.screenJSON(sections: [unknownSectionJSON, StoreThreadPostFixture.threadPostSectionJSON])
 
-        // When
         let response = try JSONDecoder().decode(StoreScreenV2Response.self, from: Data(json.utf8))
 
-        // Then
         XCTAssertEqual(response.sections.count, 1)
         XCTAssertTrue(response.sections.first is StoreThreadPostSection)
     }
 
     func test_TH1511_TC1_카드platform을디코딩하면_INSTAGRAM은인스타로_없으면쓰레드로_모르는값은unknown으로파싱된다() throws {
-        // Given
         let cards = [
             StoreThreadPostFixture.cardJSON(permalink: StoreThreadPostFixture.instagramPermalink, platform: "INSTAGRAM"),
             StoreThreadPostFixture.cardJSON(permalink: StoreThreadPostFixture.permalinks[0], platform: nil),
@@ -45,10 +38,8 @@ final class StoreThreadPostSectionTests: XCTestCase {
         ]
         let json = StoreThreadPostFixture.screenJSON(sections: [StoreThreadPostFixture.sectionJSON(cards: cards)])
 
-        // When
         let response = try JSONDecoder().decode(StoreScreenV2Response.self, from: Data(json.utf8))
 
-        // Then
         let section = try XCTUnwrap(response.sections.first as? StoreThreadPostSection)
         XCTAssertEqual(section.cards.map(\.platform), [.instagram, .threads, .unknown])
     }

@@ -2,32 +2,28 @@ import UIKit
 import Combine
 
 public final class ComponentExposureTracker {
-    // MARK: - Configuration
     public struct Configuration {
-        let visibilityThreshold: CGFloat // 노출 임계값 (0.0 ~ 1.0)
-        let throttleInterval: CFTimeInterval // 스크롤 체크 간격
+        let visibilityThreshold: CGFloat
+        let throttleInterval: CFTimeInterval
         
         public init(
-            visibilityThreshold: CGFloat = 0.5, // 기본값 50%
-            throttleInterval: CFTimeInterval = 0.1 // 기본값 100ms
+            visibilityThreshold: CGFloat = 0.5,
+            throttleInterval: CFTimeInterval = 0.1
         ) {
             self.visibilityThreshold = max(0.0, min(1.0, visibilityThreshold))
             self.throttleInterval = max(0.0, throttleInterval)
         }
     }
-    
-    // MARK: - Properties
+
     private let configuration: Configuration
     private var lastScrollCheckTime: CFTimeInterval = 0
     private weak var collectionView: UICollectionView?
-    
-    // MARK: - Initialization
+
     public init(collectionView: UICollectionView, configuration: Configuration = Configuration()) {
         self.collectionView = collectionView
         self.configuration = configuration
     }
-    
-    // MARK: - Public Methods
+
     public func handleWillDisplay(
         cell: UICollectionViewCell,
         at indexPath: IndexPath,
@@ -43,8 +39,7 @@ public final class ComponentExposureTracker {
         
         checkAllComponentExposure(exposureHandler: exposureHandler)
     }
-    
-    // MARK: - Private Methods
+
     private func checkAllComponentExposure(exposureHandler: @escaping (UICollectionViewCell, IndexPath) -> Void) {
         guard let collectionView = collectionView else { return }
         

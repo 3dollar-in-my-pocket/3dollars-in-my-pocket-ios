@@ -4,13 +4,11 @@ import Model
 
 final class HomeListMarkerAlphaTests: XCTestCase {
     func test_TH1532_TC3_마커이미지alpha를디코딩하면_focused와unfocused값이각각보존된다() throws {
-        // Given & When
         let response = try FixtureLoader.decode(
             HomeListSectionResponse.self,
             from: "HomeListSectionWithMarkerAlpha"
         )
 
-        // Then
         let markers = response.cards
             .compactMap(\.basicCard)
             .compactMap(\.marker)

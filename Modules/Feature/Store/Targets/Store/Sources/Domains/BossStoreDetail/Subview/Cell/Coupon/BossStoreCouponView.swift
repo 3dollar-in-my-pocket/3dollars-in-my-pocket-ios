@@ -7,14 +7,15 @@ import DesignSystem
 import Model
 
 final class BossStoreCouponView: BaseView {
+    // swiftlint:disable:next no_uicolor_literal
+    private static let couponPurpleWithoutDesignToken = UIColor(hex: "#BC4BD6") ?? Colors.mainPink.color
     
     enum Layout {
         static func size(width: CGFloat, viewModel: BossStoreCouponViewModel) -> CGSize {
             var totalHeight: CGFloat = 0
             var contentHeight: CGFloat = 0
             let minContentHeight: CGFloat = 80
-           
-            // content
+
             let textWidth = width - 40 - 106
             let titleHeight = viewModel.output.title.height(font: Fonts.bold.font(size: 16), width: textWidth)
             let dateHeight = viewModel.output.date.height(font: Fonts.regular.font(size: 14), width: textWidth)
@@ -92,9 +93,7 @@ final class BossStoreCouponView: BaseView {
     
     private let dashedBorderLineView: UIImageView = {
         let dashedBorderLineView = UIImageView()
-        // 쿠폰 디자인 지정 보라, DesignSystem 토큰 없음
-        // swiftlint:disable:next no_uicolor_literal
-        dashedBorderLineView.image = Assets.couponDot.image.withTintColor(UIColor(hex: "#BC4BD6")!)
+        dashedBorderLineView.image = Assets.couponDot.image.withTintColor(BossStoreCouponView.couponPurpleWithoutDesignToken)
         return dashedBorderLineView
     }()
 
@@ -237,9 +236,7 @@ final class BossStoreCouponView: BaseView {
                         owner.backgroundImageView.image = Assets.couponBackgroundBlack.image
                     } else {
                         owner.backgroundImageView.image = Assets.couponBackground.image
-                        // 쿠폰 디자인 지정 보라, DesignSystem 토큰 없음
-                        // swiftlint:disable:next no_uicolor_literal
-                        owner.dashedBorderLineView.image = Assets.couponDot.image.withTintColor(UIColor(hex: "#BC4BD6")!)
+                        owner.dashedBorderLineView.image = Assets.couponDot.image.withTintColor(Self.couponPurpleWithoutDesignToken)
                     }
                 case .expired:
                     owner.rightTextLabel.text = "기간만료"
@@ -256,9 +253,7 @@ final class BossStoreCouponView: BaseView {
                         owner.backgroundImageView.image = Assets.couponBackgroundBlack.image
                     } else {
                         owner.backgroundImageView.image = Assets.couponBackground.image
-                        // 쿠폰 디자인 지정 보라, DesignSystem 토큰 없음
-                        // swiftlint:disable:next no_uicolor_literal
-                        owner.dashedBorderLineView.image = Assets.couponDot.image.withTintColor(UIColor(hex: "#BC4BD6")!)
+                        owner.dashedBorderLineView.image = Assets.couponDot.image.withTintColor(Self.couponPurpleWithoutDesignToken)
                     }
                 }
             }

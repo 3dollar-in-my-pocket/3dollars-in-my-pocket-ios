@@ -1,7 +1,6 @@
 import UIKit
 
 public extension UITableView {
-    /// 셀 타입 이름을 reuseIdentifier 로 등록한다 (UICollectionView 확장과 동일 규칙).
     func register(_ cellTypes: [UITableViewCell.Type]) {
         for cellType in cellTypes {
             register(cellType, forCellReuseIdentifier: "\(cellType.self)")

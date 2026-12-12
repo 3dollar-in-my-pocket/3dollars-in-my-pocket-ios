@@ -35,7 +35,7 @@ final class PollDetailViewModel: BaseViewModel {
         var pollDetail = CurrentValueSubject<PollWithMetaApiResponse?, Never>(nil)
         var comments = CurrentValueSubject<[PollCommentWithUserApiResponse], Never>([])
         let loadComments = PassthroughSubject<Void, Never>()
-        let loadComment = PassthroughSubject<String, Never>() // commentId
+        let loadComment = PassthroughSubject<String, Never>()
         var nextCursor: String?
         var hasMore: Bool = false
         var commentTotalCount: Int = 0
@@ -236,11 +236,7 @@ final class PollDetailViewModel: BaseViewModel {
     private func bindPollItemCellViewModel(with data: PollWithMetaApiResponse) -> PollItemCellViewModel {
         let config = PollItemCellViewModel.Config(screenName: output.screenName, data: data)
         let cellViewModel = PollItemCellViewModel(config: config)
-// TODO
-//        cellViewModel.output.reloadComments.mapVoid
-//            .subscribe(state.loadComments)
-//            .store(in: &cancellables)
-        
+
         cellViewModel.output.updatePoll
             .subscribe(output.updatePoll)
             .store(in: &cancellables)
@@ -309,7 +305,6 @@ final class PollDetailViewModel: BaseViewModel {
     }
 }
 
-// MARK: Log
 extension PollDetailViewModel {
     private func sendClickReportPollLog() {
         logManager.sendEvent(event: ClickEvent(

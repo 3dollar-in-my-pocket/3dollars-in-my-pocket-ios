@@ -12,7 +12,6 @@ final class HomeView: BaseView {
         static let focusBoundsPadding: CGFloat = 24
     }
 
-    /// 바텀시트 short form 의 가시 영역 높이. HomeListLayout.Layout.tipVisibleHeight 와 동일.
     private let bottomSheetShortFormHeight: CGFloat = HomeListLayout.Layout.tipVisibleHeight
 
     private let homeFilterSelectable: HomeFilterSelectable
@@ -24,8 +23,6 @@ final class HomeView: BaseView {
         return mapView
     }()
 
-    /// 바텀시트가 `.full` 상태일 때 상단 주소/필터 영역에도 시트와 동일한 배경색을 깔아 하나의 화면처럼 보이게 한다.
-    /// 평소(`.tip`) 에는 alpha 0 으로 지도를 보여주고, 시트가 끌어올려질수록 alpha 가 1 로 보간된다.
     let topBackgroundView: UIView = {
         let view = UIView()
         view.backgroundColor = Colors.systemWhite.color
@@ -76,7 +73,9 @@ final class HomeView: BaseView {
     }()
     
     private var homeFilterTooltip: HomeFilterTooltip?
-    
+    private let mapTouchPointRecorder = MapTouchPointRecorder()
+    private var locationAdvertisementLayout: LocationAdvertisementMarkerLayout?
+
     init(homeFilterSelectable: HomeFilterSelectable) {
         self.homeFilterSelectable = homeFilterSelectable
         super.init(frame: .zero)
@@ -102,6 +101,7 @@ final class HomeView: BaseView {
             mapControlView,
             writeButton
         ])
+        mapTouchPointRecorder.attach(to: mapView)
     }
     
     override func bindConstraints() {
@@ -169,16 +169,17 @@ final class HomeView: BaseView {
         }
     }
 
-    /// 서버 조회에 사용할 지도 반경(m).
-    /// 초기 조회와 재조회가 다른 기준을 쓰지 않도록 반경 계산은 이 프로퍼티 하나로만 한다.
     var mapMaxDistance: Double {
         let boundsLatLngs = mapView.contentBounds.boundsLatLngs
 
         return boundsLatLngs[0].distance(to: boundsLatLngs[1]) / 3
     }
 
-    /// - Parameter animated: 최초 진입처럼 이동 직후 `mapMaxDistance` 를 측정해야 하는 경우 `false` 로 넘겨
-    ///   애니메이션 없이 즉시 카메라를 적용한다. 애니메이션 중에는 `contentBounds` 가 최종 값이 아니다.
+    var cameraTargetLocation: CLLocation {
+        let target = mapView.cameraPosition.target
+        return CLLocation(latitude: target.lat, longitude: target.lng)
+    }
+
     func moveCamera(
         location: CLLocation,
         zoomLevel: Double? = nil,
@@ -201,7 +202,7 @@ final class HomeView: BaseView {
         }
     }
 
-    func moveCamera(bounds: LocationBoundsResponse) {
+    func moveCamera(bounds: LocationBoundsResponse, completion: (() -> Void)? = nil) {
         let southWest = NMGLatLng(lat: bounds.southWest.latitude, lng: bounds.southWest.longitude)
         let northEast = NMGLatLng(lat: bounds.northEast.latitude, lng: bounds.northEast.longitude)
         let latLngBounds = NMGLatLngBounds(southWest: southWest, northEast: northEast)
@@ -214,24 +215,56 @@ final class HomeView: BaseView {
         let cameraUpdate = NMFCameraUpdate(fit: latLngBounds, paddingInsets: paddingInsets)
 
         cameraUpdate.animation = .easeIn
-        mapView.moveCamera(cameraUpdate)
+        mapView.moveCamera(cameraUpdate) { _ in
+            completion?()
+        }
     }
 
     func setAdvertisementMarker(_ advertisement: AdvertisementResponse) {
-        guard let urlString = advertisement.image?.url,
-              let url = URL(string: urlString) else { return }
-        
-        
+        guard let imageResponse = advertisement.image,
+              let url = URL(string: imageResponse.url) else { return }
+        let serverWidth = imageResponse.width.map { CGFloat($0) }
+        let serverHeight = imageResponse.height.map { CGFloat($0) }
+        let locationDot = NMFLocationOverlay.defaultIconImage().image
+
         DispatchQueue.global().async { [weak self] in
             guard let data = try? Data(contentsOf: url),
                   let image = UIImage(data: data) else { return }
-            
+            let advertisement = TrimmedOverlayImage(
+                image: image,
+                serverWidth: serverWidth,
+                serverHeight: serverHeight
+            )
+            let marker = LocationAdvertisementMarker(
+                advertisement: advertisement,
+                locationDot: TrimmedOverlayImage(image: locationDot)
+            )
+
             DispatchQueue.main.async {
-                self?.mapView.locationOverlay.icon = NMFOverlayImage(image: image)
-                self?.mapView.locationOverlay.iconWidth = CGFloat(advertisement.image?.width ?? 0)
-                self?.mapView.locationOverlay.iconHeight = CGFloat(advertisement.image?.height ?? 0)
-            }
+                self?.locationAdvertisementLayout = marker.layout
+                self?.mapView.locationOverlay.applyAdvertisementMarker(marker)            }
         }
+    }
+
+    func isLastTapOnVisibleLocationAdvertisement() -> Bool {
+        guard let layout = locationAdvertisementLayout else { return false }
+        guard let point = mapTouchPointRecorder.lastTouchPoint else { return true }
+        let locationOverlay = mapView.locationOverlay
+        return layout.containsVisiblePart(
+            point,
+            locationPoint: mapView.projection.point(from: locationOverlay.location),
+            iconRotationDegrees: locationOverlay.heading - mapView.cameraPosition.heading,
+            tolerance: CGFloat(mapView.pickTolerance)
+        )
+    }
+
+    func forwardLastTapToOverlayBelowLocationAdvertisement() -> Bool {
+        guard let point = mapTouchPointRecorder.lastTouchPoint else { return false }
+        let overlayBelow = mapView.pickAll(point, withTolerance: mapView.pickTolerance)
+            .compactMap { $0 as? NMFOverlay }
+            .first { !($0 is NMFLocationOverlay) && $0.touchHandler != nil }
+        guard let overlayBelow, let touchHandler = overlayBelow.touchHandler else { return false }
+        return touchHandler(overlayBelow)
     }
     
     func showFilterTooltiop(isShow: Bool) {
@@ -256,7 +289,6 @@ final class HomeView: BaseView {
         writeButton.transform = transform
     }
 
-    /// 바텀시트의 .tip → .full 진행도(0~1) 를 상단 배경 alpha 와 주소 버튼 테두리에 함께 매핑한다.
     func updateTopBackground(progress: CGFloat) {
         let clamped = max(0, min(1, progress))
         topBackgroundView.alpha = clamped

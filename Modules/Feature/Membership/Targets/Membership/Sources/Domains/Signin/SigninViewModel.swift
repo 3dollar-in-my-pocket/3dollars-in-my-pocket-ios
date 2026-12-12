@@ -251,8 +251,6 @@ final class SigninViewModel: BaseViewModel {
     }
 }
 
-
-// MARK: Log
 extension SigninViewModel {
     private func sendClickSignInLog(type: SocialType) {
         var objectId: LogObjectId {

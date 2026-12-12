@@ -82,9 +82,9 @@ private final class StoreCouponCardView: UIView {
         static let dividerVerticalInset: CGFloat = 12
         static let textInset: CGFloat = 12
         static let textLeadingInset: CGFloat = 18
-        // 쿠폰 디자인 지정 보라, DesignSystem 토큰 없음
         // swiftlint:disable:next no_uicolor_literal
-        static let dividerColor = UIColor(hex: "#BC4BD6") ?? Colors.mainPink.color
+        static let couponPurpleWithoutDesignToken = UIColor(hex: "#BC4BD6") ?? Colors.mainPink.color
+        static let dividerColor = couponPurpleWithoutDesignToken
     }
 
     var onAction: ((StoreSectionAction) -> Void)?

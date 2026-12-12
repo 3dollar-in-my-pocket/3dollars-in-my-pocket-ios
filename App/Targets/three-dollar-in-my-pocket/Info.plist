@@ -129,12 +129,6 @@
 	<true/>
 	<key>NMFNcpKeyId</key>
 	<string>$(NCP_CLIENT_ID)</string>
-	<key>NCP_CLIENT_ID</key>
-	<string>$(NCP_CLIENT_ID)</string>
-	<key>NCP_CLIENT_SECRET</key>
-	<string>$(NCP_CLIENT_SECRET)</string>
-	<key>KAKAO_REST_API_KEY</key>
-	<string>$(KAKAO_REST_API_KEY)</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

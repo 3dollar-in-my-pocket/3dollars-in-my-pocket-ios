@@ -173,7 +173,6 @@ extension BossStoreCouponViewModel: Hashable {
     }
 }
 
-// MARK: Log
 private extension BossStoreCouponViewModel {
     
 }

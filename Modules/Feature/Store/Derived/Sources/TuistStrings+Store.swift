@@ -151,10 +151,8 @@ public enum StoreStrings: Sendable {
   public enum ReportModal: Sendable {
     /// 신고하기
     public static let button = StoreStrings.tr("Localization", "report_modal.button")
-    /// 3건 이상의 요청이 들어오면 자동 삭제됩니다
+    /// 접수된 신고에 따라 가게 정보가 삭제될 수 있어요.
     public static let description = StoreStrings.tr("Localization", "report_modal.description")
-    /// 3건 이상
-    public static let descriptionBold = StoreStrings.tr("Localization", "report_modal.description_bold")
     /// 신고가 접수되었어요
     public static let successToast = StoreStrings.tr("Localization", "report_modal.success_toast")
     /// 삭제 요청 하시는 이유가 궁금해요!

@@ -12,8 +12,7 @@ final class PhotoListViewModel: BaseViewModel {
         let didTapPhoto = PassthroughSubject<Int, Never>()
         let didTapUpload = PassthroughSubject<Void, Never>()
         let onSuccessUploadPhotos = PassthroughSubject<[StoreDetailPhoto], Never>()
-        
-        /// 사진 상세화면에서 업데이트된 State이벤트 받음
+
         let updateState = PassthroughSubject<State, Never>()
     }
     
@@ -87,7 +86,6 @@ final class PhotoListViewModel: BaseViewModel {
             .withUnretained(self)
             .sink { (owner: PhotoListViewModel, photos: [StoreDetailPhoto]) in
                 owner.state.photos.insert(contentsOf: photos, at: 0)
-//                owner.state.photos.append(contentsOf: photos)
                 owner.output.photos.send(owner.state.photos)
             }
             .store(in: &cancellables)
