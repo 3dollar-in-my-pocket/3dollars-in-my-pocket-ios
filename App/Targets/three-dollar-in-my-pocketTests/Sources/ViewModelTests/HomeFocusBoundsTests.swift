@@ -8,6 +8,7 @@ import Model
 import Networking
 @testable import Home
 
+@MainActor
 final class HomeFocusBoundsTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
 

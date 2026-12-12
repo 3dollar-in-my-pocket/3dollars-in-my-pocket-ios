@@ -123,6 +123,31 @@ final class HomeDeepLinkLandingTests: XCTestCase {
         XCTAssertEqual(input.distanceM, 800)
     }
 
+    func test_TH1729_TC3_가게로랜딩한조회는_focusBounds가있어도_지도를가게위치에둔다() throws {
+        let focusBoundsResponse = try FixtureLoader.decode(HomeListSectionResponse.self, from: "HomeListSectionWithFocusBounds")
+        let screenRepository = MockScreenRepository(fetchHomeSectionListResult: .success(focusBoundsResponse))
+        let viewModel = makeViewModel(storeRepository: try makeStoreRepository(), screenRepository: screenRepository)
+        var focusBoundsCount = 0
+        viewModel.output.focusBounds.sink { _ in focusBoundsCount += 1 }.store(in: &cancellables)
+        viewModel.input.onInitialMapDistanceReady.send(1000)
+        waitForFetch(of: viewModel)
+        let focusBoundsCountBeforeLanding = focusBoundsCount
+        let routed = expectation(description: "route")
+        viewModel.output.route
+            .sink { if case .presentLandingStorePreview = $0 { routed.fulfill() } }
+            .store(in: &cancellables)
+        viewModel.input.landStoreFromDeepLink.send((storeId: 12806182, isExpanded: true))
+        wait(for: [routed], timeout: 2)
+
+        viewModel.input.onInitialMapDistanceReady.send(800)
+        waitForFetch(of: viewModel)
+
+        XCTAssertEqual(focusBoundsCount, focusBoundsCountBeforeLanding)
+        viewModel.input.onTapOnlyRecentActivity.send(())
+        waitForFetch(of: viewModel)
+        XCTAssertEqual(focusBoundsCount, focusBoundsCountBeforeLanding + 1)
+    }
+
     func test_TH1536_TC13_가게미리보기조회에실패하면_기존처럼가게상세로이동한다() {
         let storeRepository = MockStoreRepository()
         let viewModel = makeViewModel(storeRepository: storeRepository)
@@ -178,6 +203,15 @@ private extension HomeDeepLinkLandingTests {
         let repository = MockStoreRepository()
         repository.fetchStorePreviewResult = .success(response)
         return repository
+    }
+
+    func waitForFetch(of viewModel: HomeViewModel) {
+        let fetched = expectation(description: "fetch")
+        viewModel.output.bottomSheetCardsReplaced
+            .first()
+            .sink { _ in fetched.fulfill() }
+            .store(in: &cancellables)
+        wait(for: [fetched], timeout: 2)
     }
 
     func makeViewModel(

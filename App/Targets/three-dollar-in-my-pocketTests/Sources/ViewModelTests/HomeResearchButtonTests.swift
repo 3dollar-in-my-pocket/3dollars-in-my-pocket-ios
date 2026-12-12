@@ -8,6 +8,7 @@ import Model
 import Networking
 @testable import Home
 
+@MainActor
 final class HomeResearchButtonTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
     private let movedLocation = CLLocation(latitude: 37.5661, longitude: 126.9783)
