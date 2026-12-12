@@ -98,7 +98,6 @@ extension HomeViewModel {
         var user: UserDetailResponse?
         var hasMovedInitialCamera = false
         var pendingLandingStore: LandingStore?
-        var shouldFitFocusBounds = false
     }
 
     struct DeepLinkParams {
@@ -293,14 +292,14 @@ final class HomeViewModel: BaseViewModel {
         input.changeMaxDistance
             .sink { [weak self] distance in
                 self?.state.newMapMaxDistance = distance
-                self?.output.isHiddenResearchButton.send(false)
+                self?.showResearchButtonIfAvailable()
             }
             .store(in: &cancellables)
 
         input.changeMapLocation
             .sink { [weak self] location in
                 self?.state.newCameraPosition = location
-                self?.output.isHiddenResearchButton.send(false)
+                self?.showResearchButtonIfAvailable()
             }
             .store(in: &cancellables)
 
@@ -545,10 +544,9 @@ final class HomeViewModel: BaseViewModel {
                 output.bottomSheetCardsReplaced.send(searchArea)
                 sendListSectionImpressionLog(response.impressionLog)
 
-                if let focusBounds = response.focusBounds, state.shouldFitFocusBounds {
+                if let focusBounds = response.focusBounds {
                     output.focusBounds.send(focusBounds)
                 }
-                state.shouldFitFocusBounds = false
             case .failure(let error):
                 output.route.send(.showErrorAlert(error))
             }
@@ -1096,15 +1094,23 @@ extension HomeViewModel {
                 owner.state.currentLocation = payload.location
                 owner.state.newCameraPosition = payload.location
                 owner.output.currentLocationCameraPosition.send((payload.location, payload.zoomLevel))
-                owner.output.isHiddenResearchButton.send(false)
+                owner.showResearchButtonIfAvailable()
             }
             .store(in: &cancellables)
 
         mapControlViewModel.output.didChangeFilter
             .withUnretained(self)
-            .sink { (owner: HomeViewModel, change: HomeMapFilterChange) in
-                owner.state.shouldFitFocusBounds = change == .turnedOn
+            .sink { (owner: HomeViewModel, _) in
                 owner.fetchInitialCards()
+            }
+            .store(in: &cancellables)
+
+        mapControlViewModel.output.isAnyFilterOn
+            .removeDuplicates()
+            .filter { $0 }
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, _) in
+                owner.output.isHiddenResearchButton.send(true)
             }
             .store(in: &cancellables)
 
@@ -1119,6 +1125,11 @@ extension HomeViewModel {
                 }
             }
             .store(in: &cancellables)
+    }
+
+    private func showResearchButtonIfAvailable() {
+        guard mapControlViewModel.output.isAnyFilterOn.value.isNot else { return }
+        output.isHiddenResearchButton.send(false)
     }
 
     private func bindGlobalEvent() {
