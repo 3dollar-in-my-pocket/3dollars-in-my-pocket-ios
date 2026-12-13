@@ -18,7 +18,6 @@ import FloatingPanel
 public final class HomeViewController: BaseViewController {
     private enum Layout {
         static let storeDetailExpandStartProgress: CGFloat = 0.02
-        static let sameMarkerLocationTolerance: Double = 0.000001
         static let focusedMarkerZIndexAboveNeighbors = 1
     }
 
@@ -45,6 +44,7 @@ public final class HomeViewController: BaseViewController {
     private var markerDataByCardIndex: [Int: HomeListCardMarker] = [:]
     private var focusedMarkerIndex: Int?
     private var storePreviewMarkers: [NMFMarker] = []
+    private var storePreviewMarkerData: [HomeListCardMarker] = []
     private var bottomSheetViewController: HomeListViewController?
     private var bottomSheetController: FloatingPanelController?
     private var storePreviewBottomSheet: StorePreviewBottomSheetViewController?
@@ -433,7 +433,7 @@ public final class HomeViewController: BaseViewController {
 
             applyMarkerIcon(chip: cardMarker.unfocused, to: nmfMarker)
         }
-        removeStorePreviewMarkersOverlappingHomeMarkers()
+        showStorePreviewMarkers(storePreviewMarkerData)
     }
 
     private func focusMarker(at index: Int) {
@@ -477,12 +477,13 @@ public final class HomeViewController: BaseViewController {
 
     private func showStorePreviewMarkers(_ previewMarkers: [HomeListCardMarker]) {
         clearStorePreviewMarkers()
-        let newMarkers = previewMarkers.filter { previewMarker in
-            homeMarkerIndex(at: previewMarker.location) == nil
+        storePreviewMarkerData = previewMarkers
+        let newMarkers = previewMarkers.filter { homeMarkerIndex(at: $0.location) == nil }
+        if let homeIndex = previewMarkers.lazy.compactMap({ self.homeMarkerIndex(at: $0.location) }).first {
+            focusMarker(at: homeIndex)
+        } else if newMarkers.isNotEmpty {
+            unfocusSelectedMarker()
         }
-        guard newMarkers.isNotEmpty else { return }
-
-        unfocusSelectedMarker()
         storePreviewMarkers = newMarkers.map { previewMarker in
             let nmfMarker = NMFMarker()
             nmfMarker.position = NMGLatLng(
@@ -501,23 +502,15 @@ public final class HomeViewController: BaseViewController {
     private func clearStorePreviewMarkers() {
         storePreviewMarkers.forEach { $0.mapView = nil }
         storePreviewMarkers.removeAll()
-    }
-
-    private func removeStorePreviewMarkersOverlappingHomeMarkers() {
-        storePreviewMarkers.removeAll { previewMarker in
-            let location = LocationResponse(latitude: previewMarker.position.lat, longitude: previewMarker.position.lng)
-            guard let index = homeMarkerIndex(at: location) else { return false }
-            previewMarker.mapView = nil
-            focusMarker(at: index)
-            return true
-        }
+        storePreviewMarkerData.removeAll()
     }
 
     private func homeMarkerIndex(at location: LocationResponse) -> Int? {
-        markerDataByCardIndex.first { _, data in
-            abs(data.location.latitude - location.latitude) < Layout.sameMarkerLocationTolerance
-                && abs(data.location.longitude - location.longitude) < Layout.sameMarkerLocationTolerance
-        }?.key
+        HomeMarkerLookup.index(
+            at: location,
+            in: markerDataByCardIndex.mapValues(\.location),
+            preferring: focusedMarkerIndex
+        )
     }
 
     private func clearMarker() {
