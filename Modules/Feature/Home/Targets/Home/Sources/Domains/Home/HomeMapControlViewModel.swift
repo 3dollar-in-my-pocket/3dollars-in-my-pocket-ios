@@ -31,6 +31,7 @@ extension HomeMapControlViewModel {
         let buttons = CurrentValueSubject<[HomeMapControlButton], Never>([.fallbackCurrentLocation])
         let moveToCurrentLocation = PassthroughSubject<(location: CLLocation, zoomLevel: Double?), Never>()
         let filterParams = CurrentValueSubject<[String: String], Never>([:])
+        let isAnyFilterOn = CurrentValueSubject<Bool, Never>(false)
         let didChangeFilter = PassthroughSubject<HomeMapFilterChange, Never>()
         let route = PassthroughSubject<Route, Never>()
     }
@@ -134,6 +135,7 @@ final class HomeMapControlViewModel: BaseViewModel {
             params[filter.paramKey] = String(currentValue(for: filter))
         }
         output.filterParams.send(params)
+        output.isAnyFilterOn.send(state.filterValues.values.contains(true))
     }
 
     private func currentValue(for filter: HomeMapStoreFilterControl) -> Bool {
