@@ -35,8 +35,8 @@ final class AppReviewPromptManagerTests: XCTestCase {
     func test_TH1741_TC1_RC값이없으면_요청하지않는다() async {
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
-        await manager.requestIfNeeded(trigger: .review)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
+        await manager.requestIfNeeded(trigger: .review, screen: .reviewBottomSheet)
 
         XCTAssertEqual(requestCount, 0)
         XCTAssertNil(preference.lastAppReviewRequestDate)
@@ -47,8 +47,8 @@ final class AppReviewPromptManagerTests: XCTestCase {
         remoteConfig.values = ["abtest_store_review_prompt": "control"]
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
-        await manager.requestIfNeeded(trigger: .review)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
+        await manager.requestIfNeeded(trigger: .review, screen: .reviewBottomSheet)
 
         XCTAssertEqual(requestCount, 0)
         XCTAssertTrue(logManager.sentEvents.isEmpty)
@@ -58,7 +58,7 @@ final class AppReviewPromptManagerTests: XCTestCase {
         remoteConfig.values = ["abtest_store_review_prompt": "test"]
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
 
         XCTAssertEqual(requestCount, 1)
         XCTAssertEqual(preference.lastAppReviewRequestDate, now)
@@ -69,7 +69,7 @@ final class AppReviewPromptManagerTests: XCTestCase {
         preference.lastAppReviewRequestDate = now.addingTimeInterval(-days(89))
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
 
         XCTAssertEqual(requestCount, 0)
         XCTAssertTrue(logManager.sentEvents.isEmpty)
@@ -79,8 +79,8 @@ final class AppReviewPromptManagerTests: XCTestCase {
         remoteConfig.values = ["abtest_store_review_prompt": "test"]
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
-        await manager.requestIfNeeded(trigger: .review)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
+        await manager.requestIfNeeded(trigger: .review, screen: .reviewBottomSheet)
 
         XCTAssertEqual(requestCount, 1)
     }
@@ -90,7 +90,7 @@ final class AppReviewPromptManagerTests: XCTestCase {
         preference.lastAppReviewRequestDate = now.addingTimeInterval(-days(90))
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
 
         XCTAssertEqual(requestCount, 1)
     }
@@ -103,7 +103,7 @@ final class AppReviewPromptManagerTests: XCTestCase {
         preference.lastAppReviewRequestDate = now.addingTimeInterval(-days(8))
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
 
         XCTAssertEqual(requestCount, 1)
     }
@@ -112,7 +112,7 @@ final class AppReviewPromptManagerTests: XCTestCase {
         remoteConfig.values = ["abtest_store_review_prompt": "test"]
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .review)
+        await manager.requestIfNeeded(trigger: .review, screen: .reviewBottomSheet)
 
         XCTAssertEqual(logManager.sentEvents.count, 1)
         let event = try XCTUnwrap(logManager.sentEvents.first)
@@ -125,10 +125,21 @@ final class AppReviewPromptManagerTests: XCTestCase {
         remoteConfig.values = ["abtest_store_review_prompt": "test"]
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
 
         let event = try XCTUnwrap(logManager.sentEvents.first)
         XCTAssertEqual(event.screen, .visitStore)
+        XCTAssertEqual(event.parameters["trigger"] as? String, "visit")
+    }
+
+    func test_TH1741_TC6_유도모달트리거로그는_가게상세화면과visit으로보낸다() async throws {
+        remoteConfig.values = ["abtest_store_review_prompt": "test"]
+        let manager = makeManager()
+
+        await manager.requestIfNeeded(trigger: .visit, screen: .storeDetail)
+
+        let event = try XCTUnwrap(logManager.sentEvents.first)
+        XCTAssertEqual(event.screen, .storeDetail)
         XCTAssertEqual(event.parameters["trigger"] as? String, "visit")
     }
 
@@ -137,7 +148,7 @@ final class AppReviewPromptManagerTests: XCTestCase {
         isForegroundSceneAvailable = false
         let manager = makeManager()
 
-        await manager.requestIfNeeded(trigger: .visit)
+        await manager.requestIfNeeded(trigger: .visit, screen: .visitStore)
 
         XCTAssertNil(preference.lastAppReviewRequestDate)
         XCTAssertTrue(logManager.sentEvents.isEmpty)

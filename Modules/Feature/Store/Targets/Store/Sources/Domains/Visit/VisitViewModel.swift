@@ -205,7 +205,7 @@ public final class VisitViewModel: BaseViewModel {
 extension VisitViewModel {
     private func requestAppReviewIfNeeded(visitType: VisitType) async {
         guard visitType == .exists else { return }
-        await dependency.appReviewPromptManager.requestIfNeeded(trigger: .visit)
+        await dependency.appReviewPromptManager.requestIfNeeded(trigger: .visit, screen: output.screenName)
     }
 
     private func sendClickVisitLog(type: VisitType) {

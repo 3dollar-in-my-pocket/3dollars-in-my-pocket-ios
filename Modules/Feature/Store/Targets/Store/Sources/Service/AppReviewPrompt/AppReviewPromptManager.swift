@@ -9,19 +9,10 @@ import Log
 enum AppReviewPromptTrigger: String {
     case visit
     case review
-
-    var screenName: ScreenName {
-        switch self {
-        case .visit:
-            return .visitStore
-        case .review:
-            return .reviewBottomSheet
-        }
-    }
 }
 
 protocol AppReviewPromptManagerProtocol {
-    func requestIfNeeded(trigger: AppReviewPromptTrigger) async
+    func requestIfNeeded(trigger: AppReviewPromptTrigger, screen: ScreenName) async
 }
 
 final class AppReviewPromptManager: AppReviewPromptManagerProtocol {
@@ -64,7 +55,7 @@ final class AppReviewPromptManager: AppReviewPromptManagerProtocol {
         self.dependency = dependency
     }
 
-    func requestIfNeeded(trigger: AppReviewPromptTrigger) async {
+    func requestIfNeeded(trigger: AppReviewPromptTrigger, screen: ScreenName) async {
         guard isTestGroup(), isIntervalElapsed() else { return }
 
         await dependency.waitForDismiss()
@@ -74,7 +65,7 @@ final class AppReviewPromptManager: AppReviewPromptManagerProtocol {
         guard didRequest else { return }
 
         dependency.preference.lastAppReviewRequestDate = dependency.now()
-        sendRequestLog(trigger: trigger)
+        sendRequestLog(trigger: trigger, screen: screen)
     }
 
     private func isTestGroup() -> Bool {
@@ -95,9 +86,9 @@ final class AppReviewPromptManager: AppReviewPromptManagerProtocol {
         return dependency.now() >= nextAvailableDate
     }
 
-    private func sendRequestLog(trigger: AppReviewPromptTrigger) {
+    private func sendRequestLog(trigger: AppReviewPromptTrigger, screen: ScreenName) {
         dependency.logManager.sendEvent(event: CustomEvent(
-            screen: trigger.screenName,
+            screen: screen,
             name: .appReviewRequest,
             extraParameters: [.trigger: trigger.rawValue]
         ))

@@ -270,7 +270,7 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
 extension ReviewBottomSheetViewModel {
     private func requestAppReviewIfNeeded(rating: Int) async {
         guard rating == Constant.appReviewPromptRating else { return }
-        await appReviewPromptManager.requestIfNeeded(trigger: .review)
+        await appReviewPromptManager.requestIfNeeded(trigger: .review, screen: output.screenName)
     }
 
     private func sendClickWriteReview() {
