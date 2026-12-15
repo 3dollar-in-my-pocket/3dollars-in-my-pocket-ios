@@ -41,6 +41,8 @@ private struct StubRemoteConfig: RemoteConfigProtocol {
 
     func fetchRemoteConfig() async { }
     func refreshRemoteConfig() { }
+    func stringValue(forKey key: String) -> String? { nil }
+    func intValue(forKey key: String) -> Int? { nil }
 }
 
 private struct StubSigninManager: SigninManagerProtocol {

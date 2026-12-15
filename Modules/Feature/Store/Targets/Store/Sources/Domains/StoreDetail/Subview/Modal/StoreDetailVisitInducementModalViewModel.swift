@@ -35,13 +35,16 @@ final class StoreDetailVisitInducementModalViewModel: BaseViewModel {
     struct Dependency {
         let visitRepository: VisitRepository
         let logManager: LogManagerProtocol
+        let appReviewPromptManager: AppReviewPromptManagerProtocol
 
         init(
             visitRepository: VisitRepository = VisitRepositoryImpl(),
-            logManager: LogManagerProtocol = LogManager.shared
+            logManager: LogManagerProtocol = LogManager.shared,
+            appReviewPromptManager: AppReviewPromptManagerProtocol = AppReviewPromptManager()
         ) {
             self.visitRepository = visitRepository
             self.logManager = logManager
+            self.appReviewPromptManager = appReviewPromptManager
         }
     }
 
@@ -94,6 +97,7 @@ final class StoreDetailVisitInducementModalViewModel: BaseViewModel {
             switch result {
             case .success:
                 output.onSuccessVisit.send(Strings.DisplayItemModal.thanksToast)
+                await requestAppReviewIfNeeded(visitType: type)
             case .failure(let error):
                 state.isInProgress = false
                 output.isInteractable.send(true)
@@ -104,6 +108,11 @@ final class StoreDetailVisitInducementModalViewModel: BaseViewModel {
 }
 
 extension StoreDetailVisitInducementModalViewModel {
+    private func requestAppReviewIfNeeded(visitType: VisitType) async {
+        guard visitType == .exists else { return }
+        await dependency.appReviewPromptManager.requestIfNeeded(trigger: .visit, screen: .storeDetail)
+    }
+
     private func sendImpressionLog() {
         dependency.logManager.sendEvent(event: ImpressionEvent(
             screen: .storeDetail,
