@@ -236,7 +236,7 @@ final class ReviewBottomSheetViewModelTests: XCTestCase {
         XCTAssertEqual(image.height, 300)
     }
 
-    func test_TH1741_TC3_새리뷰를5점으로작성하면_리뷰트리거로평점요청을한번부른다() throws {
+    func test_TH1741_TC3_새리뷰를5점으로작성하면_리뷰트리거로평점요청을한번부른다() async throws {
         let repository = MockStoreRepository()
         repository.writeReviewResult = .success(try FixtureLoader.decode(StoreReviewWithWriterResponse.self, from: "StoreReviewWithWriter"))
         let appReviewPromptManager = MockAppReviewPromptManager()
@@ -248,11 +248,11 @@ final class ReviewBottomSheetViewModelTests: XCTestCase {
 
         viewModel.input.didTapWrite.send(())
 
-        wait(for: [requested], timeout: 2)
+        await fulfillment(of: [requested], timeout: 2)
         XCTAssertEqual(appReviewPromptManager.requestedTriggers, [.review])
     }
 
-    func test_TH1741_TC3_새리뷰를4점으로작성하면_평점요청을부르지않는다() throws {
+    func test_TH1741_TC3_새리뷰를4점으로작성하면_평점요청을부르지않는다() async throws {
         let repository = MockStoreRepository()
         repository.writeReviewResult = .success(try FixtureLoader.decode(StoreReviewWithWriterResponse.self, from: "StoreReviewWithWriter"))
         let appReviewPromptManager = MockAppReviewPromptManager()
@@ -260,13 +260,16 @@ final class ReviewBottomSheetViewModelTests: XCTestCase {
         viewModel.input.didTapRating.send(4)
         viewModel.input.inputReview.send("맛있어요")
 
+        let dismissed = expectDismiss(viewModel)
+
         viewModel.input.didTapWrite.send(())
 
-        waitForDismissAndSettle(viewModel)
+        await fulfillment(of: [dismissed], timeout: 2)
+        try await Task.sleep(for: .milliseconds(200))
         XCTAssertTrue(appReviewPromptManager.requestedTriggers.isEmpty)
     }
 
-    func test_TH1741_TC3_리뷰를5점으로수정하면_평점요청을부르지않는다() throws {
+    func test_TH1741_TC3_리뷰를5점으로수정하면_평점요청을부르지않는다() async throws {
         let review = try makeReviewWithImages()
         let repository = MockStoreRepository()
         repository.editReviewResult = .success(
@@ -276,21 +279,21 @@ final class ReviewBottomSheetViewModelTests: XCTestCase {
         let viewModel = try makeViewModel(repository: repository, review: review, appReviewPromptManager: appReviewPromptManager)
         viewModel.input.didTapRating.send(5)
 
+        let dismissed = expectDismiss(viewModel)
+
         viewModel.input.didTapWrite.send(())
 
-        waitForDismissAndSettle(viewModel)
+        await fulfillment(of: [dismissed], timeout: 2)
+        try await Task.sleep(for: .milliseconds(200))
         XCTAssertTrue(appReviewPromptManager.requestedTriggers.isEmpty)
     }
 
-    private func waitForDismissAndSettle(_ viewModel: ReviewBottomSheetViewModel) {
+    private func expectDismiss(_ viewModel: ReviewBottomSheetViewModel) -> XCTestExpectation {
         let dismissed = expectation(description: "dismiss")
         viewModel.output.route.sink {
             if case .dismiss = $0 { dismissed.fulfill() }
         }.store(in: &cancellables)
-        wait(for: [dismissed], timeout: 2)
-        let settled = expectation(description: "settle")
-        settled.isInverted = true
-        wait(for: [settled], timeout: 0.2)
+        return dismissed
     }
 
     private func makeJpegData(width: Int, height: Int) -> Data {

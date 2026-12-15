@@ -55,7 +55,7 @@ final class VisitViewModelTests: XCTestCase {
         XCTAssertEqual(distances, [0])
     }
 
-    func test_TH1741_TC2_가게있어요로방문인증에성공하면_방문트리거로평점요청을한번부른다() throws {
+    func test_TH1741_TC2_가게있어요로방문인증에성공하면_방문트리거로평점요청을한번부른다() async throws {
         let visitRepository = MockVisitRepository()
         visitRepository.visitStoreResult = .success(nil)
         let appReviewPromptManager = MockAppReviewPromptManager()
@@ -65,23 +65,26 @@ final class VisitViewModelTests: XCTestCase {
 
         viewModel.input.didTapVisit.send(.exists)
 
-        wait(for: [requested], timeout: 1)
+        await fulfillment(of: [requested], timeout: 2)
         XCTAssertEqual(appReviewPromptManager.requestedTriggers, [.visit])
     }
 
-    func test_TH1741_TC2_가게없어요로방문인증에성공하면_평점요청을부르지않는다() throws {
+    func test_TH1741_TC2_가게없어요로방문인증에성공하면_평점요청을부르지않는다() async throws {
         let visitRepository = MockVisitRepository()
         visitRepository.visitStoreResult = .success(nil)
         let appReviewPromptManager = MockAppReviewPromptManager()
         let viewModel = try makeViewModel(visitRepository: visitRepository, appReviewPromptManager: appReviewPromptManager)
 
+        let dismissed = expectDismiss(viewModel)
+
         viewModel.input.didTapVisit.send(.notExists)
 
-        waitForDismissAndSettle(viewModel)
+        await fulfillment(of: [dismissed], timeout: 2)
+        try await Task.sleep(for: .milliseconds(200))
         XCTAssertTrue(appReviewPromptManager.requestedTriggers.isEmpty)
     }
 
-    func test_TH1741_TC2_방문인증에실패하면_평점요청을부르지않는다() throws {
+    func test_TH1741_TC2_방문인증에실패하면_평점요청을부르지않는다() async throws {
         let visitRepository = MockVisitRepository()
         visitRepository.visitStoreResult = .failure(NSError(domain: "Visit", code: -1))
         let appReviewPromptManager = MockAppReviewPromptManager()
@@ -95,21 +98,18 @@ final class VisitViewModelTests: XCTestCase {
 
         viewModel.input.didTapVisit.send(.exists)
 
-        wait(for: [errorReceived], timeout: 1)
+        await fulfillment(of: [errorReceived], timeout: 2)
         XCTAssertTrue(appReviewPromptManager.requestedTriggers.isEmpty)
     }
 
-    private func waitForDismissAndSettle(_ viewModel: VisitViewModel) {
+    private func expectDismiss(_ viewModel: VisitViewModel) -> XCTestExpectation {
         let dismissed = expectation(description: "dismiss")
         viewModel.output.route
             .sink { route in
                 if case .dismiss = route { dismissed.fulfill() }
             }
             .store(in: &cancellables)
-        wait(for: [dismissed], timeout: 1)
-        let settled = expectation(description: "settle")
-        settled.isInverted = true
-        wait(for: [settled], timeout: 0.2)
+        return dismissed
     }
 
     private func makeViewModel(
