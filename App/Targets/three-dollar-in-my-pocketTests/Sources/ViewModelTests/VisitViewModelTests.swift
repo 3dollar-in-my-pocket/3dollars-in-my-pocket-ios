@@ -55,7 +55,68 @@ final class VisitViewModelTests: XCTestCase {
         XCTAssertEqual(distances, [0])
     }
 
-    private func makeViewModel(locationManager: LocationManagerProtocol) throws -> VisitViewModel {
+    func test_TH1741_TC2_가게있어요로방문인증에성공하면_방문트리거로평점요청을한번부른다() throws {
+        let visitRepository = MockVisitRepository()
+        visitRepository.visitStoreResult = .success(nil)
+        let appReviewPromptManager = MockAppReviewPromptManager()
+        let requested = expectation(description: "평점 요청")
+        appReviewPromptManager.onRequest = { _ in requested.fulfill() }
+        let viewModel = try makeViewModel(visitRepository: visitRepository, appReviewPromptManager: appReviewPromptManager)
+
+        viewModel.input.didTapVisit.send(.exists)
+
+        wait(for: [requested], timeout: 1)
+        XCTAssertEqual(appReviewPromptManager.requestedTriggers, [.visit])
+    }
+
+    func test_TH1741_TC2_가게없어요로방문인증에성공하면_평점요청을부르지않는다() throws {
+        let visitRepository = MockVisitRepository()
+        visitRepository.visitStoreResult = .success(nil)
+        let appReviewPromptManager = MockAppReviewPromptManager()
+        let viewModel = try makeViewModel(visitRepository: visitRepository, appReviewPromptManager: appReviewPromptManager)
+
+        viewModel.input.didTapVisit.send(.notExists)
+
+        waitForDismissAndSettle(viewModel)
+        XCTAssertTrue(appReviewPromptManager.requestedTriggers.isEmpty)
+    }
+
+    func test_TH1741_TC2_방문인증에실패하면_평점요청을부르지않는다() throws {
+        let visitRepository = MockVisitRepository()
+        visitRepository.visitStoreResult = .failure(NSError(domain: "Visit", code: -1))
+        let appReviewPromptManager = MockAppReviewPromptManager()
+        let viewModel = try makeViewModel(visitRepository: visitRepository, appReviewPromptManager: appReviewPromptManager)
+        let errorReceived = expectation(description: "에러")
+        viewModel.output.route
+            .sink { route in
+                if case .showErrorAlert = route { errorReceived.fulfill() }
+            }
+            .store(in: &cancellables)
+
+        viewModel.input.didTapVisit.send(.exists)
+
+        wait(for: [errorReceived], timeout: 1)
+        XCTAssertTrue(appReviewPromptManager.requestedTriggers.isEmpty)
+    }
+
+    private func waitForDismissAndSettle(_ viewModel: VisitViewModel) {
+        let dismissed = expectation(description: "dismiss")
+        viewModel.output.route
+            .sink { route in
+                if case .dismiss = route { dismissed.fulfill() }
+            }
+            .store(in: &cancellables)
+        wait(for: [dismissed], timeout: 1)
+        let settled = expectation(description: "settle")
+        settled.isInverted = true
+        wait(for: [settled], timeout: 0.2)
+    }
+
+    private func makeViewModel(
+        locationManager: LocationManagerProtocol = PendingLocationManager(),
+        visitRepository: MockVisitRepository = MockVisitRepository(),
+        appReviewPromptManager: MockAppReviewPromptManager = MockAppReviewPromptManager()
+    ) throws -> VisitViewModel {
         let storeRepository = MockStoreRepository()
         storeRepository.fetchStoreResult = .success(try makeStore(latitude: 37.5, longitude: 127.0))
         return VisitViewModel(
@@ -63,8 +124,9 @@ final class VisitViewModelTests: XCTestCase {
             dependency: .init(
                 locationManager: locationManager,
                 storeRepository: storeRepository,
-                visitRepository: MockVisitRepository(),
-                logManager: MockLogManager()
+                visitRepository: visitRepository,
+                logManager: MockLogManager(),
+                appReviewPromptManager: appReviewPromptManager
             )
         )
     }
