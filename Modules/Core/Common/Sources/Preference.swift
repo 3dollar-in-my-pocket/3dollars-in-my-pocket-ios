@@ -152,6 +152,15 @@ public final class Preference {
         }
     }
     
+    public var lastAppReviewRequestDate: Date? {
+        get {
+            return instance.object(forKey: "KEY_LAST_APP_REVIEW_REQUEST_DATE") as? Date
+        }
+        set {
+            instance.set(newValue, forKey: "KEY_LAST_APP_REVIEW_REQUEST_DATE")
+        }
+    }
+
     public var isShowStoreIdDebugView: Bool {
         get {
             return instance.bool(forKey: "KEY_DEBUG_SHOW_STORE_ID")

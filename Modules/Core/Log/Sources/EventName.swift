@@ -81,4 +81,6 @@ public enum EventName: String, Sendable {
     case clickShareBookmark = "click_share_bookmark"
 
     case editStoreComplete = "edit_store_complete"
+
+    case appReviewRequest = "app_review_request"
 }

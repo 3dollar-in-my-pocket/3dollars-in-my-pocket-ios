@@ -43,4 +43,5 @@ public extension ParameterName {
     static let flow = ParameterName(rawValue: "flow")
     static let recognizedMenuCount = ParameterName(rawValue: "recognized_menu_count")
     static let finalMenuCount = ParameterName(rawValue: "final_menu_count")
+    static let trigger = ParameterName(rawValue: "trigger")
 }
