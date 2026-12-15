@@ -11,6 +11,7 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
     enum Constant {
         static let maxPhotoCount = 10
         static let defaultImageLength = 500
+        static let appReviewPromptRating = 5
     }
     
     struct Input {
@@ -65,6 +66,7 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
     private let storeService: StoreRepository
     private let commonRepository: CommonRepository
     private let logManager: LogManagerProtocol
+    private let appReviewPromptManager: AppReviewPromptManagerProtocol
     private let config: Config
     private var state: State
     
@@ -72,12 +74,14 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
         config: Config,
         storeService: StoreRepository = StoreRepositoryImpl(),
         logManager: LogManagerProtocol = LogManager.shared,
-        commonRepository: CommonRepository = CommonRepositoryImpl()
+        commonRepository: CommonRepository = CommonRepositoryImpl(),
+        appReviewPromptManager: AppReviewPromptManagerProtocol = AppReviewPromptManager()
     ) {
         self.config = config
         self.storeService = storeService
         self.logManager = logManager
         self.commonRepository = commonRepository
+        self.appReviewPromptManager = appReviewPromptManager
         
         let isEnableWriteButton = (config.review?.contents != nil) && (config.review?.rating != nil)
         self.output = Output(
@@ -205,6 +209,7 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
                 let storeDetailReview = StoreDetailReview(response: response)
                 output.onSuccessWriteReview.send(storeDetailReview)
                 output.route.send(.dismiss)
+                await requestAppReviewIfNeeded(rating: rating)
                 
             case .failure(let error):
                 output.errorAlert.send(error)
@@ -263,6 +268,11 @@ final class ReviewBottomSheetViewModel: BaseViewModel {
 }
 
 extension ReviewBottomSheetViewModel {
+    private func requestAppReviewIfNeeded(rating: Int) async {
+        guard rating == Constant.appReviewPromptRating else { return }
+        await appReviewPromptManager.requestIfNeeded(trigger: .review)
+    }
+
     private func sendClickWriteReview() {
         guard let rating = state.rating else { return }
         

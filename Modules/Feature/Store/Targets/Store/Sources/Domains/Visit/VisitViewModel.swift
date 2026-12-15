@@ -55,6 +55,7 @@ public final class VisitViewModel: BaseViewModel {
         let storeRepository: StoreRepository
         let visitRepository: VisitRepository
         let logManager: LogManagerProtocol
+        let appReviewPromptManager: AppReviewPromptManagerProtocol
         
         public init(
             locationManager: LocationManagerProtocol = LocationManager.shared,
@@ -62,10 +63,27 @@ public final class VisitViewModel: BaseViewModel {
             visitRepository: VisitRepository = VisitRepositoryImpl(),
             logManager: LogManagerProtocol = LogManager.shared
         ) {
+            self.init(
+                locationManager: locationManager,
+                storeRepository: storeRepository,
+                visitRepository: visitRepository,
+                logManager: logManager,
+                appReviewPromptManager: AppReviewPromptManager()
+            )
+        }
+
+        init(
+            locationManager: LocationManagerProtocol,
+            storeRepository: StoreRepository,
+            visitRepository: VisitRepository,
+            logManager: LogManagerProtocol,
+            appReviewPromptManager: AppReviewPromptManagerProtocol
+        ) {
             self.locationManager = locationManager
             self.storeRepository = storeRepository
             self.visitRepository = visitRepository
             self.logManager = logManager
+            self.appReviewPromptManager = appReviewPromptManager
         }
     }
     
@@ -176,6 +194,7 @@ public final class VisitViewModel: BaseViewModel {
                 output.onSuccessVisit.send(())
                 output.toast.send(Strings.Visit.resultMessage)
                 output.route.send(.dismiss)
+                await requestAppReviewIfNeeded(visitType: type)
             case .failure(let error):
                 output.route.send(.showErrorAlert(error))
             }
@@ -184,6 +203,11 @@ public final class VisitViewModel: BaseViewModel {
 }
 
 extension VisitViewModel {
+    private func requestAppReviewIfNeeded(visitType: VisitType) async {
+        guard visitType == .exists else { return }
+        await dependency.appReviewPromptManager.requestIfNeeded(trigger: .visit)
+    }
+
     private func sendClickVisitLog(type: VisitType) {
         let objectId: LogObjectId
 
