@@ -88,6 +88,32 @@ public final class RemoteConfigService: RemoteConfigProtocol {
         }
     }
 
+    public func stringValue(forKey key: String) -> String? {
+        #if DEBUG
+        if let override = UserDefaults.standard.string(forKey: debugOverrideKey(key)) {
+            return override
+        }
+        #endif
+
+        guard let remoteConfig else { return nil }
+        let configValue = remoteConfig.configValue(forKey: key)
+        guard configValue.source != .static else { return nil }
+
+        let value = configValue.stringValue
+        return value.isEmpty ? nil : value
+    }
+
+    public func intValue(forKey key: String) -> Int? {
+        guard let value = stringValue(forKey: key) else { return nil }
+        return Int(value)
+    }
+
+    #if DEBUG
+    private func debugOverrideKey(_ key: String) -> String {
+        return "debug_remote_config_\(key)"
+    }
+    #endif
+
     @MainActor
     private func updateExperimentContext() {
         _experimentContext = createExperimentContextString()

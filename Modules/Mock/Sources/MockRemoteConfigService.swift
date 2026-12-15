@@ -10,4 +10,12 @@ final class MockRemoteConfigService: RemoteConfigProtocol {
     func fetchRemoteConfig() async { }
 
     func refreshRemoteConfig() { }
+
+    func stringValue(forKey key: String) -> String? {
+        return nil
+    }
+
+    func intValue(forKey key: String) -> Int? {
+        return nil
+    }
 }
