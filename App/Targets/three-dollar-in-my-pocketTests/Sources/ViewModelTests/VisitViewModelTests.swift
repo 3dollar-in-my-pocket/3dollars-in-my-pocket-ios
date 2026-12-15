@@ -29,6 +29,10 @@ final class VisitViewModelTests: XCTestCase {
         viewModel.input.viewWillAppear.send(())
 
         wait(for: [loadingFinished], timeout: 1)
+        let locationRequested = expectation(description: "위치 요청")
+        waitUntilPending(locationManager, fulfill: locationRequested)
+        wait(for: [locationRequested], timeout: 1)
+
         XCTAssertEqual(loadingStates, [true, false])
         XCTAssertEqual(locationManager.pendingCount, 1)
     }
