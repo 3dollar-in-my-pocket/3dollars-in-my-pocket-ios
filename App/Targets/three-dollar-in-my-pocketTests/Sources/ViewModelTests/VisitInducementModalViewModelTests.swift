@@ -5,7 +5,7 @@ import Log
 import Model
 @testable import Store
 
-final class StoreDetailVisitInducementModalViewModelTests: XCTestCase {
+final class VisitInducementModalViewModelTests: XCTestCase {
     private var cancellables = Set<AnyCancellable>()
 
     override func tearDown() {
