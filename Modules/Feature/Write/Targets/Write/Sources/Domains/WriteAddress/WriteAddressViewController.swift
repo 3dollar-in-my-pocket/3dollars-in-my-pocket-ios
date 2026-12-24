@@ -13,7 +13,7 @@ import CombineCocoa
 public final class WriteAddressViewController: BaseViewController {
     private let mapView: NMFMapView = {
         let mapView = NMFMapView()
-        mapView.positionMode = .direction
+        mapView.positionMode = .normal
         mapView.zoomLevel = 17
         return mapView
     }()
@@ -222,9 +222,10 @@ public final class WriteAddressViewController: BaseViewController {
             .store(in: &cancellables)
                 
         viewModel.output.cameraPosition
+            .dropFirst()
             .main
             .sink { [weak self] location in
-                self?.moveCamera(location: location)
+                self?.moveCamera(location: location, animation: .easeIn)
             }
             .store(in: &cancellables)
         
@@ -245,15 +246,17 @@ public final class WriteAddressViewController: BaseViewController {
     
     private func setupMap() {
         mapView.addCameraDelegate(delegate: self)
+        view.layoutIfNeeded()
+        moveCamera(location: viewModel.output.cameraPosition.value, animation: .none)
     }
     
-    private func moveCamera(location: CLLocation) {
+    private func moveCamera(location: CLLocation, animation: NMFCameraUpdateAnimation) {
         let camera = NMFCameraUpdate(scrollTo: NMGLatLng(
             lat: location.coordinate.latitude,
             lng: location.coordinate.longitude
         ))
         
-        camera.animation = .easeIn
+        camera.animation = animation
         mapView.moveCamera(camera)
     }
 }
