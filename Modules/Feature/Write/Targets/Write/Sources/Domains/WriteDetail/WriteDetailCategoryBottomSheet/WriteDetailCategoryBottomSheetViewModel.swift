@@ -6,8 +6,29 @@ import Model
 import Networking
 
 extension WriteDetailCategoryBottomSheetViewModel {
-    enum Constants {
-        static let maximumSelectedCategoryCount = 10
+    enum SelectionPolicy {
+        case limited(maximumCount: Int)
+        case any
+
+        static let storeCategory = SelectionPolicy.limited(maximumCount: 10)
+
+        var maximumCount: Int? {
+            switch self {
+            case .limited(let maximumCount):
+                return maximumCount
+            case .any:
+                return nil
+            }
+        }
+
+        var allowsEmpty: Bool {
+            maximumCount == nil
+        }
+
+        func allowsAdding(to selectedCount: Int) -> Bool {
+            guard let maximumCount else { return true }
+            return selectedCount < maximumCount
+        }
     }
     
     struct Input {
@@ -21,6 +42,7 @@ extension WriteDetailCategoryBottomSheetViewModel {
         let setErrorCountState = CurrentValueSubject<Bool, Never>(false)
         let finishEditCategory = PassthroughSubject<[StoreFoodCategoryResponse], Never>()
         let route = PassthroughSubject<Route, Never>()
+        let selectionPolicy: SelectionPolicy
     }
     
     enum Route {
@@ -32,6 +54,7 @@ extension WriteDetailCategoryBottomSheetViewModel {
     struct Config {
         let categories: [StoreFoodCategoryResponse]
         let selectedCategories: [StoreFoodCategoryResponse]
+        var selectionPolicy: SelectionPolicy = .storeCategory
     }
     
     private struct State {
@@ -52,7 +75,9 @@ final class WriteDetailCategoryBottomSheetViewModel: BaseViewModel {
         )
         self.output = Output(
             datasource: .init(datasource),
-            selectedCategoryCount: .init(config.selectedCategories.count))
+            selectedCategoryCount: .init(config.selectedCategories.count),
+            selectionPolicy: config.selectionPolicy
+        )
         self.state = State(
             categories: config.categories,
             selectedCategories: config.selectedCategories
@@ -69,7 +94,7 @@ final class WriteDetailCategoryBottomSheetViewModel: BaseViewModel {
                 if state.selectedCategories.contains(where: { $0.categoryId == category.categoryId }) {
                     state.selectedCategories.removeAll { $0.categoryId == category.categoryId }
                 } else {
-                    if state.selectedCategories.count < Constants.maximumSelectedCategoryCount {
+                    if output.selectionPolicy.allowsAdding(to: state.selectedCategories.count) {
                         state.selectedCategories.append(category)
                     }
                 }
@@ -110,7 +135,7 @@ final class WriteDetailCategoryBottomSheetViewModel: BaseViewModel {
     }
     
     private func validateAndComplete() {
-        guard state.selectedCategories.isNotEmpty else {
+        guard state.selectedCategories.isNotEmpty || output.selectionPolicy.allowsEmpty else {
             output.route.send(.toast(Strings.WriteDetailCategoryBottomSheet.Toast.needCategory))
             output.setErrorCountState.send(true)
             return

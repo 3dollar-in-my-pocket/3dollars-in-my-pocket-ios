@@ -23,7 +23,8 @@ extension WriteAddressViewModel {
     }
     
     struct Output {
-        let screenName: ScreenName = .writeAddress
+        let screenName: ScreenName
+        let purpose: WriteAddressPurpose
         let cameraPosition: CurrentValueSubject<CLLocation, Never>
         let address: CurrentValueSubject<String, Never>
         let finishWriteAddress = PassthroughSubject<(address: String, location: CLLocation), Never>()
@@ -83,6 +84,8 @@ public final class WriteAddressViewModel: BaseViewModel, WriteAddressViewModelIn
         )
         
         self.output = Output(
+            screenName: config.purpose == .writeStore ? .writeAddress : .empty,
+            purpose: config.purpose,
             cameraPosition: .init(config.location),
             address: .init(config.address)
         )
@@ -201,8 +204,13 @@ public final class WriteAddressViewModel: BaseViewModel, WriteAddressViewModelIn
 }
 
 extension WriteAddressViewModel {
+    private func sendEvent(_ event: ClickEvent) {
+        guard output.purpose == .writeStore else { return }
+        dependency.logManager.sendEvent(event: event)
+    }
+
     private func sendClickCurrentLocationLog() {
-        dependency.logManager.sendEvent(event: ClickEvent(
+        sendEvent(ClickEvent(
             screen: output.screenName,
             objectType: .button,
             objectId: .currentLocation
@@ -210,7 +218,7 @@ extension WriteAddressViewModel {
     }
 
     private func sendClickSetAddressLog(address: String) {
-        dependency.logManager.sendEvent(event: ClickEvent(
+        sendEvent(ClickEvent(
             screen: output.screenName,
             objectType: .button,
             objectId: .setAddress,

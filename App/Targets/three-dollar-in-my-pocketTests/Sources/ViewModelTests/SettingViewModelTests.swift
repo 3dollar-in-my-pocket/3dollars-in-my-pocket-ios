@@ -38,6 +38,28 @@ final class SettingViewModelTests: XCTestCase {
         XCTAssertEqual(input.dictionary as NSDictionary?, ["enableActivitiesPush": true, "marketingConsent": "APPROVE"])
     }
 
+    func test_TH1781_TC19_설정의관심지역알림을누르면_목록으로이동한다() throws {
+        let viewModel = SettingViewModel(userRepository: try makeRepository())
+        var cellTypes: [SettingCellType] = []
+        viewModel.output.cellTypes.sink { cellTypes = $0 }.store(in: &cancellables)
+        loadUser(of: viewModel)
+        var routedToList = false
+        viewModel.output.route
+            .sink { route in
+                if case .pushInterestAreaList = route { routedToList = true }
+            }
+            .store(in: &cancellables)
+        let hasInterestArea = cellTypes.contains { cellType in
+            if case .interestArea = cellType { return true }
+            return false
+        }
+
+        viewModel.input.didTapCell.send(.interestArea)
+
+        XCTAssertTrue(hasInterestArea)
+        XCTAssertTrue(routedToList)
+    }
+
     private func makeRepository() throws -> MockUserRepository {
         let repository = MockUserRepository()
         repository.fetchUserResult = .success(try FixtureLoader.decode(UserDetailResponse.self, from: "MyUser"))

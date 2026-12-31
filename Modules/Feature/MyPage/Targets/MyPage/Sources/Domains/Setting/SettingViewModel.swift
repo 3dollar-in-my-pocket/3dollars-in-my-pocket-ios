@@ -38,6 +38,7 @@ public final class SettingViewModel: BaseViewModel {
         case goToSignin
         case marketingWarning
         case pushAccountInfo
+        case pushInterestAreaList
         case openURL(String)
         case showErrorAlert(Error)
     }
@@ -92,6 +93,8 @@ public final class SettingViewModel: BaseViewModel {
                 switch cellType {
                 case .account, .activityNotification, .marketingNotification, .signout:
                     break
+                case .interestArea:
+                    owner.output.route.send(.pushInterestAreaList)
                 case .accountInfo:
                     owner.output.route.send(.pushAccountInfo)
                 case .qna:
@@ -162,6 +165,7 @@ public final class SettingViewModel: BaseViewModel {
             .account(name: user.name, socialType: socialType),
             .activityNotification(isOn: user.settings.enableActivitiesPush),
             .marketingNotification(isOn: isEnableMarketingConsent),
+            .interestArea,
             .accountInfo,
             .qna,
             .agreement,

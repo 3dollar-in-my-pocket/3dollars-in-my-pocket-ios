@@ -12,6 +12,8 @@
 "write_address.button" = "현위치로 가게 제보";
 "write_address.boss_description" = "👩‍🍳 혹시 제보할 가게의 사장님이라면?";
 "write_address.boss_button" = "더 편하게 가게 관리하기";
+"write_address.select_location.title" = "위치 바꾸기";
+"write_address.select_location.button" = "이 위치로 설정";
 
 // 가게 제보 취소 모달
 "write_close_modal.title" = "다음에 할까요?";
@@ -135,6 +137,10 @@
 // WriteDetailCategoryBottomSheet
 "write_detail_category_bottom_sheet.title" = "추가할 카테고리를 선택해 주세요";
 "write_detail_category_bottom_sheet.edit" = "수정 완료";
+"write_detail_category_bottom_sheet.selection.title" = "간식을 선택해 주세요";
+"write_detail_category_bottom_sheet.selection.button" = "선택 완료";
+"write_detail_category_bottom_sheet.selection.all" = "모든 간식";
+"write_detail_category_bottom_sheet.selection.count" = "%d개 선택";
 "write_detail_category_bottom_sheet.toast.need_category" = "1개 이상의 음식 카테고리를 선택해주세요";
 
 // WriteDetailMenu

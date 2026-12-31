@@ -6,6 +6,7 @@ enum SettingCellType {
     case account(name: String, socialType: SocialType)
     case activityNotification(isOn: Bool)
     case marketingNotification(isOn: Bool)
+    case interestArea
     case accountInfo
     case qna
     case agreement
@@ -21,6 +22,8 @@ enum SettingCellType {
             return Strings.Setting.ActivityNotification.title
         case .marketingNotification:
             return Strings.Setting.MarketingNotification.title
+        case .interestArea:
+            return Strings.Setting.interestArea
         case .accountInfo:
             return Strings.Setting.accountInfo
         case .qna:
@@ -44,6 +47,8 @@ enum SettingCellType {
             return Strings.Setting.ActivityNotification.description
         case .marketingNotification:
             return Strings.Setting.MarketingNotification.description
+        case .interestArea:
+            return nil
         case .accountInfo:
             return nil
         case .qna:

@@ -1,0 +1,142 @@
+{
+  "cards": [
+    {
+      "type": "EMPTY_CARD",
+      "cardId": "EMPTY:1",
+      "impressionLog": {
+        "eventType": "IMPRESSION",
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "empty",
+        "extraParameters": {}
+      }
+    },
+    {
+      "type": "ACTION_CARD",
+      "cardId": "NEW_STORE_ALERT",
+      "image": {
+        "url": "https://storage.threedollars.co.kr/home-list/bell.png",
+        "style": {
+          "width": 24,
+          "height": 24,
+          "dimmed": false,
+          "alpha": 1
+        }
+      },
+      "title": {
+        "text": "이 근처에 새 가게가 생기면",
+        "isHtml": true,
+        "fontColor": "#0F0F0F"
+      },
+      "description": {
+        "text": "가장 먼저 알려 드릴게요",
+        "isHtml": true,
+        "fontColor": "#787878"
+      },
+      "button": {
+        "text": {
+          "text": "알림 받기",
+          "isHtml": true,
+          "fontColor": "#FFFFFF"
+        },
+        "customAction": {
+          "actionType": "HOME_LIST_SECTION_OPEN_INTEREST_AREA_ALERT",
+          "extraParams": {}
+        },
+        "clickLog": {
+          "eventType": "CLICK",
+          "screenName": "home",
+          "objectType": "button",
+          "objectId": "new_store_alert",
+          "extraParameters": {
+            "tabId": "DEFAULT",
+            "position": "2"
+          }
+        },
+        "style": {
+          "backgroundColor": "#FF8181"
+        }
+      },
+      "style": {
+        "backgroundColor": "#FFEFEF"
+      },
+      "impressionLog": {
+        "eventType": "IMPRESSION",
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "new_store_alert",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "2"
+        }
+      }
+    },
+    {
+      "type": "FUTURE_CARD",
+      "cardId": "FUTURE"
+    },
+    {
+      "type": "ACTION_CARD",
+      "cardId": "STORE_REPORT",
+      "image": {
+        "url": "https://storage.threedollars.co.kr/home-list/report.png",
+        "style": {
+          "width": 24,
+          "height": 24,
+          "dimmed": false,
+          "alpha": 1
+        }
+      },
+      "title": {
+        "text": "찾는 가게가 없나요?",
+        "isHtml": true,
+        "fontColor": "#0F0F0F"
+      },
+      "description": {
+        "text": "지도에 올려 이웃에게 알려주세요",
+        "isHtml": true,
+        "fontColor": "#787878"
+      },
+      "button": {
+        "text": {
+          "text": "제보하기",
+          "isHtml": true,
+          "fontColor": "#FFFFFF"
+        },
+        "customAction": {
+          "actionType": "HOME_LIST_SECTION_OPEN_STORE_CREATE",
+          "extraParams": {}
+        },
+        "clickLog": {
+          "eventType": "CLICK",
+          "screenName": "home",
+          "objectType": "button",
+          "objectId": "store_report",
+          "extraParameters": {
+            "tabId": "DEFAULT",
+            "position": "3"
+          }
+        },
+        "style": {
+          "backgroundColor": "#2E2E2E"
+        }
+      },
+      "style": {
+        "backgroundColor": "#F4F4F4"
+      },
+      "impressionLog": {
+        "eventType": "IMPRESSION",
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "store_report",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "3"
+        }
+      }
+    }
+  ],
+  "cursor": {
+    "hasMore": false
+  }
+}

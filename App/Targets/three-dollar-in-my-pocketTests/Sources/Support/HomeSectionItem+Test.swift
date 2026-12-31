@@ -15,7 +15,14 @@ extension HomeSectionItem {
             return .adCard
         case .emptyCard:
             return .emptyCard
+        case .actionCard:
+            return .actionCard
         }
+    }
+
+    var testActionCard: HomeListActionCardResponse? {
+        guard case .actionCard(let card) = self else { return nil }
+        return card
     }
 
     var testAdmobCard: HomeListAdmobCardResponse? {

@@ -60,7 +60,7 @@ open class BaseViewController: UIViewController {
                 )
                 
             case .errorContainer(let container):
-                if container.resultCode == "UA000" {
+                if container.resultCode == "UA000" || container.error == "unauthorized" {
                     AlertUtils.showWithAction(
                         viewController: self,
                         message: "세션이 만료되었습니다.\n다시 로그인해주세요.") {

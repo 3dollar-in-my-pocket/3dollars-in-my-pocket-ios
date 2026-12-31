@@ -5,6 +5,9 @@ let name = "MyPage"
 
 let project = Project.makeFeatureModule(
     name: name,
+    package: [
+        .naverMap
+    ],
     dependencies: [
         .Core.networking,
         .Core.common,
@@ -17,7 +20,10 @@ let project = Project.makeFeatureModule(
         .Interface.storeInterface,
         .Interface.membershipInterface,
         .Interface.communityInterface,
+        .Interface.writeInterface,
         .SPM.snapKit,
+        .SPM.panModal,
+        .Package.naverMap,
         .Package.deviceKit
     ],
     includeInterface: true,

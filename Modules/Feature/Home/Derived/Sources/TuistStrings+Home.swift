@@ -85,6 +85,8 @@ public enum HomeStrings: Sendable {
       public static let addFavorite = HomeStrings.tr("Localization", "home_list.toast.add_favorite")
       /// 즐겨찾기가 삭제되었습니다!
       public static let removeFavorite = HomeStrings.tr("Localization", "home_list.toast.remove_favorite")
+      /// 이 근처에 새 가게가 생기면 알려드릴게요
+      public static let saveInterestArea = HomeStrings.tr("Localization", "home_list.toast.save_interest_area")
     }
   }
 

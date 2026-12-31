@@ -97,6 +97,8 @@ public final class SettingViewController: BaseViewController {
             presentMarketingAlert()
         case .pushAccountInfo:
             pushAccountInfo()
+        case .pushInterestAreaList:
+            navigationController?.pushViewController(InterestAreaListViewController(), animated: true)
         case .showErrorAlert(let error):
             showErrorAlert(error: error)
         case .openURL(let urlString):
@@ -216,7 +218,7 @@ extension SettingViewController: UICollectionViewDataSource {
                 .subscribe(viewModel.input.toggleNotification)
                 .store(in: &cell.cancellables)
             return cell
-        case .accountInfo, .qna, .agreement, .teamInfo:
+        case .interestArea, .accountInfo, .qna, .agreement, .teamInfo:
             let cell: SettingMenuCell = collectionView.dequeueReusableCell(indexPath: indexPath)
             
             cell.bind(cellType: cellType)
@@ -254,7 +256,7 @@ extension SettingViewController: UICollectionViewDelegateFlowLayout {
             return CGSize(width: collectionView.bounds.width, height: SettingAccountCell.Layout.height)
         case .activityNotification, .marketingNotification:
             return CGSize(width: collectionView.bounds.width, height: SettingNotificationCell.Layout.height)
-        case .qna, .agreement, .teamInfo, .accountInfo:
+        case .interestArea, .qna, .agreement, .teamInfo, .accountInfo:
             return CGSize(width: collectionView.bounds.width, height: SettingMenuCell.Layout.height)
         case .advertisement:
             return CGSize(width: collectionView.bounds.width, height: SettingAdBannerCell.Layout.height)
