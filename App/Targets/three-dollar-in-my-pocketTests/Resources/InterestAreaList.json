@@ -1,0 +1,48 @@
+{
+  "contents": [
+    {
+      "interestAreaId": "area-1",
+      "address": "서울특별시 서초구 서초동",
+      "location": {
+        "latitude": 37.4979,
+        "longitude": 127.0276
+      },
+      "radiusMeters": 1000,
+      "targets": [
+        {
+          "type": "STORE",
+          "categoryIds": [
+            "BUNGEOPPANG",
+            "HOTTEOK"
+          ]
+        }
+      ]
+    },
+    {
+      "interestAreaId": "area-2",
+      "address": "서울특별시 강남구 역삼동",
+      "location": {
+        "latitude": 37.5006,
+        "longitude": 127.0364
+      },
+      "radiusMeters": 2000,
+      "targets": [
+        {
+          "type": "POST",
+          "keywords": [
+            "a"
+          ]
+        },
+        {
+          "type": "STORE",
+          "categoryIds": []
+        }
+      ],
+      "name": "회사"
+    }
+  ],
+  "cursor": {
+    "hasMore": true,
+    "nextCursor": "cursor-2"
+  }
+}

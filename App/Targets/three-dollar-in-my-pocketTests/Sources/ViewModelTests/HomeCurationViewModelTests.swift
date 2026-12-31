@@ -127,7 +127,7 @@ final class HomeCurationViewModelTests: XCTestCase {
                     selected.fulfill()
                 case .deepLink(let link):
                     routedLink = link
-                case .presentPhotoViewer:
+                case .presentPhotoViewer, .openInterestAreaAlert, .openStoreCreate:
                     break
                 }
             }
@@ -169,7 +169,7 @@ final class HomeCurationViewModelTests: XCTestCase {
                     routed.fulfill()
                 case .selectStore:
                     didSelect = true
-                case .presentPhotoViewer:
+                case .presentPhotoViewer, .openInterestAreaAlert, .openStoreCreate:
                     break
                 }
             }
