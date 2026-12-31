@@ -19,7 +19,8 @@ final class ResponseProvider {
             if let errorContainer = decodeError(data: data) {
                 throw NetworkError.errorContainer(.init(
                     message: errorContainer.message,
-                    resultCode: errorContainer.resultCode
+                    resultCode: errorContainer.resultCode,
+                    error: errorContainer.error
                 ))
             } else {
                 throw response.httpError

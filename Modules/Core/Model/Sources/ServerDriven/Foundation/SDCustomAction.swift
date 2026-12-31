@@ -41,6 +41,8 @@ public enum SDCustomActionType: String, Decodable, Equatable, Hashable {
     case storeEditCopyAddress = "STORE_EDIT_SECTION_COPY_ADDRESS"
     case storeEditMapEnlarge = "STORE_EDIT_SECTION_MAP_ENLARGE"
     case homeMapControlMoveToCurrentLocation = "HOME_MAP_CONTROL_SECTION_MOVE_TO_CURRENT_LOCATION"
+    case homeListOpenInterestAreaAlert = "HOME_LIST_SECTION_OPEN_INTEREST_AREA_ALERT"
+    case homeListOpenStoreCreate = "HOME_LIST_SECTION_OPEN_STORE_CREATE"
     case unknown
 
     public init(from decoder: Decoder) throws {

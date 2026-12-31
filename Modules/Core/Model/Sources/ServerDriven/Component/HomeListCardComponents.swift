@@ -48,6 +48,17 @@ public struct HomeListEmptyCardResponse: Decodable, Hashable, HomeListCardCompon
     public let impressionLog: SDImpressionLog
 }
 
+public struct HomeListActionCardResponse: Decodable, Hashable {
+    public let cardId: String
+    public let image: SDImage
+    public let title: SDText
+    public let description: SDText?
+    public let button: SDButton
+    public let style: SDSurfaceStyle
+    public let clickLog: SDClickLog?
+    public let impressionLog: SDImpressionLog
+}
+
 public struct HomeListCardHeader: Decodable, Hashable, Equatable {
     public let title: SDText?
     public let badge: SDImage?

@@ -7,6 +7,7 @@ public enum HomeSectionItemType: String, Decodable {
     case admobCard = "ADMOB_CARD"
     case adCard = "AD_CARD"
     case emptyCard = "EMPTY_CARD"
+    case actionCard = "ACTION_CARD"
     case unknown
 
     public init(from decoder: Decoder) throws {
@@ -21,6 +22,7 @@ public enum HomeSectionItem: Hashable {
     case admobCard(HomeListAdmobCardResponse)
     case adCard(SDAdCard)
     case emptyCard(HomeListEmptyCardResponse)
+    case actionCard(HomeListActionCardResponse)
 
     public var id: String {
         switch self {
@@ -35,6 +37,8 @@ public enum HomeSectionItem: Hashable {
         case .adCard(let card):
             return card.cardId
         case .emptyCard(let card):
+            return card.cardId
+        case .actionCard(let card):
             return card.cardId
         }
     }
@@ -52,6 +56,8 @@ public enum HomeSectionItem: Hashable {
         case .adCard(let card):
             return card.impressionLog
         case .emptyCard(let card):
+            return card.impressionLog
+        case .actionCard(let card):
             return card.impressionLog
         }
     }
@@ -80,6 +86,8 @@ struct LossyHomeSectionItem: Decodable {
             item = (try? SDAdCard(from: decoder)).map { .adCard($0) }
         case .emptyCard:
             item = (try? HomeListEmptyCardResponse(from: decoder)).map { .emptyCard($0) }
+        case .actionCard:
+            item = (try? HomeListActionCardResponse(from: decoder)).map { .actionCard($0) }
         case .unknown:
             item = nil
         }
