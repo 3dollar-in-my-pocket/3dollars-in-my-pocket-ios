@@ -143,6 +143,7 @@ final class InterestAreaListViewModel: BaseViewModel {
 
     func bindAlert(_ viewModel: InterestAreaAlertViewModel) {
         viewModel.output.saved
+            .merge(with: viewModel.output.restored)
             .main
             .sink { [weak self] area in self?.applySavedArea(area) }
             .store(in: &cancellables)

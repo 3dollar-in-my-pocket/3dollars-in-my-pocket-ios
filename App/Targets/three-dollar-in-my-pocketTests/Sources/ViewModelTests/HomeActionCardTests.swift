@@ -79,6 +79,19 @@ final class HomeActionCardTests: XCTestCase {
         XCTAssertEqual(screenRepository.fetchHomeSectionListInputs.count, 1)
     }
 
+    func test_TH1781_TC6_조회중에저장하면_늦게온응답의알림카드도지운다() async throws {
+        let viewModel = makeHomeViewModel(screenRepository: try makeScreenRepository())
+        var cards: [HomeSectionItem] = []
+        viewModel.output.bottomSheetCards.sink { cards = $0 }.store(in: &cancellables)
+
+        await loadCards(of: viewModel) {
+            viewModel.input.didSigninForInterestArea.send(())
+            viewModel.input.didSaveInterestArea.send(())
+        }
+
+        XCTAssertEqual(cards.map(\.id), ["EMPTY:1", "STORE_REPORT"])
+    }
+
     func test_TH1781_TC7_모달에서로그인하면_홈리스트를다시조회한다() async throws {
         let screenRepository = try makeScreenRepository()
         let viewModel = makeHomeViewModel(screenRepository: screenRepository)

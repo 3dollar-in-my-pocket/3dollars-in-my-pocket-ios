@@ -103,7 +103,7 @@ final class InterestAreaAlertViewController: BaseViewController {
         lastContentHeight = contentHeight
 
         DispatchQueue.main.async { [weak self] in
-            guard let self, presentedViewController == nil, isBeingDismissed.isNot else { return }
+            guard let self, isBeingDismissed.isNot else { return }
             panModalSetNeedsLayoutUpdate()
             panModalTransition(to: .shortForm)
         }
@@ -135,6 +135,7 @@ extension InterestAreaAlertViewController {
         let viewController = Environment.membershipInterface.createSigninAnonymousViewController { [weak self] in
             self?.viewModel.input.didSignin.send(())
         }
+        viewController.modalPresentationStyle = .overFullScreen
         present(viewController, animated: true)
     }
 

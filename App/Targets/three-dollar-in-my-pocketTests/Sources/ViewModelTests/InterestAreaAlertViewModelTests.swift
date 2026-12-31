@@ -155,6 +155,34 @@ final class InterestAreaAlertViewModelTests: XCTestCase {
         XCTAssertEqual(recorder.errorMessages, [])
     }
 
+    func test_TH1781_TC13_상한에서다시저장하기에실패하면_원래지역을되살리고_에러를보여준다() async throws {
+        let repository = MockInterestAreaRepository()
+        let area = InterestAreaFixture.area(id: "old", name: "집", radiusMeters: 2000, categoryIds: ["HOTTEOK"])
+        repository.fetchInterestAreasResults = [.success(try InterestAreaFixture.page([area]))]
+        repository.saveInterestAreaResults = [
+            .failure(maxCountError),
+            .failure(InterestAreaFixture.serverError("too_many_requests", message: "잠시 후 다시 시도해주세요")),
+            .success(InterestAreaFixture.area(id: "restored", name: "집"))
+        ]
+        repository.deleteInterestAreaResult = .success("OK")
+        let viewModel = try await makeLoadedViewModel(repository: repository, mode: .edit(area))
+        let recorder = Recorder(viewModel)
+        viewModel.input.didTapRadius.send(1000)
+
+        viewModel.input.didTapSave.send(())
+
+        await waitUntil { recorder.errorMessages.isEmpty == false }
+        XCTAssertEqual(recorder.errorMessages, ["잠시 후 다시 시도해주세요"])
+        XCTAssertEqual(recorder.restoredIds, ["restored"])
+        XCTAssertEqual(recorder.savedIds, [])
+        XCTAssertEqual(repository.saveInterestAreaInputs.last, SaveInterestAreaInput(
+            name: "집",
+            location: .init(latitude: 37.4979, longitude: 127.0276),
+            radiusMeters: 2000,
+            targets: [.store(categoryIds: ["HOTTEOK"])]
+        ))
+    }
+
     func test_TH1781_TC14_비로그인이면_저장대신로그인을띄우고_로그인하면고른값을유지한다() async throws {
         let repository = MockInterestAreaRepository()
         repository.fetchInterestAreasResults = [.success(try InterestAreaFixture.page([]))]
@@ -242,22 +270,12 @@ final class InterestAreaAlertViewModelTests: XCTestCase {
         }
         return viewModel
     }
-
-    private func waitUntil(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
-        let deadline = Date().addingTimeInterval(2)
-        while condition() == false {
-            guard Date() < deadline else {
-                XCTFail("조건을 만족하지 못했습니다", file: file, line: line)
-                return
-            }
-            await Task.yield()
-        }
-    }
 }
 
 private final class Recorder {
     private(set) var savedIds: [String] = []
     private(set) var removedIds: [String] = []
+    private(set) var restoredIds: [String] = []
     private(set) var errorMessages: [String?] = []
     private(set) var dismissCount = 0
     private(set) var signinCount = 0
@@ -268,6 +286,7 @@ private final class Recorder {
     init(_ viewModel: InterestAreaAlertViewModel) {
         viewModel.output.saved.sink { [weak self] in self?.savedIds.append($0.interestAreaId) }.store(in: &cancellables)
         viewModel.output.removed.sink { [weak self] in self?.removedIds.append($0) }.store(in: &cancellables)
+        viewModel.output.restored.sink { [weak self] in self?.restoredIds.append($0.interestAreaId) }.store(in: &cancellables)
         viewModel.output.didSignin.sink { [weak self] in self?.didSigninCount += 1 }.store(in: &cancellables)
         viewModel.output.route.sink { [weak self] in self?.record($0) }.store(in: &cancellables)
     }

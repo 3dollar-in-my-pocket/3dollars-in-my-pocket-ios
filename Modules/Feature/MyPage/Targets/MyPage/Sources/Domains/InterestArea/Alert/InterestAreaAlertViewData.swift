@@ -10,6 +10,7 @@ struct InterestAreaAlertViewData: Equatable {
     let notices: [Notice]
     let buttonTitle: String
     let isButtonEnabled: Bool
+    let isEditable: Bool
 
     struct SnackChip: Equatable {
         let kind: InterestAreaSnackChipKind

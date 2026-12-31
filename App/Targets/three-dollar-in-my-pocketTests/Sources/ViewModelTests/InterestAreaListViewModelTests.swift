@@ -103,15 +103,4 @@ final class InterestAreaListViewModelTests: XCTestCase {
             return viewData
         }
     }
-
-    private func waitUntil(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
-        let deadline = Date().addingTimeInterval(2)
-        while condition() == false {
-            guard Date() < deadline else {
-                XCTFail("조건을 만족하지 못했습니다", file: file, line: line)
-                return
-            }
-            await Task.yield()
-        }
-    }
 }

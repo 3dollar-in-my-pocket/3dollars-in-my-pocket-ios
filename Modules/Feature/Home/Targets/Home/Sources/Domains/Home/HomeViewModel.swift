@@ -103,6 +103,7 @@ extension HomeViewModel {
         var hasMovedInitialCamera = false
         var pendingLandingStore: LandingStore?
         var skipsFocusBoundsFitForNextFetch = false
+        var savedInterestAreaAfterFetch = false
     }
 
     struct DeepLinkParams {
@@ -521,6 +522,7 @@ final class HomeViewModel: BaseViewModel {
     }
 
     private func fetchInitialCards() {
+        state.savedInterestAreaAfterFetch = false
         loadMoreTask?.cancel()
         loadTask?.cancel()
         loadTask = Task { @MainActor [weak self] in
@@ -545,7 +547,7 @@ final class HomeViewModel: BaseViewModel {
 
             switch result {
             case .success(let response):
-                state.cards = response.cards
+                state.cards = excludingSavedInterestAreaAlertCard(response.cards)
                 state.nextCursor = response.cursor?.nextCursor
                 state.hasMore = response.cursor?.hasMore ?? false
                 prefetchCardImages(response.cards)
@@ -577,7 +579,7 @@ final class HomeViewModel: BaseViewModel {
 
             switch result {
             case .success(let response):
-                appendCardsSkippingDuplicatedIds(response.cards)
+                appendCardsSkippingDuplicatedIds(excludingSavedInterestAreaAlertCard(response.cards))
                 state.nextCursor = response.cursor?.nextCursor
                 state.hasMore = response.cursor?.hasMore ?? false
                 prefetchCardImages(response.cards)
@@ -1179,8 +1181,14 @@ extension HomeViewModel {
     }
 
     private func removeInterestAreaAlertCard() {
+        state.savedInterestAreaAfterFetch = true
         state.cards.removeAll { $0.opensInterestAreaAlert }
         output.bottomSheetCards.send(state.cards)
+    }
+
+    private func excludingSavedInterestAreaAlertCard(_ cards: [HomeSectionItem]) -> [HomeSectionItem] {
+        guard state.savedInterestAreaAfterFetch else { return cards }
+        return cards.filter { $0.opensInterestAreaAlert.isNot }
     }
 
     private func bindGlobalEvent() {

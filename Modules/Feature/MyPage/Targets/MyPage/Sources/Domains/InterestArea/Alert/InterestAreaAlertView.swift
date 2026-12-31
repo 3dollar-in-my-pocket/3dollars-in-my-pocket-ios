@@ -154,6 +154,7 @@ final class InterestAreaAlertView: BaseView {
         locationLabel.text = viewData.locationText
         saveButton.text = viewData.buttonTitle
         saveButton.isEnabled = viewData.isButtonEnabled
+        contentStackView.isUserInteractionEnabled = viewData.isEditable
 
         if previous?.snackChips != viewData.snackChips {
             bindSnackChips(viewData.snackChips)

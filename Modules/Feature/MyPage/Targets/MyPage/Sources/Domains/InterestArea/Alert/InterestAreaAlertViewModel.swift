@@ -34,6 +34,7 @@ extension InterestAreaAlertViewModel {
         let didSignin = PassthroughSubject<Void, Never>()
         let saved = PassthroughSubject<InterestAreaResponse, Never>()
         let removed = PassthroughSubject<String, Never>()
+        let restored = PassthroughSubject<InterestAreaResponse, Never>()
         let route = PassthroughSubject<Route, Never>()
     }
 
@@ -60,7 +61,7 @@ extension InterestAreaAlertViewModel {
         var location: LocationResponse
         var address: String?
         var name: String?
-        var editingAreaId: String?
+        var editingArea: InterestAreaResponse?
         var radiusMeters: Int
         var selectedCategoryIds: [String]
         var shortcutCategoryIds: [String] = []
@@ -86,7 +87,7 @@ extension InterestAreaAlertViewModel {
                 self.location = area.location
                 self.address = area.address
                 self.name = area.name
-                self.editingAreaId = area.interestAreaId
+                self.editingArea = area
                 self.radiusMeters = area.radiusMeters
                 self.selectedCategoryIds = area.storeCategoryIds ?? []
                 self.requiresPushToSave = false
@@ -96,7 +97,7 @@ extension InterestAreaAlertViewModel {
         var sameNeighborhoodArea: InterestAreaResponse? {
             guard let address else { return nil }
             return areas.first {
-                $0.interestAreaId != editingAreaId && (address == $0.address || address.hasPrefix($0.address + " "))
+                $0.interestAreaId != editingArea?.interestAreaId && (address == $0.address || address.hasPrefix($0.address + " "))
             }
         }
     }
@@ -177,7 +178,7 @@ final class InterestAreaAlertViewModel: BaseViewModel {
     private func bindSelection() {
         input.didTapChangeLocation
             .sink { [weak self] in
-                guard let self else { return }
+                guard let self, state.isSaving.isNot else { return }
                 output.route.send(.presentLocationSelection(address: state.address ?? "", location: state.location))
             }
             .store(in: &cancellables)
@@ -275,9 +276,7 @@ extension InterestAreaAlertViewModel {
             )
             guard Task.isCancelled.isNot else { return }
             state.isFetchingAddress = false
-            if case .success(let address) = result {
-                state.address = address
-            }
+            state.address = (try? result.get()) ?? AddressResponse.unknownLocationAddress
             emit()
         }
     }
@@ -412,18 +411,37 @@ extension InterestAreaAlertViewModel {
         let result = await dependency.interestAreaRepository.saveInterestArea(input: input)
         guard case .failure(let error) = result,
               error.serverError == Constant.maxCountError,
-              let editingAreaId = state.editingAreaId else { return result }
+              let editingArea = state.editingArea else { return result }
 
-        if case .failure(let deleteError) = await dependency.interestAreaRepository.deleteInterestArea(interestAreaId: editingAreaId) {
+        if case .failure(let deleteError) = await dependency.interestAreaRepository.deleteInterestArea(
+            interestAreaId: editingArea.interestAreaId
+        ) {
             return .failure(deleteError)
         }
-        state.editingAreaId = nil
-        output.removed.send(editingAreaId)
-        return await dependency.interestAreaRepository.saveInterestArea(input: input)
+        state.editingArea = nil
+        output.removed.send(editingArea.interestAreaId)
+
+        let retriedResult = await dependency.interestAreaRepository.saveInterestArea(input: input)
+        if case .failure = retriedResult {
+            await restore(editingArea)
+        }
+        return retriedResult
+    }
+
+    private func restore(_ area: InterestAreaResponse) async {
+        let input = SaveInterestAreaInput(
+            name: area.name,
+            location: .init(latitude: area.location.latitude, longitude: area.location.longitude),
+            radiusMeters: area.radiusMeters,
+            targets: [.store(categoryIds: area.storeCategoryIds ?? [])]
+        )
+        guard case .success(let restoredArea) = await dependency.interestAreaRepository.saveInterestArea(input: input) else { return }
+        state.editingArea = restoredArea
+        output.restored.send(restoredArea)
     }
 
     private func deleteMovedArea(savedAreaId: String) async -> Error? {
-        guard let editingAreaId = state.editingAreaId, editingAreaId != savedAreaId else { return nil }
+        guard let editingAreaId = state.editingArea?.interestAreaId, editingAreaId != savedAreaId else { return nil }
 
         switch await dependency.interestAreaRepository.deleteInterestArea(interestAreaId: editingAreaId) {
         case .success:
@@ -477,7 +495,8 @@ private extension InterestAreaAlertViewData {
             radiusChips: Self.radiusChips(selectedMeters: state.radiusMeters),
             notices: Self.notices(state: state),
             buttonTitle: Self.buttonTitle(state: state),
-            isButtonEnabled: state.isSaving.isNot && state.isFetchingAddress.isNot && state.isFetchingAreas.isNot
+            isButtonEnabled: state.isSaving.isNot && state.isFetchingAddress.isNot && state.isFetchingAreas.isNot,
+            isEditable: state.isSaving.isNot
         )
     }
 
