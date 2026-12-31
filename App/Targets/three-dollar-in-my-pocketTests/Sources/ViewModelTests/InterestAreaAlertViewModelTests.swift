@@ -57,6 +57,18 @@ final class InterestAreaAlertViewModelTests: XCTestCase {
         XCTAssertTrue(viewModel.output.viewData.value.description.contains("2km"))
     }
 
+    func test_TH1781_TC9_1km나2km가아닌반경으로저장된지역을수정하면_그값도선택된채로보인다() async throws {
+        let repository = MockInterestAreaRepository()
+        let area = InterestAreaFixture.area(id: "old", radiusMeters: 1500)
+        repository.fetchInterestAreasResults = [.success(try InterestAreaFixture.page([area]))]
+
+        let viewModel = try await makeLoadedViewModel(repository: repository, mode: .edit(area))
+
+        let chips = viewModel.output.viewData.value.radiusChips
+        XCTAssertEqual(chips.map(\.meters), [1000, 1500, 2000])
+        XCTAssertEqual(chips.map(\.isSelected), [false, true, false])
+    }
+
     func test_TH1781_TC10_같은동에등록한지역이있으면_바뀐다고안내하고_별칭을유지해저장한다() async throws {
         let repository = MockInterestAreaRepository()
         let area = InterestAreaFixture.area(id: "old", name: "회사", address: "서울특별시 강남구 역삼동")

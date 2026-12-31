@@ -94,6 +94,12 @@ extension InterestAreaAlertViewModel {
             }
         }
 
+        var radiusOptions: [Int] {
+            guard let savedRadius = editingArea?.radiusMeters,
+                  Constant.radiusOptions.contains(savedRadius).isNot else { return Constant.radiusOptions }
+            return (Constant.radiusOptions + [savedRadius]).sorted()
+        }
+
         var sameNeighborhoodArea: InterestAreaResponse? {
             guard let address else { return nil }
             return areas.first {
@@ -492,7 +498,7 @@ private extension InterestAreaAlertViewData {
             radiusMeters: state.radiusMeters,
             locationText: Self.locationText(address: state.address),
             snackChips: Self.snackChips(state: state),
-            radiusChips: Self.radiusChips(selectedMeters: state.radiusMeters),
+            radiusChips: Self.radiusChips(options: state.radiusOptions, selectedMeters: state.radiusMeters),
             notices: Self.notices(state: state),
             buttonTitle: Self.buttonTitle(state: state),
             isButtonEnabled: state.isSaving.isNot && state.isFetchingAddress.isNot && state.isFetchingAreas.isNot,
@@ -525,8 +531,8 @@ private extension InterestAreaAlertViewData {
         return [all] + shortcuts + [more]
     }
 
-    static func radiusChips(selectedMeters: Int) -> [RadiusChip] {
-        InterestAreaAlertViewModel.Constant.radiusOptions.map { meters in
+    static func radiusChips(options: [Int], selectedMeters: Int) -> [RadiusChip] {
+        options.map { meters in
             RadiusChip(
                 meters: meters,
                 title: Strings.InterestAreaAlert.Radius.option(
