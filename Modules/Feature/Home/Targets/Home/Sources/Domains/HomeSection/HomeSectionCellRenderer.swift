@@ -29,7 +29,8 @@ final class HomeSectionCellRenderer {
             HomeNewsContentCardCell.self,
             HomeListAdmobCell.self,
             HomeListAdCell.self,
-            HomeListEmptyCell.self
+            HomeListEmptyCell.self,
+            HomeListActionCardCell.self
         ])
     }
 
@@ -98,6 +99,13 @@ final class HomeSectionCellRenderer {
         case .emptyCard:
             let cell: HomeListEmptyCell = collectionView.dequeueReusableCell(indexPath: indexPath)
             return cell
+        case .actionCard(let card, let placement):
+            let cell: HomeListActionCardCell = collectionView.dequeueReusableCell(indexPath: indexPath)
+            cell.bind(card, placement: placement)
+            cell.onTapButton = {
+                action.send(.didTapActionButton(cardId: card.cardId))
+            }
+            return cell
         }
     }
 
@@ -116,6 +124,8 @@ final class HomeSectionCellRenderer {
             height = HomeListAdCell.Layout.height(card)
         case .emptyCard:
             height = HomeListEmptyCell.Layout.height
+        case .actionCard(_, let placement):
+            height = HomeListActionCardCell.Layout.height(placement: placement)
         }
         return CGSize(width: width, height: height)
     }
@@ -124,7 +134,7 @@ final class HomeSectionCellRenderer {
         switch item {
         case .basicCard, .contentCard, .adCard, .emptyCard:
             action.send(.didTapItem(id: item.id))
-        case .carousel, .admobCard:
+        case .carousel, .admobCard, .actionCard:
             break
         }
     }

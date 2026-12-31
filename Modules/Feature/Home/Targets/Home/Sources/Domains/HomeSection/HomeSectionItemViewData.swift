@@ -9,6 +9,7 @@ enum HomeSectionItemViewData: Hashable {
     case admobCard(HomeListAdmobCardResponse)
     case adCard(SDAdCard)
     case emptyCard(HomeListEmptyCardResponse)
+    case actionCard(HomeListActionCardResponse, placement: HomeListActionCardCell.Placement)
 
     var id: String {
         switch self {
@@ -24,6 +25,8 @@ enum HomeSectionItemViewData: Hashable {
             return card.cardId
         case .emptyCard(let card):
             return card.cardId
+        case .actionCard(let card, _):
+            return card.cardId
         }
     }
 }
@@ -32,6 +35,7 @@ enum HomeSectionAction {
     case didTapItem(id: String)
     case willDisplayItem(id: String)
     case didTapFavorite(cardId: String)
+    case didTapActionButton(cardId: String)
     case didTapStoreImage(images: [SDImage], index: Int)
     case didTapContentImage(cardId: String, blockIndex: Int, imageIndex: Int)
     case didTapCarouselCategory(carouselId: String, categoryId: String)

@@ -1,6 +1,7 @@
 import DesignSystem
 import AppInterface
 import MembershipInterface
+import MyPageInterface
 import StoreInterface
 import WriteInterface
 import DependencyInjection
@@ -43,5 +44,13 @@ final class Environment {
         }
 
         return writeInterface
+    }
+
+    static var myPageInterface: MyPageInterface {
+        guard let myPageInterface = DIContainer.shared.resolver.resolve(MyPageInterface.self) else {
+            fatalError("MyPageInterface가 정의되지 않았습니다.")
+        }
+
+        return myPageInterface
     }
 }

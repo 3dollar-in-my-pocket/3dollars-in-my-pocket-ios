@@ -18,6 +18,7 @@ let project = Project.makeFeatureModule(
         .Interface.storeInterface,
         .Interface.membershipInterface,
         .Interface.writeInterface,
+        .Interface.myPageInterface,
         .SPM.snapKit,
         .SPM.panModal,
         .SPM.combineCocoa,

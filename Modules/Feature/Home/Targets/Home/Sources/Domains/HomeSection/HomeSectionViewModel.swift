@@ -26,6 +26,8 @@ extension HomeSectionViewModel {
         case deepLink(SDLink)
         case selectStore(HomeCurationSelectedStore)
         case presentPhotoViewer(imageUrls: [String], selectedIndex: Int)
+        case openInterestAreaAlert(HomeSearchArea)
+        case openStoreCreate
     }
 
     struct Context: Equatable {
@@ -163,6 +165,8 @@ final class HomeSectionViewModel: BaseViewModel {
             sendImpressionLog(item)
         case .didTapFavorite(let cardId):
             toggleFavorite(cardId: cardId)
+        case .didTapActionButton(let cardId):
+            handleActionButtonTap(cardId: cardId)
         case .didTapStoreImage(let images, let index):
             output.route.send(.presentPhotoViewer(imageUrls: images.map(\.url), selectedIndex: index))
         case .didTapContentImage(let cardId, let blockIndex, let imageIndex):
@@ -209,7 +213,24 @@ final class HomeSectionViewModel: BaseViewModel {
             if let clickLog = card.clickLog {
                 dependency.logManager.sendEvent(event: ClickEvent(clickLog: clickLog))
             }
-        case .carousel:
+        case .carousel, .actionCard:
+            break
+        }
+    }
+
+    private func handleActionButtonTap(cardId: String) {
+        guard case .actionCard(let card) = item(id: cardId) else { return }
+        if let clickLog = card.button.clickLog {
+            dependency.logManager.sendEvent(event: ClickEvent(clickLog: clickLog))
+        }
+
+        switch card.button.customAction?.actionType {
+        case .homeListOpenInterestAreaAlert:
+            guard let searchArea = state.context.searchArea else { return }
+            output.route.send(.openInterestAreaAlert(searchArea))
+        case .homeListOpenStoreCreate:
+            output.route.send(.openStoreCreate)
+        default:
             break
         }
     }
@@ -399,6 +420,10 @@ final class HomeSectionViewModel: BaseViewModel {
     }
 
     private func emitItems() {
+        let hasEmptyCard = state.items.contains {
+            if case .emptyCard = $0 { return true }
+            return false
+        }
         let items = state.items.map { item -> HomeSectionItemViewData in
             switch item {
             case .basicCard(let card):
@@ -422,6 +447,8 @@ final class HomeSectionViewModel: BaseViewModel {
                 return .adCard(card)
             case .emptyCard(let card):
                 return .emptyCard(card)
+            case .actionCard(let card):
+                return .actionCard(card, placement: hasEmptyCard ? .belowEmptyCard : .betweenStores)
             }
         }
         output.items.send(items)

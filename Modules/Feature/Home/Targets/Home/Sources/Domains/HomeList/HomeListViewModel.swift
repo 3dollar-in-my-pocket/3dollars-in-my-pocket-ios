@@ -32,6 +32,8 @@ extension HomeListViewModel {
         let selectedViewType = CurrentValueSubject<HomeBottomTabViewType, Never>(.storeList)
         let didSelectStore = PassthroughSubject<HomeCurationSelectedStore, Never>()
         let loadNews = PassthroughSubject<NewsSectionRequest, Never>()
+        let openInterestAreaAlert = PassthroughSubject<HomeSearchArea, Never>()
+        let openStoreCreate = PassthroughSubject<Void, Never>()
         let route = PassthroughSubject<Route, Never>()
     }
 
@@ -218,6 +220,10 @@ final class HomeListViewModel: BaseViewModel {
             output.didSelectStore.send(store)
         case .presentPhotoViewer(let imageUrls, let selectedIndex):
             output.presentPhotoViewer.send((imageUrls: imageUrls, index: selectedIndex))
+        case .openInterestAreaAlert(let searchArea):
+            output.openInterestAreaAlert.send(searchArea)
+        case .openStoreCreate:
+            output.openStoreCreate.send(())
         }
     }
 

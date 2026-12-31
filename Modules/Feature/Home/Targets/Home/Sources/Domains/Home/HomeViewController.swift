@@ -5,6 +5,7 @@ import Combine
 import Common
 import DesignSystem
 import Model
+import MyPageInterface
 import StoreInterface
 import WriteInterface
 
@@ -377,6 +378,7 @@ public final class HomeViewController: BaseViewController {
                 owner.bottomSheetController?.move(to: .tip, animated: true)
             }
             .store(in: &cancellables)
+        bindActionCard(of: bottomSheetVM)
         bindHomeListSheet(viewController)
 
         let fpc = FloatingPanelController()
@@ -603,6 +605,33 @@ public final class HomeViewController: BaseViewController {
 }
 
 extension HomeViewController {
+    private func bindActionCard(of homeListViewModel: HomeListViewModel) {
+        homeListViewModel.output.openInterestAreaAlert
+            .subscribe(viewModel.input.bottomSheetDidTapInterestAreaAlert)
+            .store(in: &cancellables)
+        homeListViewModel.output.openStoreCreate
+            .subscribe(viewModel.input.bottomSheetDidTapStoreCreate)
+            .store(in: &cancellables)
+    }
+
+    private func presentInterestAreaAlert(searchArea: HomeSearchArea) {
+        let viewController = Environment.myPageInterface.createInterestAreaAlertViewController(
+            latitude: searchArea.latitude,
+            longitude: searchArea.longitude,
+            onSignin: { [weak self] in
+                self?.viewModel.input.didSigninForInterestArea.send(())
+            },
+            onSaved: { [weak self] in
+                self?.viewModel.input.didSaveInterestArea.send(())
+            }
+        )
+        guard let panModalViewController = viewController as? (UIViewController & PanModalPresentable) else { return }
+
+        (tabBarController ?? self).presentPanModal(panModalViewController)
+    }
+}
+
+extension HomeViewController {
     private func handleRoute(_ route: HomeViewModel.Route) {
         switch route {
         case .presentCategoryFilter(let viewModel):
@@ -655,6 +684,10 @@ extension HomeViewController {
             presentWriteStore(address: address, location: location)
         case .presentSigninDialog:
             presentSigninDialog()
+        case .presentInterestAreaAlert(let searchArea):
+            presentInterestAreaAlert(searchArea: searchArea)
+        case .toast(let message):
+            ToastManager.shared.show(message: message)
         case .presentPhotoViewer(let imageUrls, let selectedIndex):
             presentPhotoViewer(imageUrls: imageUrls, selectedIndex: selectedIndex)
         }

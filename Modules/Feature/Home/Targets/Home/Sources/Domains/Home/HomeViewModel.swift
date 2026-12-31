@@ -47,6 +47,10 @@ extension HomeViewModel {
         let bottomSheetWillLoadMore = PassthroughSubject<Void, Never>()
         let bottomSheetDidTapImage = PassthroughSubject<(imageUrls: [String], index: Int), Never>()
         let bottomSheetDidSelectCurationStore = PassthroughSubject<HomeCurationSelectedStore, Never>()
+        let bottomSheetDidTapInterestAreaAlert = PassthroughSubject<HomeSearchArea, Never>()
+        let bottomSheetDidTapStoreCreate = PassthroughSubject<Void, Never>()
+        let didSaveInterestArea = PassthroughSubject<Void, Never>()
+        let didSigninForInterestArea = PassthroughSubject<Void, Never>()
     }
 
     struct Output {
@@ -127,6 +131,8 @@ extension HomeViewModel {
         case presentAccountInfo(BaseViewModel)
         case presentWriteStore(address: String, location: CLLocation)
         case presentSigninDialog
+        case presentInterestAreaAlert(HomeSearchArea)
+        case toast(String)
         case presentPhotoViewer(imageUrls: [String], selectedIndex: Int)
     }
 
@@ -214,6 +220,7 @@ final class HomeViewModel: BaseViewModel {
             .store(in: &cancellables)
 
         bindGlobalEvent()
+        bindActionCard()
         let getCurrentLocation = input.onMapLoad
             .withUnretained(self)
             .handleEvents(receiveOutput: { owner, _ in
@@ -483,8 +490,7 @@ final class HomeViewModel: BaseViewModel {
             .withUnretained(self)
             .sink { (owner: HomeViewModel, _) in
                 owner.sendClickWriteButtonLog()
-                guard let location = owner.state.newCameraPosition ?? owner.state.currentLocation else { return }
-                owner.output.route.send(.presentWriteStore(address: owner.state.address, location: location))
+                owner.presentWriteStore()
             }
             .store(in: &cancellables)
 
@@ -1136,6 +1142,47 @@ extension HomeViewModel {
         output.isHiddenResearchButton.send(false)
     }
 
+    private func bindActionCard() {
+        input.bottomSheetDidTapInterestAreaAlert
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, searchArea: HomeSearchArea) in
+                owner.output.route.send(.presentInterestAreaAlert(searchArea))
+            }
+            .store(in: &cancellables)
+
+        input.bottomSheetDidTapStoreCreate
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, _) in
+                owner.presentWriteStore()
+            }
+            .store(in: &cancellables)
+
+        input.didSaveInterestArea
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, _) in
+                owner.removeInterestAreaAlertCard()
+                owner.output.route.send(.toast(Strings.HomeList.Toast.saveInterestArea))
+            }
+            .store(in: &cancellables)
+
+        input.didSigninForInterestArea
+            .withUnretained(self)
+            .sink { (owner: HomeViewModel, _) in
+                owner.fetchInitialCards()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func presentWriteStore() {
+        guard let location = state.newCameraPosition ?? state.currentLocation else { return }
+        output.route.send(.presentWriteStore(address: state.address, location: location))
+    }
+
+    private func removeInterestAreaAlertCard() {
+        state.cards.removeAll { $0.opensInterestAreaAlert }
+        output.bottomSheetCards.send(state.cards)
+    }
+
     private func bindGlobalEvent() {
         dependency.appModuleInterface.globalEventBus.onReportStore
             .withUnretained(self)
@@ -1143,6 +1190,13 @@ extension HomeViewModel {
                 owner.fetchInitialCards()
             }
             .store(in: &cancellables)
+    }
+}
+
+private extension HomeSectionItem {
+    var opensInterestAreaAlert: Bool {
+        guard case .actionCard(let card) = self else { return false }
+        return card.button.customAction?.actionType == .homeListOpenInterestAreaAlert
     }
 }
 
