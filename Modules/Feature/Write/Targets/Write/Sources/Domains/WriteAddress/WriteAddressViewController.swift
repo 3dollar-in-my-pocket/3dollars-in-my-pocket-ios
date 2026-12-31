@@ -107,6 +107,9 @@ public final class WriteAddressViewController: BaseViewController {
         setupUI()
         bind()
         setupMap()
+        if viewModel.output.purpose == .selectLocation {
+            setupLocationSelection()
+        }
     }
     
     private func setupUI() {
@@ -201,6 +204,36 @@ public final class WriteAddressViewController: BaseViewController {
     
     @objc func didTapClose() {
         presentDismissModal()
+    }
+
+    private func setupLocationSelection() {
+        title = Strings.WriteAddress.SelectLocation.title
+        addressButton.text = Strings.WriteAddress.SelectLocation.button
+        bossDescriptionLabel.isHidden = true
+        bossButton.isHidden = true
+        bottomContainer.snp.updateConstraints {
+            $0.height.equalTo(UIUtils.bottomSafeAreaInset + 166)
+        }
+        setupLocationSelectionCloseButton()
+
+        mapView.positionMode = .normal
+        view.layoutIfNeeded()
+        let location = viewModel.output.cameraPosition.value
+        mapView.moveCamera(NMFCameraUpdate(scrollTo: NMGLatLng(
+            lat: location.coordinate.latitude,
+            lng: location.coordinate.longitude
+        )))
+    }
+
+    private func setupLocationSelectionCloseButton() {
+        let closeImage = Icons.close.image
+            .resizeImage(scaledTo: 24)
+            .withRenderingMode(.alwaysTemplate)
+        let closeButtonItem = UIBarButtonItem(primaryAction: UIAction(image: closeImage) { [weak self] _ in
+            self?.dismiss(animated: true)
+        })
+        closeButtonItem.tintColor = Colors.gray100.color
+        navigationItem.setAutoInsetRightBarButtonItem(closeButtonItem)
     }
     
     private func bind() {

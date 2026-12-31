@@ -242,6 +242,13 @@ public enum WriteStrings: Sendable {
     public static let button = WriteStrings.tr("Localization", "write_address.button")
     /// 가게 제보
     public static let title = WriteStrings.tr("Localization", "write_address.title")
+
+    public enum SelectLocation: Sendable {
+      /// 이 위치로 설정
+      public static let button = WriteStrings.tr("Localization", "write_address.select_location.button")
+      /// 위치 바꾸기
+      public static let title = WriteStrings.tr("Localization", "write_address.select_location.title")
+    }
   }
 
   public enum WriteCloseModal: Sendable {
@@ -307,6 +314,19 @@ public enum WriteStrings: Sendable {
     public static let edit = WriteStrings.tr("Localization", "write_detail_category_bottom_sheet.edit")
     /// 추가할 카테고리를 선택해 주세요
     public static let title = WriteStrings.tr("Localization", "write_detail_category_bottom_sheet.title")
+
+    public enum Selection: Sendable {
+      /// 모든 간식
+      public static let all = WriteStrings.tr("Localization", "write_detail_category_bottom_sheet.selection.all")
+      /// 선택 완료
+      public static let button = WriteStrings.tr("Localization", "write_detail_category_bottom_sheet.selection.button")
+      /// %d개 선택
+      public static func count(_ p1: Int) -> String {
+        return WriteStrings.tr("Localization", "write_detail_category_bottom_sheet.selection.count",p1)
+      }
+      /// 간식을 선택해 주세요
+      public static let title = WriteStrings.tr("Localization", "write_detail_category_bottom_sheet.selection.title")
+    }
 
     public enum Toast: Sendable {
       /// 1개 이상의 음식 카테고리를 선택해주세요

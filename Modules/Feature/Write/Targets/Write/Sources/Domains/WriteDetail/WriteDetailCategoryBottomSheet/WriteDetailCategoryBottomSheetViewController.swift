@@ -99,6 +99,10 @@ final class WriteDetailCategoryBottomSheetViewController: BaseViewController {
     
     private func setupUI() {
         view.backgroundColor = Colors.systemWhite.color
+        if viewModel.output.selectionPolicy.allowsEmpty {
+            titleLabel.text = Strings.WriteDetailCategoryBottomSheet.Selection.title
+            editButton.text = Strings.WriteDetailCategoryBottomSheet.Selection.button
+        }
         view.addSubViews([
             titleLabel,
             closeButton,
@@ -192,7 +196,13 @@ final class WriteDetailCategoryBottomSheetViewController: BaseViewController {
     }
     
     private func updateCountLabel(count: Int, isError: Bool) {
-        let string = "(\(count)/10)"
+        guard let maximumCount = viewModel.output.selectionPolicy.maximumCount else {
+            countLabel.text = count == 0
+                ? Strings.WriteDetailCategoryBottomSheet.Selection.all
+                : Strings.WriteDetailCategoryBottomSheet.Selection.count(count)
+            return
+        }
+        let string = "(\(count)/\(maximumCount))"
         
         if isError {
             countLabel.textColor = Colors.mainRed.color
