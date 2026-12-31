@@ -9,6 +9,7 @@
 "setting.marketing_notification.description" = "놓치기 아쉬운 혜택과 이벤트 소식을 알려드려요.";
 "setting.qna" = "문의하기";
 "setting.account_info" = "회원 정보";
+"setting.interest_area" = "관심 지역 알림";
 "setting.agreement" = "이용 약관";
 "setting.team_info" = "가슴속 3천원 팀원 소개";
 "setting.signout" = "회원탈퇴";
@@ -44,3 +45,36 @@
 // 팀 정보
 "team_info.title" = "팀원소개";
 "team_info.insta" = "가슴속 3천원 인스타그램 바로가기";
+
+// 관심 지역 알림
+"interest_area.near" = "%@ 근처";
+"interest_area.all_snacks" = "모든 간식";
+"interest_area.snack_count" = "간식 %d종";
+"interest_area_list.title" = "관심 지역 알림";
+"interest_area_list.header.title" = "알림 받는 곳";
+"interest_area_list.header.description" = "고른 위치 근처에 새 가게가 생기면 알려 드려요";
+"interest_area_list.count" = "%d개";
+"interest_area_list.count_more" = "%d+개";
+"interest_area_list.item.title" = "%@ · 반경 %@";
+"interest_area_list.delete" = "삭제";
+"interest_area_list.footer" = "내 위치를 따라가지 않고, 고른 위치만 저장해요";
+"interest_area_list.empty.title" = "아직 알림 받는 곳이 없어요";
+"interest_area_list.empty.description" = "홈의 가게 목록에서 새 가게 알림을 신청할 수 있어요";
+"interest_area_alert.title" = "이 근처 새 가게 알림 받기";
+"interest_area_alert.description" = "고른 위치에서 %@ 안에 새 가게가 생기면 알려 드려요";
+"interest_area_alert.location.title" = "위치";
+"interest_area_alert.location.change" = "위치 바꾸기";
+"interest_area_alert.snack.title" = "간식";
+"interest_area_alert.snack.more" = "더보기";
+"interest_area_alert.radius.title" = "범위";
+"interest_area_alert.radius.option" = "%@ · 걸어서 %d분";
+"interest_area_alert.button.receive" = "알림 받기";
+"interest_area_alert.button.save" = "저장하기";
+"interest_area_alert.button.turn_on_push" = "알림 켜고 받기";
+"interest_area_alert.button.signin" = "로그인하고 알림 받기";
+"interest_area_alert.notice.signin.title" = "로그인하면 알림을 받을 수 있어요";
+"interest_area_alert.notice.signin.description" = "고른 위치·간식·범위는 로그인한 뒤에도 그대로 남아요";
+"interest_area_alert.notice.push.description" = "휴대폰 알림이 꺼져 있어요. 알림을 켜야 새 가게 소식을 받을 수 있어요";
+"interest_area_alert.notice.push.action" = "알림 켜기";
+"interest_area_alert.notice.same_area.title" = "이미 %@에 등록한 알림이 있어요";
+"interest_area_alert.notice.same_area.description" = "저장하면 기존 설정이 지금 고른 내용으로 바뀌어요";

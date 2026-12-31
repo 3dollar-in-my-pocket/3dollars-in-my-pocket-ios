@@ -87,7 +87,7 @@ final class SettingNotificationCell: BaseCollectionViewCell {
         descriptionLabel.text = cellType.description
         
         switch cellType {
-        case .account, .signout, .qna, .agreement, .teamInfo, .accountInfo:
+        case .account, .signout, .interestArea, .qna, .agreement, .teamInfo, .accountInfo:
             break
         case .activityNotification(let isOn):
             switchButton.isOn = isOn

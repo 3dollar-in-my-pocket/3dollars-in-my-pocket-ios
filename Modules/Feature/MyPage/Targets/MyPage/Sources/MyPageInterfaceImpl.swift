@@ -17,6 +17,26 @@ public final class MyPageInterfaceImpl: MyPageInterface {
     public func getBookmarkViewerViewController(folderId: String) -> UIViewController {
         return BookmarkViewerViewController(folderId: folderId)
     }
+
+    public func createInterestAreaAlertViewController(
+        latitude: Double,
+        longitude: Double,
+        onSignin: @escaping (() -> Void),
+        onSaved: @escaping (() -> Void)
+    ) -> UIViewController {
+        let location = LocationResponse(latitude: latitude, longitude: longitude)
+        let viewModel = InterestAreaAlertViewModel(config: .init(mode: .create(location)))
+
+        viewModel.output.didSignin
+            .main
+            .sink { onSignin() }
+            .store(in: &viewModel.cancellables)
+        viewModel.output.saved
+            .main
+            .sink { _ in onSaved() }
+            .store(in: &viewModel.cancellables)
+        return InterestAreaAlertViewController(viewModel: viewModel)
+    }
 }
 
 public extension MyPageInterfaceImpl {

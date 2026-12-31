@@ -5,6 +5,7 @@ import AppInterface
 import StoreInterface
 import CommunityInterface
 import MembershipInterface
+import WriteInterface
 
 typealias Fonts = DesignSystemFontFamily.Pretendard
 typealias Colors = DesignSystemAsset.Colors
@@ -52,5 +53,13 @@ final class Environment {
         }
         
         return membershipInterface
+    }
+
+    static var writeInterface: WriteInterface {
+        guard let writeInterface = DIContainer.shared.resolver.resolve(WriteInterface.self) else {
+            fatalError("WriteInterface가 정의되지 않았습니다.")
+        }
+
+        return writeInterface
     }
 }

@@ -37,6 +37,126 @@ public enum MyPageStrings: Sendable {
     public static let title = MyPageStrings.tr("Localization", "faq.title")
   }
 
+  public enum InterestArea: Sendable {
+    /// 모든 간식
+    public static let allSnacks = MyPageStrings.tr("Localization", "interest_area.all_snacks")
+    /// %@ 근처
+    public static func near(_ p1: Any) -> String {
+      return MyPageStrings.tr("Localization", "interest_area.near",String(describing: p1))
+    }
+    /// 간식 %d종
+    public static func snackCount(_ p1: Int) -> String {
+      return MyPageStrings.tr("Localization", "interest_area.snack_count",p1)
+    }
+  }
+
+  public enum InterestAreaAlert: Sendable {
+    /// 고른 위치에서 %@ 안에 새 가게가 생기면 알려 드려요
+    public static func description(_ p1: Any) -> String {
+      return MyPageStrings.tr("Localization", "interest_area_alert.description",String(describing: p1))
+    }
+    /// 이 근처 새 가게 알림 받기
+    public static let title = MyPageStrings.tr("Localization", "interest_area_alert.title")
+
+    public enum Button: Sendable {
+      /// 알림 받기
+      public static let receive = MyPageStrings.tr("Localization", "interest_area_alert.button.receive")
+      /// 저장하기
+      public static let save = MyPageStrings.tr("Localization", "interest_area_alert.button.save")
+      /// 로그인하고 알림 받기
+      public static let signin = MyPageStrings.tr("Localization", "interest_area_alert.button.signin")
+      /// 알림 켜고 받기
+      public static let turnOnPush = MyPageStrings.tr("Localization", "interest_area_alert.button.turn_on_push")
+    }
+
+    public enum Location: Sendable {
+      /// 위치 바꾸기
+      public static let change = MyPageStrings.tr("Localization", "interest_area_alert.location.change")
+      /// 위치
+      public static let title = MyPageStrings.tr("Localization", "interest_area_alert.location.title")
+    }
+
+    public enum Notice: Sendable {
+    
+      public enum Push: Sendable {
+        /// 알림 켜기
+        public static let action = MyPageStrings.tr("Localization", "interest_area_alert.notice.push.action")
+        /// 휴대폰 알림이 꺼져 있어요. 알림을 켜야 새 가게 소식을 받을 수 있어요
+        public static let description = MyPageStrings.tr("Localization", "interest_area_alert.notice.push.description")
+      }
+
+      public enum SameArea: Sendable {
+        /// 저장하면 기존 설정이 지금 고른 내용으로 바뀌어요
+        public static let description = MyPageStrings.tr("Localization", "interest_area_alert.notice.same_area.description")
+        /// 이미 %@에 등록한 알림이 있어요
+        public static func title(_ p1: Any) -> String {
+          return MyPageStrings.tr("Localization", "interest_area_alert.notice.same_area.title",String(describing: p1))
+        }
+      }
+
+      public enum Signin: Sendable {
+        /// 고른 위치·간식·범위는 로그인한 뒤에도 그대로 남아요
+        public static let description = MyPageStrings.tr("Localization", "interest_area_alert.notice.signin.description")
+        /// 로그인하면 알림을 받을 수 있어요
+        public static let title = MyPageStrings.tr("Localization", "interest_area_alert.notice.signin.title")
+      }
+    }
+
+    public enum Radius: Sendable {
+      /// %@ · 걸어서 %d분
+      public static func option(_ p1: Any, _ p2: Int) -> String {
+        return MyPageStrings.tr("Localization", "interest_area_alert.radius.option",String(describing: p1), p2)
+      }
+      /// 범위
+      public static let title = MyPageStrings.tr("Localization", "interest_area_alert.radius.title")
+    }
+
+    public enum Snack: Sendable {
+      /// 더보기
+      public static let more = MyPageStrings.tr("Localization", "interest_area_alert.snack.more")
+      /// 간식
+      public static let title = MyPageStrings.tr("Localization", "interest_area_alert.snack.title")
+    }
+  }
+
+  public enum InterestAreaList: Sendable {
+    /// %d개
+    public static func count(_ p1: Int) -> String {
+      return MyPageStrings.tr("Localization", "interest_area_list.count",p1)
+    }
+    /// %d+개
+    public static func countMore(_ p1: Int) -> String {
+      return MyPageStrings.tr("Localization", "interest_area_list.count_more",p1)
+    }
+    /// 삭제
+    public static let delete = MyPageStrings.tr("Localization", "interest_area_list.delete")
+    /// 내 위치를 따라가지 않고, 고른 위치만 저장해요
+    public static let footer = MyPageStrings.tr("Localization", "interest_area_list.footer")
+    /// 관심 지역 알림
+    public static let title = MyPageStrings.tr("Localization", "interest_area_list.title")
+
+    public enum Empty: Sendable {
+      /// 홈의 가게 목록에서 새 가게 알림을 신청할 수 있어요
+      public static let description = MyPageStrings.tr("Localization", "interest_area_list.empty.description")
+      /// 아직 알림 받는 곳이 없어요
+      public static let title = MyPageStrings.tr("Localization", "interest_area_list.empty.title")
+    }
+
+    public enum Header: Sendable {
+      /// 고른 위치 근처에 새 가게가 생기면 알려 드려요
+      public static let description = MyPageStrings.tr("Localization", "interest_area_list.header.description")
+      /// 알림 받는 곳
+      public static let title = MyPageStrings.tr("Localization", "interest_area_list.header.title")
+    }
+
+    public enum Item: Sendable {
+      /// %@ · 반경 %@
+      public static func title(_ p1: Any, _ p2: Any) -> String {
+        return MyPageStrings.tr("Localization", "interest_area_list.item.title",String(describing: p1), String(describing: p2))
+      }
+    }
+  }
+
   public enum Qna: Sendable {
     /// FAQ
     public static let faq = MyPageStrings.tr("Localization", "qna.faq")
@@ -55,6 +175,8 @@ public enum MyPageStrings: Sendable {
     public static let appleUser = MyPageStrings.tr("Localization", "setting.apple_user")
     /// 구글 계정 회원
     public static let googleUser = MyPageStrings.tr("Localization", "setting.google_user")
+    /// 관심 지역 알림
+    public static let interestArea = MyPageStrings.tr("Localization", "setting.interest_area")
     /// 카카오 계정 회원
     public static let kakaoUser = MyPageStrings.tr("Localization", "setting.kakao_user")
     /// 로그아웃
